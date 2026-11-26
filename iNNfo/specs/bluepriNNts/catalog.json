@@ -7,7 +7,7 @@
       "tier": "free",
       "access": "public",
       "when_to_use": null,
-      "release_tag": null,
+      "release_tag": "blueprints-v0.1.0",
       "embedded_skills": [
         "nn-music"
       ],
