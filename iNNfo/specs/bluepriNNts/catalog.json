@@ -1,0 +1,26 @@
+{
+  "generator": "scripts/blueprint-catalog.mjs",
+  "blueprints": {
+    "music-bands": {
+      "name": "music-bands",
+      "adopted": "V_0-1-0",
+      "tier": "free",
+      "access": "public",
+      "when_to_use": null,
+      "release_tag": null,
+      "embedded_skills": [
+        "nn-music"
+      ],
+      "versions": [
+        {
+          "blueprint_version": "V_0-1-0",
+          "spec_version": "V_0-9-0",
+          "title": "Music Bands App",
+          "url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/iNNfo/specs/bluepriNNts/music-bands/spec_NN.md"
+        }
+      ]
+    }
+  },
+  "frozen": {},
+  "warnings": []
+}
