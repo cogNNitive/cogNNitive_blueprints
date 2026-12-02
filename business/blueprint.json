@@ -1,0 +1,60 @@
+{
+  "name": "business",
+  "version": "V_0-5-2",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "e4489bbba4c73e581084bbfa76793f679330933dfa6806196684a24ea958e211"
+    },
+    {
+      "path": "procedures/model_a_business_procedures_NN.md",
+      "sha256": "c2c4313f7c08bfa6a5eb8e2a706ed30d1d790198162e336185f821d5b1ebedac"
+    },
+    {
+      "path": "procedures/usage_procedures_NN.md",
+      "sha256": "cdb1715fcbd607b4d2f786fd414a7cf029510c1ff14ee7ec978ea9a735f53033"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-5-2_business_NN.md",
+      "sha256": "9e4e9dbe2bfa82d894c4242928ed0ebb245229c63c929f2ab25c55547caff1ea"
+    },
+    {
+      "path": "samples/Ghostbusters_business_NN.md",
+      "sha256": "3379db51595de210ee511750fd71d43d90138299fdb190d2c0c584b3b3d6b9e2"
+    },
+    {
+      "path": "samples/assets/people/egon_spengler.png",
+      "sha256": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763"
+    },
+    {
+      "path": "samples/assets/people/janine_melnitz.png",
+      "sha256": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a"
+    },
+    {
+      "path": "samples/assets/people/peter_venkman.png",
+      "sha256": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714"
+    },
+    {
+      "path": "samples/assets/people/raymond_stantz.png",
+      "sha256": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c"
+    },
+    {
+      "path": "samples/assets/people/winston_zeddemore.png",
+      "sha256": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "18e6f0c4864673b184b8a69bb7455c2485d536992e92e30c4fc7d10d9b724a0c"
+    },
+    {
+      "path": "tests/repo/iNNfo/packages/nn-core/tests/business-decomposition-v2.test.ts",
+      "sha256": "5936fd53ff74e6513c65c96689805f660ee0d5331d1ea22bd55e7147839e3327"
+    },
+    {
+      "path": "tests/repo/test/business-procedure-gates.test.mjs",
+      "sha256": "bdb6e050b1b77909886f70f6f52211945d3c6bb73c441dbb29f1093add96e6ca"
+    }
+  ]
+}

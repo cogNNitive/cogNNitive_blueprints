@@ -1,0 +1,68 @@
+{
+  "name": "organization",
+  "version": "V_0-4-2",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/organization",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "e0e47354ff33be0e5965097a26041b2ff6b99751019776e43d9b44990563eda7"
+    },
+    {
+      "path": "assets/console-view-org-chart.js",
+      "sha256": "3f6fcff37c29c5d121b80ae183d4a10a3480eab86ab78907453c9f9eead135c7"
+    },
+    {
+      "path": "procedures/audit_skill_gaps_procedures_NN.md",
+      "sha256": "2a5a25fe54cc3864a4269f7a940afe4820d241f24a80f0f15d2526b1f4b1b9b6"
+    },
+    {
+      "path": "procedures/export_team_directory_procedures_NN.md",
+      "sha256": "2fd9ecd02cc78ce06fa88e6371e57b368d2468326cc26b053b0431699e2b449a"
+    },
+    {
+      "path": "procedures/usage_procedures_NN.md",
+      "sha256": "28cfb5e724a54d03d13996fd58cc2bfa86b5b91210fdc71b66f768d19b83c8c1"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-4-2_organization_NN.md",
+      "sha256": "d53367fe93225264d3506bc63f8daa665c47386623f47aa79d990dfde7cfd3a7"
+    },
+    {
+      "path": "samples/Ghostbusters_organization_NN.md",
+      "sha256": "624d59ee2d833b11a718418020733b15769405d2dfb3cc12aeaef31ec5001703"
+    },
+    {
+      "path": "samples/assets/people/egon_spengler.png",
+      "sha256": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763"
+    },
+    {
+      "path": "samples/assets/people/janine_melnitz.png",
+      "sha256": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a"
+    },
+    {
+      "path": "samples/assets/people/peter_venkman.png",
+      "sha256": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714"
+    },
+    {
+      "path": "samples/assets/people/raymond_stantz.png",
+      "sha256": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c"
+    },
+    {
+      "path": "samples/assets/people/winston_zeddemore.png",
+      "sha256": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "bd006064011ab6d5f36aa8b00408de0264babe7a11117b69e523c2ccbeac6083"
+    },
+    {
+      "path": "tests/repo/iNNfo/packages/nn-core/tests/organization-v2.test.ts",
+      "sha256": "cb9a942ac8a5802e24fb2170d5991abb8ed3a628499771d6d5d41d3eb5934a0a"
+    },
+    {
+      "path": "tests/repo/test/console-blueprint-views.test.mjs",
+      "sha256": "fdc3964bfd9aecf7815dfbec3b5cf5691b15793d07da605a0b8bd5af6be7cefe"
+    }
+  ]
+}

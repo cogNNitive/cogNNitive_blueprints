@@ -1,0 +1,24 @@
+{
+  "name": "design-presets",
+  "version": "V_0-4-1",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/design-presets",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "cbc871278858db0125572fb5969831ce09e40118e093435df20de65815f3fefc"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-4-1_design-presets_NN.md",
+      "sha256": "e38c71e5bfc870e7422ac9eb760ae3869a8ec8bf90732d771ce6efe7fd06998d"
+    },
+    {
+      "path": "samples/Ghostbusters_design-presets_NN.md",
+      "sha256": "6f473946a59d39919a4dcd7d7a0d31a1775996236049ef9bbd7d5a6b84067606"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "5751ddc034cef6f1b40af9ffb1525be1b5d1967d0ac113d2365cec6043e82464"
+    }
+  ]
+}

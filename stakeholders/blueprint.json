@@ -1,0 +1,16 @@
+{
+  "name": "stakeholders",
+  "version": "V_0-1-0",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/stakeholders",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "556e35cde0a5f6f49410fb31b7f78ab81f5099a06da6096660f7758f27a0da05"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "be3ce3ba92d7bfb0d91c4395a6574e8c4a1652c49dd7e81df75670b54932f170"
+    }
+  ]
+}
