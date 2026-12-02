@@ -1,56 +1,109 @@
 # cogNNitive_blueprints
 
-Distribución de bluepriNNts que no viven en el repositorio central. Un bluepriNNt es la
-unidad independiente de este repositorio: un esquema de nivel 2 con las carpetas que el
-motor ya conoce (`procedures/`, `skills/`), publicado con el mismo catálogo y el mismo
-instalador que el resto del ecosistema.
-
-## Forma del repositorio
+Distribution home for the bluepriNNts that no longer live in the core repository.
+A bluepriNNt is a level-2 schema; this repository publishes each one as a
+**package**: an immutable zip plus a version index, addressed by a stable URL.
 
 ```
-iNNfo/specs/bluepriNNts/
-  catalog.json                        catálogo generado, no escrito a mano
-  <blueprint>/spec_NN.md              el esquema (nivel 2)
-  <blueprint>/procedures/*_NN.md      procedimientos (nivel 3, bluepriNNt procedures)
-  <blueprint>/skills/<name>/SKILL.md  capacidad ejecutable embebida
+base = https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main
+package address = <base>/<name>
 ```
 
-La ruta `iNNfo/specs/bluepriNNts/<name>/spec_NN.md` no es una elección de este repositorio:
-es la ruta que `skills-manager.js install --blueprint` busca en cualquier repositorio.
+## Repository layout
 
-## BluepriNNts publicados
+```
+<name>/versions.json          the version index the installer reads
+<name>/<name>_<version>.zip   the immutable archive of that version
+<name>/spec_NN.md             the schema, extracted from the published zip
+<name>/blueprint.json         the manifest, extracted from the published zip
+<name>/procedures/*_NN.md     procedures (when the bluepriNNt has them)
+<name>/skills/<skill>/...     embedded executable capabilities (when present)
+<name>/samples/*_NN.md        samples, when the bluepriNNt ships them
+catalog.json                  derived index of every package (see below)
+```
 
-| Nombre | Versión | Qué modela |
-|---|---|---|
-| `music-bands` | `V_0-1-0` | Bandas, músicos e instrumentos, con matrices de membresía y de instrumentos |
+The zip is the source of truth for what gets installed. The extracted tree beside
+it exists so the blueprint is browsable and reviewable in the repository without
+downloading an archive; it is regenerated from the zip, never edited in place.
 
-## Instalar
+## versions.json
+
+`<name>/versions.json` is the only file the installer fetches before it decides
+what to install:
+
+```json
+{
+  "versions": [
+    {
+      "version": "V_0-4-2",
+      "file": "analysis_V_0-4-2.zip",
+      "digest": "sha256:8ebde50a73eea0f37f7c26cf0b3145ebf5210c730aebb9ad5c7d657aab22073d"
+    }
+  ]
+}
+```
+
+- `version` - the bluepriNNt version, matching `blueprint.json` and `spec_NN.md`.
+- `file` - the archive name, resolved relative to the same directory.
+- `digest` - `sha256:<hex>` of the archive bytes.
+
+The installer picks the highest version, downloads `<base>/<name>/<file>`, and
+refuses to install unless the served bytes hash to exactly the declared `digest`.
+A version that has been published never changes: new content means a new version.
+
+Entries accumulate. Publishing a new version appends to the list and leaves the
+earlier entries and their archives in place, so the highest entry is the one that
+gets installed and every earlier archive stays downloadable at its own name.
+
+## Install
 
 ```bash
-COGNNITIVE_CATALOG=https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/iNNfo/specs/bluepriNNts/catalog.json \
-  node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install \
-  --blueprint music-bands --repo cogNNitive/cogNNitive_blueprints --yes
+node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install \
+  --blueprint-url https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/analysis
 ```
 
-El instalador baja el tarball del `release_tag` que declara el catálogo, copia la carpeta del
-paquete a `~/.agents/bluepriNNts/music-bands/` y proyecta la skill embebida. En un domaiNN,
-el paquete también se puede dejar directamente en `specs/bluepriNNts/music-bands/`: ésa es la
-primera capa de resolución y no necesita red.
+`--blueprint-url` takes the **package address**, not the zip: the installer appends
+`/versions.json`, verifies the digest, and installs into `~/.agents/bluepriNNts/<name>/`.
 
-## Regenerar el catálogo
+Add `--replace` to overwrite an existing copy that came from a different origin
+(the old catalog channel, or another address). Without it, the install is refused
+when a unit of that name is already present from elsewhere.
 
-```bash
-node <cogNNitive>/scripts/blueprint-catalog.mjs \
-  --root iNNfo/specs/bluepriNNts \
-  --out  iNNfo/specs/bluepriNNts/catalog.json
-```
+Local archives use `--blueprint-file <path-to.zip>` with the same digest checks.
 
-`release_tag` sale del tag `blueprints-v*` cuyo árbol coincide con `HEAD`, así que el orden es
-commit, tag, regenerar. Un `release_tag: null` significa que el instalador va a rechazar el
-blueprint con "not yet released".
+## catalog.json
 
-## Lo que este repositorio no hace
+`catalog.json` at the repository root is a **derived index**, not an input: one
+entry per package with its latest version, digest, description, address and
+versions URL. It exists so a human or a crawler can see the whole catalogue in one
+fetch. Its digest must always equal the digest of the latest entry in that
+package's `versions.json`; a mismatch is a bug, and nothing should install from an
+entry it cannot verify.
 
-- No define un formato nuevo: cada paquete es la misma carpeta de bluepriNNt que el motor ya
-  resuelve.
-- No publica versiones históricas por carpeta: el contenido que se instala es el de un tag.
+## Publishing a package
+
+The owning domaiNN keeps the source under `specs/bluepriNNts/<name>/`. To publish:
+
+1. Set `distribution_url` in `<domain>/specs/bluepriNNts/<name>/blueprint.json` to
+   `<base>/<name>`. That field travels inside the archive, so `status` can find the
+   published index from the installed copy.
+2. Run the publisher, which installs the candidate into a throwaway domaiNN,
+   validates its samples, creates one instance per distributed concept, and only
+   writes the zip and `versions.json` when `check_domain` is clean:
+
+   ```bash
+   node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js publish <name> \
+     --domain <path-to-domain> --out <path-to-out-dir>
+   ```
+
+3. Copy the produced `<name>_<version>.zip` and `versions.json` into `<name>/`,
+   extract the zip into `<name>/`, and update `catalog.json`.
+
+## music-bands
+
+`music-bands/` is the blueprint this repository originally served through the
+catalog-and-release-tag mechanism. It is kept at the root for continuity but is
+**not** a package address: it has no `blueprint.json`, no `versions.json` and no
+owning domaiNN here yet, so it does not appear in `catalog.json` and cannot be
+installed with `--blueprint-url`. The fifteen packages above are the published
+catalogue.

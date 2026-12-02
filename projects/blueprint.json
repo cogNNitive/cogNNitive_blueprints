@@ -1,0 +1,48 @@
+{
+  "name": "projects",
+  "version": "V_0-4-3",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/projects",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "09f76b88fb0c42514d57f0f12e16130f36879c2c104da06149a97669c284c6fa"
+    },
+    {
+      "path": "assets/console-view-roadmap.js",
+      "sha256": "75fe1005f6e42be789ed3734503170a7a913eecf14f515b6e2454a4ac3ebfa1a"
+    },
+    {
+      "path": "procedures/calculate_critical_path_procedures_NN.md",
+      "sha256": "f6dfd2775fae29e15cea698727a743bd8e62ae9d56c5a88019232ac2a70df563"
+    },
+    {
+      "path": "procedures/generate_status_report_procedures_NN.md",
+      "sha256": "e1cd871cd560c66cfc793905f7f8e165a6f8c75a134f7a0ceccce4b7babc3cd5"
+    },
+    {
+      "path": "procedures/usage_procedures_NN.md",
+      "sha256": "00117c9757fdaed0b9bee58e12a22480007c025e14c74d12a5cae48ad74fd95b"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-4-3_projects_NN.md",
+      "sha256": "57b425cd770920deac96867c2ef4902f91bf879f4e45b532700588a1b59decf5"
+    },
+    {
+      "path": "samples/Ghostbusters_projects_NN.md",
+      "sha256": "2a0261fc1b5f7976e975a6823d46ebb64b92054c4155f000dd945d69eaf3a999"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "dc3a1269a0567b6b53ac4f30a79b3968d900c0ef56ed4b7f6d3a434160f07a08"
+    },
+    {
+      "path": "tests/repo/iNNfo/packages/nn-core/tests/projects-v2.test.ts",
+      "sha256": "73df2830992ef28f43f14ffa9df3c85e45042c68da0ac18ae0ab97cd2dddd382"
+    },
+    {
+      "path": "tests/repo/test/console-blueprint-views.test.mjs",
+      "sha256": "fdc3964bfd9aecf7815dfbec3b5cf5691b15793d07da605a0b8bd5af6be7cefe"
+    }
+  ]
+}

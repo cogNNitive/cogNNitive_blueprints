@@ -1,0 +1,16 @@
+{
+  "name": "source-package",
+  "version": "V_0-4-1",
+  "format_version": "V_0-7-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/source-package",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "e15da9e552b555162a9c8e4de978d1f68ad441063cb037f72cb05d90c146af70"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "48309b9674cd04fe60b68a584f8fb339ec05ff8b2d3cd69cec10db549d08c95f"
+    }
+  ]
+}
