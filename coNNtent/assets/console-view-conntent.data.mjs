@@ -15,19 +15,15 @@ import fs from 'node:fs'
 import { join } from 'node:path'
 
 import { loadKnowledgeModel } from '../skills/nn-conntent/scripts/lib/knowledge-model.mjs'
-import { bagsToChain, loadCascadeBags, withScriptPresets } from '../skills/nn-conntent/scripts/lib/video-scope.mjs'
+import { bagsToChain } from '../skills/nn-conntent/scripts/lib/video-scope.mjs'
 import { resolve as resolveScope } from '../skills/nn-conntent/scripts/lib/nn-core.generated.cjs'
 import { createCascade, resolveFit } from '../skills/nn-conntent/scripts/lib/cascade.mjs'
 import { kindBagOf, loadSeriesGrammar } from '../skills/nn-conntent/scripts/lib/kinds.mjs'
 import { assignLayersToScenes, parseOutputFormats } from '../skills/nn-conntent/scripts/scene-compiler.mjs'
-import { lowerEpisode, scriptSubjectsFromScenes } from '../skills/nn-conntent/scripts/lib/review-subject.mjs'
-import { previewSubjectsFromScenes } from '../skills/nn-conntent/scripts/lib/preview-subject.mjs'
+import { computePreviewEntries } from '../skills/nn-conntent/scripts/lib/preview-subject.mjs'
 import { evaluateGate, readAppliedVerdicts, reopenCause } from '../skills/nn-conntent/scripts/lib/gates.mjs'
-import { planHashesOf, readPlanFile } from '../skills/nn-conntent/scripts/lib/plan.mjs'
-import { CacheManager } from '../skills/nn-conntent/scripts/cache-manager.mjs'
-import { resolveDefaultCacheDir } from '../skills/nn-conntent/scripts/lib/video-guard.mjs'
+import { readPlanFile } from '../skills/nn-conntent/scripts/lib/plan.mjs'
 import { ttsCachePathFor } from '../skills/nn-conntent/scripts/lib/avatar-jobs.mjs'
-import { loadGuardWithVoices } from '../skills/nn-conntent/scripts/lib/guard-config.mjs'
 import registry from '../skills/nn-conntent/scripts/lib/field-registry.generated.json' with { type: 'json' }
 
 const EPISODE_DOC = /_coNNtent_NN\.md$/i
@@ -261,36 +257,30 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
   // The console payload addresses a distributed episode by its domain index id,
   // `<series>/<episode>`: the same id `produce` and apply_change resolve (#606).
   const knowledgeId = modelId
-  const bags = withScriptPresets(loadCascadeBags(series.dir), model, episode.scriptPath)
-  // The Video element's own fields are the innermost explicit level of the cascade.
-  const videoBag = (model.elements?.Video || [])[0]?.fields || {}
-  const cascadeBags = { ...bags, video: { ...(bags.video || {}), ...videoBag } }
+  const persistedPlan = readPlanFile(episode.dir)
+  const planHash = persistedPlan?.plan_hash ?? null
+  // Shared preview builder (UP-01): identical cascadeBags (from episode.dir + videoBag),
+  // guardConfig, normalized models, and per-scene planHashesOf(persistedPlan) as `produce`.
+  const previewContext = computePreviewEntries({
+    scriptPath: episode.scriptPath,
+    model,
+    sourceHashes,
+    persistedPlan,
+  })
+  const cascadeBags = previewContext.bags
   const cascade = createCascade({ model, scriptPath: episode.scriptPath, bags: cascadeBags })
   const grammar = loadSeriesGrammar(episode.dir)
-  const language = cascade.at().get('language').value
+  const language = previewContext.language
   const reviewGates = cascade.at().get('review_gates').value
   const gateList = Array.isArray(reviewGates) ? reviewGates.map(String) : reviewGates ? [String(reviewGates)] : ['script', 'preview']
 
-  const parsed = lowerEpisode({ model, bags, scriptDir: episode.dir })
-  const scriptEntries = scriptSubjectsFromScenes(parsed.scenes || [], language, {}, sourceHashes)
+  const parsed = previewContext.parsed
+  const scriptEntries = previewContext.scriptEntries
   const verdicts = readAppliedVerdicts(rootDir, modelId)
-  const persistedPlan = readPlanFile(episode.dir)
-  const planHash = persistedPlan?.plan_hash ?? null
-
-  const cacheManager = new CacheManager({ baseDir: resolveDefaultCacheDir(episode.dir), readOnly: true })
-  // The same guard config every engine consumer uses, so the narration audio the view
-  // offers is the cache entry `produce` will read (and not a look-alike key).
-  const guardConfig = loadGuardWithVoices(episode.dir).config
-  // The per-scene plan hashes `produce` persisted. Without them every preview verdict
-  // reopened as `plan-hash-missing` and the export refused it (#1125). A scene the plan
-  // does not cover keeps `null`, so its gate stays `open` instead of accepting a verdict.
-  const previewEntries = previewSubjectsFromScenes(parsed.scenes || [], Object.fromEntries(scriptEntries.map((e) => [e.scene, e])), {
-    cacheManager,
-    config: {},
-    models: {},
-    bags,
-    planHashes: planHashesOf(persistedPlan),
-  })
+  const cacheManager = previewContext.cacheManager
+  const guardConfig = previewContext.config
+  const previewModels = previewContext.models
+  const previewEntries = previewContext.previewEntries
 
   const snapshot = { scenes: {} }
   try {
@@ -339,8 +329,8 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
       const audioPath = ttsCachePathFor({ ...scene, id: sceneSlug }, {
         cacheManager,
         config: guardConfig,
-        models: {},
-        bags,
+        models: previewModels,
+        bags: cascadeBags,
       })
       audio = audioPath && fs.existsSync(audioPath) ? rootRelative(rootDir, audioPath) : null
     } catch {
@@ -398,7 +388,7 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
     recordFields: { ...video.fields, name: video.name, description: video.description || '' },
     fields: fieldsFor(cascade, undefined, undefined, cascadeBags),
     sceneKinds: ['Libre', ...Object.keys(grammar.kinds).filter((name) => name !== 'Libre')],
-    availablePresets: [...new Set((bags.presetIndex?.sources || []).flatMap((source) =>
+    availablePresets: [...new Set((cascadeBags.presetIndex?.sources || []).flatMap((source) =>
       (source.elements?.Preset || []).map((preset) => preset.name)))],
     title: String(fields.title || slug),
     status: String(fields.status || ''),

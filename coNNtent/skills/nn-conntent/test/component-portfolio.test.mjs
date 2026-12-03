@@ -209,7 +209,7 @@ test('engine-authored package items are local and need no LICENSE (V5 fallback)'
   }
   // The V.5 fallback decision ships only engine-authored items: everything is local.
   assert.deepEqual(vendored, [], 'no vendored registry item in the fallback set')
-  assert.equal(locals.length, 6, 'the six engine-authored components ship')
+  assert.equal(locals.length, 7, 'the seven engine-authored components ship')
 })
 
 test('effectiveComponents: clean domain returns package components with zero duplicates (D10, P4)', () => {

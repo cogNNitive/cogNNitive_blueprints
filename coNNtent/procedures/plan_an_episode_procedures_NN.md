@@ -22,19 +22,60 @@ exists, and when the episode is not sealed yet or one scene was sent back with a
 
 ### NN Work: State the idea
 slug:: state-the-idea
+next:: @ingest-the-source
+step_type:: decision
+executor:: human
+decision:: confirm the 4-point pre-authoring contract (scope, literal vs adapted text, hook/outro max duration, USD budget and changeset policy), the episode selection from any source URLs, and for a translation its `language` and `translation_of`
+scope:: internal
+Before drafting any scene or narration, close the **4-point pre-authoring contract** in one turn
+with a consolidated table of smart defaults:
+
+1. **Scope**: target level (`domain` vs `series`), series slug, and episode slug.
+2. **Text fidelity and the hook** (one block, one answer): `narration_mode:: literal` keeps the
+   source text verbatim in the Scene bodies (no rewording, shortening or added closing question);
+   `adapted` writes the narration from the source. In both modes the **hook** is an authored
+   introduction of at most the hook kind's `max_duration`: it MAY be written even in `literal`
+   mode, and it introduces the text rather than summarising it.
+3. **Hook / outro max duration**: explicit maximum duration in seconds for opening hook and closing outro scenes.
+4. **Budget & changeset policy**: maximum episode budget in **USD** and how proposed changesets will be reviewed.
+
+When the person supplies one or more source URLs (or a feed/index of candidate stories), present
+a **numbered episode selection table** (number, candidate title/topic, source URL, proposed angle,
+recommended default) so the person picks by number in a single reply — never ask ambiguous
+either/or questions as yes/no prompts. The idea names the subject and the angle, and the series
+supplies the format.
+
+### NN Work: Ingest the source
+slug:: ingest-the-source
+next:: @confirm-the-source-entry
+step_type:: task
+executor:: agent
+produces:: the source URL ingested with `nn-sources` (normalized source with its sidecar), and the numbered list of the candidate entries it holds in page order
+scope:: internal
+A source URL the person supplies is ingested with `nn-sources` before any text is used, so the
+narration cites a source with a sidecar instead of an ad hoc fetch. When the page holds several
+entries (episodes, articles, chapters), list them numbered **in page order**, as the page shows
+them, with each entry's title and first line. Never pick one silently, and never reorder by date
+or guess "the latest". With no source URL (an original idea), this step records that the
+episode has no `source` and the next step is skipped.
+
+### NN Work: Confirm the source entry
+slug:: confirm-the-source-entry
 next:: @create-the-episode-with-its-language
 step_type:: decision
 executor:: human
-decision:: the episode idea in one or two sentences and, for a translation, its `language` and the original `translation_of`
+decision:: the one entry of the ingested source the episode narrates, by its number in the page-order list
 scope:: internal
-The idea names the subject and the angle, and the series supplies the format.
+The confirmed entry becomes `source:: <source path>#<entry>` on the Video. With
+`narration_mode:: literal` the Scene bodies quote that entry verbatim, so a wrong pick is a wrong
+episode: ask once with the numbered list, and do not draft until the person answers.
 
 ### NN Work: Create the episode with its language
 slug:: create-the-episode-with-its-language
 next:: @verify-the-translation-prerequisites
 step_type:: task
 executor:: agent
-produces:: the episode identity (`slug`, `title`, `description`) with `language` set and, for a translation, `translation_of` pointing at the original
+produces:: the episode identity (`slug`, `title`, `description`) with `language`, `narration_mode` and, when there is one, `source` set and, for a translation, `translation_of` pointing at the original
 scope:: internal
 The episode is created at `series/<s>/episodes/<slug>/`. An existing episode is never
 overwritten by this step.

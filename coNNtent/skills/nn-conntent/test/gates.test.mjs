@@ -100,6 +100,16 @@ test('a verdict from an agent, an engine, another origin or the default name is 
   assert.equal(countsAsVerdict(verdict({ authorKind: 'agent' })), false);
 });
 
+test('a chat-origin review_gate verdict is rejected under strict sealed-console governance', () => {
+  const chat = (overrides = {}) =>
+    verdict({ origin: 'chat', reviewer: 'chat:Ana', reviewedHash: H1, ...overrides });
+
+  assert.equal(countsAsVerdict(chat()), false, 'chat origin never counts as a review_gate verdict');
+  const state = evaluate(chat());
+  assert.equal(state.state, 'open');
+  assert.equal(state.ignored.length, 1);
+});
+
 test('preview needs a plan hash and a current slice hash to approve', () => {
   const preview = (overrides = {}) =>
     evaluateGate({
@@ -201,4 +211,13 @@ test('a verdict for another model is not read', () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('preview ignores a later script verdict for the same scene', () => {
+  const plan = 'c'.repeat(64);
+  const preview = verdict({ gate: 'preview', reviewedHash: H2, planHash: plan });
+  const script = verdict({ gate: 'script', reviewedHash: H1, planHash: plan });
+  const state = evaluateGate({ gate: 'preview', scene: 's1', currentHash: H2, planHash: plan, verdicts: [preview, script] });
+  assert.equal(state.state, 'approved');
+  assert.equal(state.reviewedHash, H2);
 });

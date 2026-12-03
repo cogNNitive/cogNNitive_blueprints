@@ -17,6 +17,7 @@ import path from 'node:path';
 import { DEFAULT_GUARD, SpendGuard, readLedger, sumLedgerSince } from '../scripts/lib/video-guard.mjs';
 import { sumLedgerSpend } from '../scripts/lib/facts.mjs';
 import { estimateCallUsd } from '../scripts/asset-cost-estimator.mjs';
+import { loadMergedCatalog } from '../scripts/lib/catalog.mjs';
 
 const AVATAR = 'wavespeed-ai/infinitetalk-fast';
 const DAY_MS = 24 * 3600 * 1000;
@@ -39,7 +40,8 @@ function guardFor(root, overrides = {}) {
 
 /** The charge the provider really bills: ceil(seconds) x the model per-second price. */
 function chargedUsd(seconds) {
-  return estimateCallUsd('avatar', AVATAR, { seconds });
+  // Pricing requires an explicit catalog (PI-11): here the reference one, on purpose.
+  return estimateCallUsd('avatar', AVATAR, { seconds }, loadMergedCatalog({ overlay: null }));
 }
 
 test('the price of a 3.4s avatar clip is 4 billed seconds, not 3.4', () => {

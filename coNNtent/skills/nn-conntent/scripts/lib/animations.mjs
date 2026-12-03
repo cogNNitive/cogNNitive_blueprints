@@ -91,6 +91,95 @@ export function readAuthoredProject(projectDir) {
 
 const COMPONENT_RE = /^component:([A-Za-z0-9][A-Za-z0-9._-]*)$/
 
+/** Raised when a component is mounted on a canvas aspect it was not authored for (UP-18a). */
+export class AnimationAspectError extends AnimationProjectError {
+  /**
+   * @param {{ name: string, aspect: string[], canvas: string }} entry
+   */
+  constructor({ name, aspect, canvas }) {
+    super(
+      `component "${name}" is authored for ${aspect.join(', ')} but is mounted as an animation on a ` +
+        `${canvas} canvas; a component authored for one aspect fills its own canvas, so the mount ` +
+        `would push its text off screen. Author the animation for ${canvas}, or mount it in the ` +
+        `format it declares.`,
+    )
+    this.name = 'AnimationAspectError'
+    this.code = 'animation-aspect'
+    this.component = name
+    this.aspect = aspect
+    this.canvas = canvas
+  }
+}
+
+/**
+ * Normalises an aspect declaration (`'16:9'`, `['1:1', '16x9']`) to canonical `W:H` labels.
+ * Accepts `:` or `x`/`X` as the separator.
+ * @param {unknown} aspect
+ * @returns {string[]}
+ */
+export function normalizeAspect(aspect) {
+  const list = Array.isArray(aspect) ? aspect : aspect === undefined || aspect === null || aspect === '' ? [] : [aspect]
+  const out = []
+  for (const item of list) {
+    const m = /^\s*(\d+(?:\.\d+)?)\s*[:xX]\s*(\d+(?:\.\d+)?)\s*$/.exec(String(item ?? ''))
+    if (!m) continue
+    out.push(`${Number(m[1])}:${Number(m[2])}`)
+  }
+  return out
+}
+
+/**
+ * The canonical label of a canvas's aspect ratio, e.g. `1920x1080` → `16:9`.
+ * @param {number} width
+ * @param {number} height
+ * @returns {string | null} null when either side is not a positive number.
+ */
+export function canvasAspect(width, height) {
+  const w = Number(width)
+  const h = Number(height)
+  if (!(w > 0) || !(h > 0)) return null
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a)
+  // Round to whole pixels first: the engine emits whole-number canvases.
+  const iw = Math.round(w)
+  const ih = Math.round(h)
+  const d = gcd(iw, ih) || 1
+  return `${iw / d}:${ih / d}`
+}
+
+/**
+ * The problems of mounting a component with a declared `aspect` on a canvas: none when
+ * the component declares no aspect (metadata older than this rule, or "any canvas") or
+ * names the canvas's own aspect.
+ * @param {{ aspect?: unknown, width?: number, height?: number }} input
+ * @returns {string[]}
+ */
+export function componentAspectProblems({ aspect, width, height }) {
+  const declared = normalizeAspect(aspect)
+  if (declared.length === 0) return []
+  const canvas = canvasAspect(width, height)
+  if (!canvas) return []
+  if (declared.includes(canvas)) return []
+  return [
+    `authored for ${declared.join(', ')}, not for the ${canvas} canvas; ` +
+      `the component would overflow off screen.`,
+  ]
+}
+
+/**
+ * Refuses a component mounted on a canvas aspect it was not authored for (UP-18a).
+ * @param {{ name: string, aspect?: unknown, width?: number, height?: number }} input
+ * @returns {true}
+ */
+export function assertComponentAspect({ name, aspect, width, height }) {
+  const problems = componentAspectProblems({ aspect, width, height })
+  if (problems.length === 0) return true
+  throw new AnimationAspectError({
+    name,
+    aspect: normalizeAspect(aspect),
+    canvas: canvasAspect(width, height),
+  })
+}
+
 /**
  * Checks a Layer's inputs against the declared variables and types them for the mount.
  * Every given input must be declared; a declared variable with no `default` is required; a
@@ -214,14 +303,56 @@ function projectDirOf(layer, asset, { scriptDir, workspaceRoot, packageFloor }) 
 }
 
 /**
+ * Reads the `aspect` a library component declares in its `COMPONENT.md` frontmatter.
+ * Returns `{ aspect: [] }` when the document or the key is absent, which the aspect check
+ * reads as "authored for any canvas" (metadata older than the rule).
+ * @param {string} projectDir
+ * @returns {{ aspect: string[] }}
+ */
+export function readComponentAspect(projectDir) {
+  const mdPath = path.join(projectDir, 'COMPONENT.md')
+  let text = null
+  try {
+    text = fs.readFileSync(mdPath, 'utf8')
+  } catch {
+    return { aspect: [] }
+  }
+  const fence = /^---\s*\r?\n([\s\S]*?)\r?\n---/.exec(text)
+  if (!fence) return { aspect: [] }
+  // A minimal, dependency-free read: `aspect: [1:1]`, `aspect: ["1:1", "16:9"]` or a
+  // block list. The frontmatter is not re-serialised, so only this key is inspected.
+  const body = fence[1]
+  const inline = /^aspect\s*:\s*(.+)$/m.exec(body)
+  if (inline) {
+    const raw = inline[1].trim()
+    if (/^\[.*\]$/.test(raw)) {
+      return { aspect: raw.slice(1, -1).split(',').map((s) => s.replace(/^['"\s]+|['"\s]+$/g, '')).filter(Boolean) }
+    }
+    return { aspect: raw ? [raw.replace(/^['"]|['"]$/g, '')] : [] }
+  }
+  const block = /^aspect\s*:\s*$\r?\n((?:[ \t]*-[^\n]*\r?\n?)+)/m.exec(body)
+  if (block) {
+    const items = block[1]
+      .split(/\r?\n/)
+      .map((l) => /^\s*-\s*(.+)$/.exec(l)?.[1])
+      .filter(Boolean)
+      .map((s) => s.replace(/^['"\s]+|['"\s]+$/g, ''))
+    return { aspect: items }
+  }
+  return { aspect: [] }
+}
+
+/**
  * Resolves every `animation` Layer to its authored project or library component, keyed by
  * scene id, and checks its inputs. A project directory with no readable `index.html` fails
  * loudly, and so does a component the library walk does not find.
- * @param {{ scenes: Array<{ id: string, layers?: object[] }>, scriptDir: string, workspaceRoot?: string, packageFloor?: string }} params
+ * @param {{ scenes: Array<{ id: string, layers?: object[] }>, scriptDir: string, workspaceRoot?: string, packageFloor?: string, width?: number, height?: number }} params
  *   `packageFloor` is the blueprint's `library/components` folder, the last library level.
- * @returns {Record<string, Array<{ id: string, durationSeconds: number, sourceDir: string, layerSlug: string, values?: Record<string, unknown> }>>}
+ *   `width`/`height` are the target canvas: given them, a component mounted as an animation
+ *   is checked against the aspect it declares (UP-18a). Omitted, the check cannot speak.
+ * @returns {Record<string, Array<{ id: string, durationSeconds: number, sourceDir: string, layerSlug: string, component?: string, values?: Record<string, unknown> }>>}
  */
-export function resolveAnimations({ scenes, scriptDir, workspaceRoot, packageFloor }) {
+export function resolveAnimations({ scenes, scriptDir, workspaceRoot, packageFloor, width, height }) {
   /** @type {Record<string, Array<{ id: string, durationSeconds: number, sourceDir: string, layerSlug: string }>>} */
   const byScene = {}
   for (const sc of scenes || []) {
@@ -245,6 +376,9 @@ export function resolveAnimations({ scenes, scriptDir, workspaceRoot, packageFlo
         )
       }
       const projectHtml = fs.readFileSync(project.indexPath, 'utf8')
+      // UP-18a: a component declares `aspect` in its COMPONENT.md. Mounting a 1:1 title on a
+      // 16:9 canvas is what pushed Hombre Décimo's title off screen, so it is refused here.
+      if (component) assertComponentAspect({ name: component, ...readComponentAspect(projectDir), width, height })
       const mountProblems = animationMountProblems(projectHtml)
       if (mountProblems.length > 0) {
         throw new AnimationProjectError(
@@ -267,6 +401,9 @@ export function resolveAnimations({ scenes, scriptDir, workspaceRoot, packageFlo
         durationSeconds: project.durationSeconds,
         sourceDir: projectDir,
         layerSlug: layer.slug,
+        // Kept so `assertAnimationIds` can tell "a mount of the component it names"
+        // from "a different animation reusing a component's id" (UP-18a).
+        ...(component ? { component } : {}),
         ...(values ? { values } : {}),
       })
     }
@@ -300,7 +437,10 @@ export function assertAnimationIds({
       if (sceneSet.has(id)) {
         throw new AnimationIdCollisionError({ id, other: id, kind: 'scene slug' })
       }
-      if (componentSet.has(id)) {
+      // A Layer that MOUNTS a library component legitimately carries that component's id:
+      // the mount and the overlay slot are the same component, not two different things.
+      // Only a DIFFERENT animation reusing a component's id is a collision (UP-18a).
+      if (componentSet.has(id) && entry.component !== id) {
         throw new AnimationIdCollisionError({ id, other: id, kind: 'component' })
       }
       // The SAME project mounted by several scenes is one staged copy with one

@@ -241,12 +241,19 @@ test('every console step names a registered console section', () => {
   }
 })
 
+/**
+ * The installed skill path. `~/...` is the POSIX form; `"$HOME/..."` is the same path written so
+ * it survives Windows (a bare `~` is never expanded by `node`, and the quotes protect a profile
+ * path with spaces). A command may use either, never a package-relative `scripts/...`.
+ */
+const INSTALLED = String.raw`(?:~|"\$HOME)/\.agents/skills/nn-conntent/scripts/[\w-]+\.mjs`
+
 test('every engine command points at the installed skill and a script', () => {
   for (const step of allSteps.filter((element) => executorOf(element) === 'engine')) {
     const command = step.fields.command || ''
     assert.match(
       command,
-      /^~\/\.agents\/skills\/nn-conntent\/scripts\/[\w-]+\.mjs\b/,
+      new RegExp(`^node ${INSTALLED}\\b`),
       `step "${step.name}" does not use the installed skill path`,
     )
   }
@@ -254,9 +261,14 @@ test('every engine command points at the installed skill and a script', () => {
 
 test('the whole document references the installed skill path, never a package-relative one', () => {
   const marker = 'skills/nn-conntent/scripts/'
+  const prefixes = ['~/.agents/', '"$HOME/.agents/']
+  const window = Math.max(...prefixes.map((prefix) => prefix.length))
   for (const match of text.matchAll(new RegExp(marker.replace(/[/]/g, '\\/'), 'g'))) {
-    const before = text.slice(Math.max(0, match.index - '~/.agents/'.length), match.index)
-    assert.equal(before, '~/.agents/', `bare skill path at offset ${match.index}: ${marker}`)
+    const before = text.slice(Math.max(0, match.index - window), match.index)
+    assert.ok(
+      prefixes.some((prefix) => before.endsWith(prefix)),
+      `bare skill path at offset ${match.index}: ${marker}`,
+    )
   }
 })
 

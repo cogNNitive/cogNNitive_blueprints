@@ -177,7 +177,7 @@ kind:: Plain
 Dos.
 `)
   assert.equal(guard.ok, true, JSON.stringify(guard.errors))
-  assert.deepEqual(layersOf(lowered, 'One'), [['logo', 'media/logo.png']])
+  assert.deepEqual(layersOf(lowered, 'One'), [['logo', '../../media/logo.png']])
   assert.deepEqual(
     layersOf(lowered, 'Two'),
     [],
@@ -305,7 +305,7 @@ Uno.
 `)
   assert.deepEqual(
     layersOf(presetWins.lowered, 'One'),
-    [['pip', 'media/pip-preset.png']],
+    [['pip', '../../media/pip-preset.png']],
     'a scene Preset is nearer than the kind',
   )
 })

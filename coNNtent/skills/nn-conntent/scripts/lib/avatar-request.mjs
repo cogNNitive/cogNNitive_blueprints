@@ -51,14 +51,15 @@ function inline(file, table, maxBytes, what) {
 }
 
 /** The inputs the engine produces for an avatar request, in the default body's key order. */
-export const AVATAR_REQUEST_INPUTS = ['image', 'audio', 'resolution'];
+export const AVATAR_REQUEST_INPUTS = ['image', 'audio', 'resolution', 'prompt'];
 
 /**
- * @param {{ imagePath: string, audioPath: string, resolution?: string, limits?: { imageBytes?: number, audioBytes?: number },
+ * @param {{ imagePath: string, audioPath: string, resolution?: string, prompt?: string, defaultPrompt?: string,
+ *   limits?: { imageBytes?: number, audioBytes?: number },
  *   requestMap?: string[] | string }} o `requestMap` is the Model's `request_map` keyed list (absent: the default shape).
  * @returns {Record<string, string>}
  */
-export function buildAvatarRequest({ imagePath, audioPath, resolution = '480p', limits = {}, requestMap }) {
+export function buildAvatarRequest({ imagePath, audioPath, resolution = '480p', prompt, defaultPrompt, limits = {}, requestMap }) {
   const map = parseKeyedList(requestMap, 'request_map');
   for (const input of Object.keys(map)) {
     if (!AVATAR_REQUEST_INPUTS.includes(input)) {
@@ -68,13 +69,22 @@ export function buildAvatarRequest({ imagePath, audioPath, resolution = '480p', 
       );
     }
   }
+  const effectivePrompt =
+    prompt !== undefined && prompt !== null && String(prompt).trim() !== ''
+      ? String(prompt).trim()
+      : defaultPrompt !== undefined && defaultPrompt !== null && String(defaultPrompt).trim() !== ''
+        ? String(defaultPrompt).trim()
+        : undefined;
   const inputs = {
     image: inline(imagePath, AVATAR_IMAGE_MIME, limits.imageBytes ?? MAX_AVATAR_IMAGE_BYTES, 'image'),
     audio: inline(audioPath, AVATAR_AUDIO_MIME, limits.audioBytes ?? MAX_AVATAR_AUDIO_BYTES, 'audio'),
     resolution,
+    ...(effectivePrompt !== undefined ? { prompt: effectivePrompt } : {}),
   };
   if (Object.keys(map).length === 0) return inputs;
   const body = {};
-  for (const input of AVATAR_REQUEST_INPUTS) if (map[input]) body[map[input]] = inputs[input];
+  for (const input of AVATAR_REQUEST_INPUTS) {
+    if (map[input] && inputs[input] !== undefined) body[map[input]] = inputs[input];
+  }
   return body;
 }

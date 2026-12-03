@@ -107,12 +107,14 @@ slug:: validate-with-the-pre-compile-guard
 next:: @fix-the-reported-findings
 step_type:: task
 executor:: engine
-command:: node scripts/produce.mjs series/<s>/episodes/<test-episode>/<test-episode>_coNNtent_NN.md --dry-run
+command:: node ~/.agents/skills/nn-conntent/scripts/produce.mjs series/<s>/episodes/<test-episode>/<test-episode>_coNNtent_NN.md --dry-run
 scope:: internal
-Running it resolves the cascade, checks every kind, Chrome and Preset the test episode uses,
-and reports the plan estimate. The pre-compile guard is the series validator. No synthesis,
-render, spend or ledger record happens. Preflight does not validate a series grammar, so a
-green preflight is not proof.
+Running it (expanding `~` via `$HOME` / `os.homedir()` on Windows) runs full validation: document
+structure, local asset existence, cascade resolution, every kind, Chrome and Preset the test
+episode uses, USD budget checks, persisted `plan.json` estimate, and the state of both `script`
+and `preview` gates. The pre-compile guard is the series validator. No synthesis, render, spend or
+ledger record happens. Preflight does not validate a series grammar, so a green preflight is not
+proof.
 
 ### NN Work: Fix the reported findings
 slug:: fix-the-reported-findings

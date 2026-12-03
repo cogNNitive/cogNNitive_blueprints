@@ -83,12 +83,22 @@ test('the reference catalog parses by Model slug and keeps api_id', () => {
   assert.deepEqual(ref.models.beta.sizes, ['1024x1024']);
 });
 
-test('the overlay wins per slug and defines the allowlist', () => {
+test('the overlay wins per slug and extends the allowlist (UP-14, extend mode)', () => {
   const merged = mergeCatalog(ref, parseCatalog(overlay));
   assert.equal(merged.models.alpha.price, 0.031);
   assert.equal(merged.models.alpha.price_source, 'invoice');
   assert.equal(merged.models.alpha.api_id, 'vendor/alpha', 'unspecified fields come from the reference');
-  assert.deepEqual(merged.allowed, ['alpha'], 'only allowed:: true models are allowed');
+  // Having an overlay must NOT silently block reference `status:: active` models: `beta` is
+  // untouched by the overlay and stays allowed. Only an explicit `allowed:: false` /
+  // `status:: blocked`, or `allowlist_mode: strict`, narrows the list.
+  assert.deepEqual(merged.allowed, ['alpha', 'beta'], 'an overlay extends, it does not narrow');
+  assert.equal(merged.allowlistMode, 'extend');
+});
+
+test('explicit strict mode allows only models the overlay marks allowed:: true', () => {
+  const merged = mergeCatalog(ref, parseCatalog(overlay), { allowlistMode: 'strict' });
+  assert.deepEqual(merged.allowed, ['alpha'], 'strict is opt-in, never a side effect of the overlay');
+  assert.equal(merged.allowlistMode, 'strict');
 });
 
 test('with no overlay the active reference models are allowed', () => {
@@ -119,7 +129,20 @@ price:: 1
 test('unknown, disallowed, blocked and unpriced models fail before spend', () => {
   const merged = mergeCatalog(ref, parseCatalog(overlay));
   assert.throws(() => resolveModel(merged, 'nope'), /unknown-model|not in the merged catalog/);
-  assert.throws(() => assertModelAllowed(merged, 'beta'), (err) => err.code === 'model-not-allowed');
+
+  const deniedDoc = parseCatalog(`---
+level: 3
+title: "Denied"
+---
+
+# NN Model
+
+## NN Model: beta
+slug:: beta
+allowed:: false
+`);
+  const mergedDenied = mergeCatalog(ref, deniedDoc);
+  assert.throws(() => assertModelAllowed(mergedDenied, 'beta'), (err) => err.code === 'model-not-allowed');
 
   const blockedDoc = parseCatalog(`---
 level: 3

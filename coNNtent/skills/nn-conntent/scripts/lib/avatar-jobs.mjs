@@ -20,11 +20,19 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { normalizeModelId } from './video-guard.mjs'
+import { normalizeModelId, resolveWorkspace } from './video-guard.mjs'
 import { loadMergedCatalog, resolveModel, resolutionsOf } from './catalog.mjs'
 import { translateIntent } from './intent.mjs'
 import { AVATAR_IMAGE_MIME } from './avatar-request.mjs'
 import { buildTtsVoiceOptions, resolveRegisteredVoice } from './tts-options.mjs'
+import { resolve as cascadeResolve } from './cascade.mjs'
+import {
+  findCharacterForEpisode,
+  loadCharacter,
+  resolvePoseFile,
+  selectPoseForFormat,
+} from './characters.mjs'
+import { blueprintFloor, findSeriesRoot } from './video-scope.mjs'
 
 export const AVATAR_CACHE_CATEGORY = 'temp'
 export const AVATAR_CACHE_EXT = 'mp4'
@@ -41,7 +49,7 @@ export function declaredHeightOf(resolution) {
   return m ? Number.parseInt(m[1], 10) : 0
 }
 
-/** Tolerance when comparing an asset's aspect ratio to a square (a rounded PNG edge). */
+/** Relative tolerance when comparing an asset's aspect ratio to the primary format's (a rounded PNG edge). */
 export const AVATAR_SQUARE_TOLERANCE = 0.02
 
 /**
@@ -95,19 +103,37 @@ export function checkAvatarClip({ resolution, width, height }) {
   return { ok: true, declaredHeight, width, height }
 }
 
+/** `{ width, height }` of the primary output format (`output_formats[0]`), or null. */
+function primaryFormatSize(outputFormats) {
+  const first = Array.isArray(outputFormats) ? outputFormats[0] : outputFormats
+  if (!first) return null
+  if (typeof first === 'object' && first.width && first.height) {
+    return { width: Number(first.width), height: Number(first.height) }
+  }
+  const m = /^s*(d+)s*xs*(d+)s*$/i.exec(String(first.size || first))
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : null
+}
+
 /**
- * A square master composes a full-frame avatar layer with `cover`, so a non-1:1 still
- * loses roughly 31% of its frame (a 16:9 image keeps ~0.56 of its height once cropped to
- * a square). Warn instead of rejecting, and never change the composition (#691).
+ * A full-frame avatar layer is drawn with `cover` on each output canvas, so a still whose
+ * aspect differs from the primary output format loses part of its frame. The Character pose
+ * is chosen for the primary format (`front` for landscape, `front-vertical` for portrait,
+ * `front-square` for square; spec "Character Poses"), so a still that matches
+ * `output_formats[0]` is correct and never warns (HD-17). There is no square master: without
+ * the primary format there is nothing to compare against, and no warning. Warn instead of
+ * rejecting, and never change the composition (#691).
  *
- * @param {{ width?: number, height?: number, label?: string }} o
+ * @param {{ width?: number, height?: number, label?: string, outputFormats?: unknown }} o
  * @returns {string | null}
  */
-export function checkAvatarAssetAspect({ width, height, label = 'avatar image' }) {
+export function checkAvatarAssetAspect({ width, height, label = 'avatar image', outputFormats }) {
   if (!width || !height) return null
+  const primary = primaryFormatSize(outputFormats)
+  if (!primary) return null
   const ratio = width / height
-  if (Math.abs(ratio - 1) <= AVATAR_SQUARE_TOLERANCE) return null
-  const kept = Math.round((Math.min(width, height) / Math.max(width, height)) * 100)
+  const target = primary.width / primary.height
+  if (Math.abs(ratio / target - 1) <= AVATAR_SQUARE_TOLERANCE) return null
+  const kept = Math.round(Math.min(ratio / target, target / ratio) * 100)
   return (
     label +
     ' is ' +
@@ -116,13 +142,17 @@ export function checkAvatarAssetAspect({ width, height, label = 'avatar image' }
     height +
     ' (' +
     ratio.toFixed(2) +
-    ':1), not square. A square master ' +
-    'draws a full-frame avatar layer with `cover`, so only about ' +
+    ':1), but the primary output format ' +
+    primary.width +
+    'x' +
+    primary.height +
+    ' is ' +
+    target.toFixed(2) +
+    ':1. A full-frame avatar layer is drawn with `cover`, so only about ' +
     kept +
-    '% of the frame survives ' +
-    '(roughly ' +
+    '% of the frame survives (roughly ' +
     (100 - kept) +
-    '% is cropped). Compose it as square, or place it in a `contain` box.'
+    '% is cropped). Use the Character pose for the primary format, or place it in a `contain` box.'
   )
 }
 
@@ -356,6 +386,53 @@ export function ttsCachePathFor(sc, opts) {
  *   `avatar_model` (its job is still listed, so the pickup reports it missing); `skipped` lists avatar
  *   Layers whose Scene carries no narration, which render as their still image.
  */
+/**
+ * Estimates narration duration in seconds from word count (2.5 words/sec, floor 3s),
+ * used in `--dry-run` when the TTS cache is still cold (UP-13).
+ * @param {string} narration
+ * @returns {number}
+ */
+export function estimateNarrationSeconds(narration) {
+  const words = String(narration || '').trim().split(/\s+/).filter(Boolean).length
+  if (words === 0) return 0
+  return Math.max(3, Math.round((words / 2.5) * 10) / 10)
+}
+
+/**
+ * Resolves a fallback character pose image path when an avatar layer carries no explicit
+ * `layer_asset_source`, auto-selecting the pose matching `parsed.outputFormats[0]` (UP-16).
+ */
+function resolveFallbackCharacterImage({ parsed, scriptDir, bags }) {
+  const charName = cascadeResolve('character', bags || {}).value
+  if (!charName) return null
+  const workspaceRoot = scriptDir ? resolveWorkspace(scriptDir).root : null
+  let seriesRoot = null
+  try {
+    seriesRoot = scriptDir ? findSeriesRoot(scriptDir) : null
+  } catch {
+    seriesRoot = null
+  }
+  const dir = findCharacterForEpisode({
+    name: String(charName),
+    scriptDir,
+    workspaceRoot,
+    seriesRoot,
+    packageFloor: blueprintFloor(),
+  })
+  if (!dir) return null
+  try {
+    const character = loadCharacter(dir)
+    const requestedPose = cascadeResolve('pose', bags || {}).value
+    const pose = selectPoseForFormat(character, {
+      outputFormats: parsed?.outputFormats,
+      requestedPose,
+    })
+    return resolvePoseFile(dir, pose)
+  } catch {
+    return null
+  }
+}
+
 export function collectAvatarJobs({
   parsed,
   scriptDir,
@@ -365,6 +442,7 @@ export function collectAvatarJobs({
   models = {},
   bags = {},
   catalog = loadMergedCatalog({ overlay: null }),
+  allowColdTts = false,
 }) {
   const jobs = []
   const problems = []
@@ -378,7 +456,9 @@ export function collectAvatarJobs({
         continue
       }
       const src = layer.properties?.layer_asset_source
-      const imagePath = src ? path.resolve(scriptDir, src) : null
+      const imagePath = src
+        ? path.resolve(scriptDir, src)
+        : resolveFallbackCharacterImage({ parsed, scriptDir, bags })
       const audioPath = ttsCachePathFor(sc, { cacheManager, config, models, bags })
       if (!imagePath) {
         const prompted = layer.properties?.layer_prompt || layer.properties?.prompt
@@ -408,7 +488,8 @@ export function collectAvatarJobs({
         )
         continue
       }
-      if (!audioPath || !fs.existsSync(audioPath)) {
+      const coldTts = !audioPath || !fs.existsSync(audioPath)
+      if (coldTts && !allowColdTts) {
         problems.push(
           'Scene ' +
             sc.id +
@@ -432,15 +513,25 @@ export function collectAvatarJobs({
         layer.properties?.layer_avatar_resolution,
         declaredAvatarModel(catalog, model),
       )
+      const prompt = layer.properties?.layer_prompt || layer.properties?.prompt || undefined
+      const estimatedSeconds = coldTts ? estimateNarrationSeconds(sc.narration) : undefined
+      const cacheKey = coldTts
+        ? cacheManager.computeHash(
+            'image:' + sha256File(imagePath) + ':narration:' + String(sc.narration || '').trim(),
+            { model: normalizeModelId(model), resolution },
+          )
+        : avatarJobKey(cacheManager, { imagePath, audioPath, model, resolution })
       jobs.push({
         sceneId: sc.id,
         layerName: layer.name,
         layer,
         imagePath,
-        audioPath,
+        audioPath: coldTts ? null : audioPath,
         model,
         resolution,
-        cacheKey: avatarJobKey(cacheManager, { imagePath, audioPath, model, resolution }),
+        ...(prompt ? { prompt } : {}),
+        ...(coldTts ? { estimatedSeconds, durationEstimated: true } : {}),
+        cacheKey,
       })
     }
   }

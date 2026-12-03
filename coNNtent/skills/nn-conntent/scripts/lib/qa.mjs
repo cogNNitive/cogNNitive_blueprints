@@ -16,6 +16,15 @@
  *    - The current run's outputs, thumbnails and description: existence, non-empty, and
  *      matching dimensions; an unreadable size fails (never passes by default)
  *
+ *    - When the edge evidence is weak (a busy background, a title spanning its whole
+ *      scene), the luminance difference inside the overlay box against a reference render
+ *      without overlays, or a clean frame of the same scene, decides; without a usable
+ *      reference the check is `overlay-inconclusive` (status `inconclusive`), never
+ *      `overlay-missing`, with the extracted frame and a waiver subject (HD-5)
+ *
+ * Result shape of `qaOutput`: `{ ok, checks, inconclusive, waivable }`. `ok` stays false
+ * while an inconclusive check is unwaived (fail closed); `waivable` is true when every
+ * non-passing check is inconclusive, so a human `qa` verdict (`applyQaWaivers`) can clear it.
  * Deterministic qa.json report written to episode folder.
  * Exit 12 and status failed_qa on any check failure.
  * Zero external dependencies. ESM module.
@@ -24,6 +33,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { spawnTool } from './spawn-tool.mjs'
 import { safeArea } from './safe-area.mjs'
 
@@ -41,6 +51,18 @@ import { safeArea } from './safe-area.mjs'
  * number (adjacent captions differ by design); see qaOutput.
  */
 export const QA_TEXT_EDGE_MIN = 0.0015
+
+/**
+ * Dense-background visual presence thresholds (normalized 0..1 grayscale luminance).
+ * When an overlay sits over a high-frequency background (such as a detailed map where
+ * `controlCrop` has higher edge density than the overlay band), signed `edgeMid - edgeCtrl`
+ * clamps to 0.0000 even though the title is clearly rendered. Confirming BOTH real edges
+ * in the overlay tile (`>= QA_TEXT_EDGE_MIN`) over a dense control tile (`>= QA_TEXT_EDGE_MIN`)
+ * AND a measurable luminance or local-contrast shift separates rendered overlays on busy
+ * backgrounds from absent overlays on flat, smooth-gradient or uniform-noise backgrounds.
+ */
+export const QA_LUMA_DIFF_MIN = 0.05
+export const QA_CONTRAST_DIFF_MIN = 0.04
 
 /** Default tool runner: spawnTool (Windows .cmd shims included). */
 function runCommand(cmd, args, options = {}) {
@@ -237,6 +259,29 @@ export function overlayControlCropRegion({ crop, canvasHeight }) {
 }
 
 /**
+ * Decode a single cropped frame through an ffmpeg filter graph into a raw grayscale buffer.
+ * Always writes to a temp file, never to stdout (#616).
+ */
+function decodeCropGrayBuffer({ videoPath, timeSeconds, crop, filter = 'format=gray', run = spawnTool }) {
+  const cropFilter = `crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},${filter}`
+  const ss = Math.max(0, timeSeconds).toFixed(3)
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-qa-frame-'))
+  const framePath = path.join(tmpDir, 'frame.gray')
+  try {
+    const res = run(
+      'ffmpeg',
+      ['-v', 'error', '-y', '-ss', ss, '-i', videoPath, '-vframes', '1', '-filter:v', cropFilter, '-f', 'rawvideo', framePath],
+      { stdio: 'ignore' },
+    )
+    if (res?.error || res?.status !== 0 || !fs.existsSync(framePath)) return null
+    const buf = fs.readFileSync(framePath)
+    return buf.length > 0 ? buf : null
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+}
+
+/**
  * Measure edge density at a specific timestamp and crop region in a video file.
  * Returns ratio of edge pixels (0.0 to 1.0).
  *
@@ -245,29 +290,90 @@ export function overlayControlCropRegion({ crop, canvasHeight }) {
  * every overlay measured 0 and looked missing (#616).
  */
 export function defaultMeasureFrameEdgeDensity({ videoPath, timeSeconds, crop, run = spawnTool }) {
-  const cropFilter = `crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},edgedetect,format=gray`
-  const ss = Math.max(0, timeSeconds).toFixed(3)
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-qa-frame-'))
-  const framePath = path.join(tmpDir, 'frame.gray')
-  let buf
-  try {
-    const res = run(
-      'ffmpeg',
-      ['-v', 'error', '-y', '-ss', ss, '-i', videoPath, '-vframes', '1', '-filter:v', cropFilter, '-f', 'rawvideo', framePath],
-      { stdio: 'ignore' },
-    )
-    if (res?.error || res?.status !== 0 || !fs.existsSync(framePath)) return 0
-    buf = fs.readFileSync(framePath)
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true })
-  }
-  if (buf.length === 0) return 0
+  const buf = decodeCropGrayBuffer({
+    videoPath,
+    timeSeconds,
+    crop,
+    filter: 'edgedetect,format=gray',
+    run,
+  })
+  if (!buf) return 0
 
   let nonZero = 0
   for (let i = 0; i < buf.length; i++) {
     if (buf[i] > 0) nonZero++
   }
   return buf.length > 0 ? nonZero / buf.length : 0
+}
+
+/**
+ * Measure normalized grayscale luminance mean and standard deviation (0.0 to 1.0)
+ * for one frame crop.
+ */
+export function defaultMeasureFrameLumaStats({ videoPath, timeSeconds, crop, run = spawnTool }) {
+  const buf = decodeCropGrayBuffer({ videoPath, timeSeconds, crop, filter: 'format=gray', run })
+  if (!buf) return { mean: 0, std: 0 }
+  return grayBufferStats(buf)
+}
+
+function grayBufferStats(buf) {
+  if (!buf || buf.length === 0) return { mean: 0, std: 0 }
+  let sum = 0
+  for (let i = 0; i < buf.length; i++) sum += buf[i]
+  const meanRaw = sum / buf.length
+  let varSum = 0
+  for (let i = 0; i < buf.length; i++) {
+    const d = buf[i] - meanRaw
+    varSum += d * d
+  }
+  return {
+    mean: meanRaw / 255,
+    std: Math.sqrt(varSum / buf.length) / 255,
+  }
+}
+
+function tileSliceEdgeDensity(buf, cropWidth, offsetX, offsetY, tileWidth, tileHeight) {
+  if (!buf || buf.length === 0 || cropWidth <= 0) return 0
+  let nonZero = 0
+  let total = 0
+  for (let row = 0; row < tileHeight; row++) {
+    const rowStart = (offsetY + row) * cropWidth + offsetX
+    if (rowStart < 0 || rowStart + tileWidth > buf.length) continue
+    for (let col = 0; col < tileWidth; col++) {
+      if (buf[rowStart + col] > 0) nonZero++
+      total++
+    }
+  }
+  return total > 0 ? nonZero / total : 0
+}
+
+function tileSliceLumaStats(buf, cropWidth, offsetX, offsetY, tileWidth, tileHeight) {
+  if (!buf || buf.length === 0 || cropWidth <= 0) return { mean: 0, std: 0 }
+  let sum = 0
+  let total = 0
+  for (let row = 0; row < tileHeight; row++) {
+    const rowStart = (offsetY + row) * cropWidth + offsetX
+    if (rowStart < 0 || rowStart + tileWidth > buf.length) continue
+    for (let col = 0; col < tileWidth; col++) {
+      sum += buf[rowStart + col]
+      total++
+    }
+  }
+  if (total === 0) return { mean: 0, std: 0 }
+  const meanRaw = sum / total
+  let varSum = 0
+  for (let row = 0; row < tileHeight; row++) {
+    const rowStart = (offsetY + row) * cropWidth + offsetX
+    if (rowStart < 0 || rowStart + tileWidth > buf.length) continue
+    for (let col = 0; col < tileWidth; col++) {
+      const d = buf[rowStart + col] - meanRaw
+      varSum += d * d
+    }
+  }
+  return {
+    mean: meanRaw / 255,
+    std: Math.sqrt(varSum / total) / 255,
+  }
 }
 
 /**
@@ -348,6 +454,262 @@ export function defaultSampleEdgeDensity({
 }
 
 /**
+ * Secondary overlay-presence check for high-frequency/dense backgrounds where signed
+ * edge-density delta (`edgeMid - edgeCtrl`) clamps to 0 even when a title/overlay is
+ * visibly rendered (e.g., bold text over a detailed map).
+ *
+ * Evaluates each tile in `crop` against its paired tile in `controlCrop` for BOTH edge
+ * density AND luminance/contrast separation. Passes when either edge delta clears
+ * `QA_TEXT_EDGE_MIN` OR a tile over a dense background (`edgeMid >= QA_TEXT_EDGE_MIN`
+ * and `edgeCtrl >= QA_TEXT_EDGE_MIN`) exhibits a luminance (`>= QA_LUMA_DIFF_MIN`) or
+ * contrast (`>= QA_CONTRAST_DIFF_MIN`) shift.
+ */
+export function defaultSampleOverlayPresence({
+  videoPath,
+  time,
+  refTime = null,
+  crop,
+  controlCrop,
+  measureEdgeFn = null,
+  measureLumaFn = null,
+  run = spawnTool,
+}) {
+  const round6 = (n) => Math.round(n * 1e6) / 1e6
+  const round4 = (n) => Math.round(n * 1e4) / 1e4
+
+  if (!controlCrop) {
+    const edgeFn = measureEdgeFn || ((opts) => defaultMeasureFrameEdgeDensity({ ...opts, run }))
+    const densityMid = edgeFn({ videoPath, timeSeconds: time, crop })
+    const densityRef = refTime !== null ? edgeFn({ videoPath, timeSeconds: refTime, crop }) : 0
+    const edgeDiff = Math.abs(densityMid - densityRef)
+    return {
+      present: edgeDiff >= QA_TEXT_EDGE_MIN,
+      reason: edgeDiff >= QA_TEXT_EDGE_MIN ? 'edge-delta' : 'below-threshold',
+      edgeDiff: round6(edgeDiff),
+      maxTileEdge: round6(densityMid),
+      maxControlEdge: round6(densityRef),
+      maxLumaDiff: 0,
+      maxContrastDiff: 0,
+    }
+  }
+
+  const tiles = tileRegions(crop)
+  const useCustom = Boolean(measureEdgeFn || measureLumaFn)
+  let cropEdgeBuf = null
+  let ctrlEdgeBuf = null
+  let cropLumaBuf = null
+  let ctrlLumaBuf = null
+  if (!useCustom) {
+    cropEdgeBuf = decodeCropGrayBuffer({ videoPath, timeSeconds: time, crop, filter: 'edgedetect,format=gray', run })
+    ctrlEdgeBuf = decodeCropGrayBuffer({ videoPath, timeSeconds: time, crop: controlCrop, filter: 'edgedetect,format=gray', run })
+    cropLumaBuf = decodeCropGrayBuffer({ videoPath, timeSeconds: time, crop, filter: 'format=gray', run })
+    ctrlLumaBuf = decodeCropGrayBuffer({ videoPath, timeSeconds: time, crop: controlCrop, filter: 'format=gray', run })
+  }
+
+  let bestEdgeDiff = 0
+  let maxTileEdge = 0
+  let maxControlEdge = 0
+  let maxLumaDiff = 0
+  let maxContrastDiff = 0
+  let denseBackgroundPresent = false
+
+  for (const tile of tiles) {
+    const offsetX = tile.x - crop.x
+    const offsetY = tile.y - crop.y
+    const tileW = Math.min(tile.width, controlCrop.width)
+    const tileH = Math.min(tile.height, controlCrop.height)
+    const control = {
+      width: tileW,
+      height: tileH,
+      x: controlCrop.x + offsetX,
+      y: controlCrop.y + offsetY,
+    }
+
+    const edgeMid = useCustom
+      ? (measureEdgeFn || ((opts) => defaultMeasureFrameEdgeDensity({ ...opts, run })))({
+          videoPath,
+          timeSeconds: time,
+          crop: tile,
+        })
+      : tileSliceEdgeDensity(cropEdgeBuf, crop.width, offsetX, offsetY, tileW, tileH)
+    const edgeCtrl = useCustom
+      ? (measureEdgeFn || ((opts) => defaultMeasureFrameEdgeDensity({ ...opts, run })))({
+          videoPath,
+          timeSeconds: time,
+          crop: control,
+        })
+      : tileSliceEdgeDensity(ctrlEdgeBuf, controlCrop.width, offsetX, offsetY, tileW, tileH)
+
+    const lumaMid = useCustom
+      ? (measureLumaFn || ((opts) => defaultMeasureFrameLumaStats({ ...opts, run })))({
+          videoPath,
+          timeSeconds: time,
+          crop: tile,
+        })
+      : tileSliceLumaStats(cropLumaBuf, crop.width, offsetX, offsetY, tileW, tileH)
+    const lumaCtrl = useCustom
+      ? (measureLumaFn || ((opts) => defaultMeasureFrameLumaStats({ ...opts, run })))({
+          videoPath,
+          timeSeconds: time,
+          crop: control,
+        })
+      : tileSliceLumaStats(ctrlLumaBuf, controlCrop.width, offsetX, offsetY, tileW, tileH)
+
+    const edgeDiff = Math.max(0, edgeMid - edgeCtrl)
+    const lumaDiff = Math.abs((lumaMid?.mean ?? 0) - (lumaCtrl?.mean ?? 0))
+    const contrastDiff = Math.abs((lumaMid?.std ?? 0) - (lumaCtrl?.std ?? 0))
+
+    bestEdgeDiff = Math.max(bestEdgeDiff, edgeDiff)
+    maxTileEdge = Math.max(maxTileEdge, edgeMid)
+    maxControlEdge = Math.max(maxControlEdge, edgeCtrl)
+    maxLumaDiff = Math.max(maxLumaDiff, lumaDiff)
+    maxContrastDiff = Math.max(maxContrastDiff, contrastDiff)
+
+    if (
+      edgeMid >= QA_TEXT_EDGE_MIN &&
+      edgeCtrl >= QA_TEXT_EDGE_MIN &&
+      (lumaDiff >= QA_LUMA_DIFF_MIN || contrastDiff >= QA_CONTRAST_DIFF_MIN)
+    ) {
+      denseBackgroundPresent = true
+    }
+  }
+
+  const present = bestEdgeDiff >= QA_TEXT_EDGE_MIN || denseBackgroundPresent
+  return {
+    present,
+    reason: bestEdgeDiff >= QA_TEXT_EDGE_MIN
+      ? 'edge-delta'
+      : denseBackgroundPresent
+        ? 'dense-background-contrast'
+        : 'below-threshold',
+    edgeDiff: round6(bestEdgeDiff),
+    maxTileEdge: round6(maxTileEdge),
+    maxControlEdge: round6(maxControlEdge),
+    maxLumaDiff: round4(maxLumaDiff),
+    maxContrastDiff: round4(maxContrastDiff),
+  }
+}
+
+/**
+ * Minimum mean absolute luminance difference (0-1, strongest tile) inside the overlay box
+ * between the output and an overlay-free reference that counts as the overlay being drawn
+ * (HD-5). Compression noise between two encodes of the same frame stays near 0.005; a title
+ * or a bar of text over any background moves the tile mean well past 0.02.
+ */
+export const QA_REFERENCE_DIFF_MIN = 0.02
+
+function tileMeanAbsDiff(a, b, cropWidth, offsetX, offsetY, tileWidth, tileHeight) {
+  if (!a || !b || cropWidth <= 0) return 0
+  let sum = 0
+  let total = 0
+  for (let row = 0; row < tileHeight; row++) {
+    const rowStart = (offsetY + row) * cropWidth + offsetX
+    if (rowStart < 0 || rowStart + tileWidth > a.length || rowStart + tileWidth > b.length) continue
+    for (let col = 0; col < tileWidth; col++) {
+      sum += Math.abs(a[rowStart + col] - b[rowStart + col])
+      total++
+    }
+  }
+  return total > 0 ? sum / total / 255 : 0
+}
+
+function maxTileDiff(a, b, crop) {
+  let best = 0
+  for (const tile of tileRegions(crop)) {
+    best = Math.max(
+      best,
+      tileMeanAbsDiff(a, b, crop.width, tile.x - crop.x, tile.y - crop.y, tile.width, tile.height),
+    )
+  }
+  return Math.round(best * 1e4) / 1e4
+}
+
+/**
+ * Luminance difference inside the overlay box against an overlay-free reference (HD-5).
+ * - `referencePath` set: a render of the same timeline without overlays, at the same time
+ *   (`mode: 'reference-render'`).
+ * - otherwise `refTime`: a clean frame of the same scene in the same output
+ *   (`mode: 'same-scene'`); `controlDiff` is the same measure on `controlCrop`, so background
+ *   motion between the two times can be told apart from the overlay.
+ * Returns null when a frame cannot be decoded.
+ */
+export function defaultSampleReferenceDiff({
+  videoPath,
+  time,
+  referencePath = null,
+  refTime = null,
+  crop,
+  controlCrop = null,
+  run = spawnTool,
+}) {
+  const refVideo = referencePath || videoPath
+  const refAt = referencePath ? time : refTime
+  if (refAt === null || refAt === undefined) return null
+  const decode = (v, t, c) => decodeCropGrayBuffer({ videoPath: v, timeSeconds: t, crop: c, filter: 'format=gray', run })
+  const a = decode(videoPath, time, crop)
+  const b = decode(refVideo, refAt, crop)
+  if (!a || !b) return null
+  let controlDiff = 0
+  if (!referencePath && controlCrop) {
+    const ca = decode(videoPath, time, controlCrop)
+    const cb = decode(videoPath, refAt, controlCrop)
+    controlDiff = ca && cb ? maxTileDiff(ca, cb, controlCrop) : 0
+  }
+  return {
+    mode: referencePath ? 'reference-render' : 'same-scene',
+    boxDiff: maxTileDiff(a, b, crop),
+    controlDiff,
+  }
+}
+
+/** Extract one full frame as PNG for a human to look at. Returns true on success. */
+export function defaultExtractFrame({ videoPath, timeSeconds, outPath, run = spawnTool }) {
+  fs.mkdirSync(path.dirname(outPath), { recursive: true })
+  const res = run(
+    'ffmpeg',
+    ['-v', 'error', '-y', '-ss', Math.max(0, timeSeconds).toFixed(3), '-i', videoPath, '-vframes', '1', outPath],
+    { stdio: 'ignore' },
+  )
+  return !res?.error && res?.status === 0 && fs.existsSync(outPath)
+}
+
+/** Waiver subject of an inconclusive overlay check: stable across reruns of the same content. */
+export function qaWaiverSubject({ format, overlayId, text, interval }) {
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify({ gate: 'qa', check: 'overlay-inconclusive', format, overlayId, text, interval }))
+    .digest('hex')
+}
+
+/** `inconclusive` / `waivable` / `ok` of a QA result from its checks. */
+function summarizeQa(checks) {
+  const notPassing = checks.filter((c) => c.status !== 'pass' && c.status !== 'waived')
+  const inconclusive = checks.filter((c) => c.status === 'inconclusive')
+  return {
+    ok: notPassing.length === 0,
+    checks,
+    inconclusive,
+    waivable: inconclusive.length > 0 && notPassing.every((c) => c.status === 'inconclusive'),
+  }
+}
+
+/**
+ * Applies human `qa` waivers (HD-5): every `inconclusive` check whose `waiver.subject` is in
+ * `subjects` becomes `waived`, and `ok` is recomputed. A waiver never clears a `fail`.
+ * @param {{ checks?: object[] }} result a `qaOutput` result
+ * @param {Iterable<string>} subjects approved waiver subjects
+ */
+export function applyQaWaivers(result, subjects = []) {
+  const approved = new Set(subjects || [])
+  const checks = (result?.checks || []).map((c) =>
+    c.status === 'inconclusive' && c.waiver?.subject && approved.has(c.waiver.subject)
+      ? { ...c, status: 'waived' }
+      : c,
+  )
+  return summarizeQa(checks)
+}
+
+/**
  * Parse host elements from emitted hyperframes/index.html.
  * Matches <div ... id="..." ... class="clip nn-overlay..." ... data-start="..." data-duration="...">
  */
@@ -403,7 +765,8 @@ const isMediaOverlay = (item) => /^b-?roll$/i.test(String(item.type || '')) || B
 export async function qaOutput(input) {
   const result = await qaOneOutput(input)
   const format = input.declaredSize || formatOf(input.manifest)
-  return { ok: result.ok, checks: result.checks.map((c) => ({ ...c, format })) }
+  const checks = result.checks.map((c) => ({ ...c, format }))
+  return applyQaWaivers({ checks }, input.qaWaivers || [])
 }
 
 /** `<W>x<H>` of a manifest. */
@@ -417,6 +780,7 @@ async function qaOneOutput({
   outputPath,
   declaredSize,
   projectDir,
+  referenceOutputPath = null,
   deps = {},
 }) {
   const checks = []
@@ -784,20 +1148,7 @@ async function qaOneOutput({
       controlCrop,
     })
 
-    if (edgeDiff < QA_TEXT_EDGE_MIN) {
-      checks.push({
-        id: 'overlay-missing',
-        checkpoint: 'output',
-        status: 'fail',
-        scene: item.sceneId,
-        overlayKind: item.type,
-        text: item.text,
-        interval,
-        expected: `edge density difference >= ${QA_TEXT_EDGE_MIN}`,
-        found: `edge density difference ${edgeDiff.toFixed(4)}`,
-        sampled: `tMid=${tMid}s, controlCrop=y:${controlCrop.y}`,
-      })
-    } else {
+    if (edgeDiff >= QA_TEXT_EDGE_MIN) {
       checks.push({
         id: 'overlay-present',
         checkpoint: 'output',
@@ -808,7 +1159,158 @@ async function qaOneOutput({
         interval,
         sampled: `tMid=${tMid}s, controlCrop=y:${controlCrop.y}`,
       })
+      continue
     }
+
+    // Secondary check for dense/high-frequency backgrounds where signed edge delta clamps
+    // to 0 even when the overlay is visibly rendered. Skipped only when a caller stubs
+    // `sampleEdgeDensity` without also supplying `sampleOverlayPresence`.
+    const presence =
+      deps.sampleOverlayPresence || !deps.sampleEdgeDensity
+        ? (deps.sampleOverlayPresence || defaultSampleOverlayPresence)({
+            videoPath: outputPath,
+            time: tMid,
+            refTime: tRef,
+            crop,
+            controlCrop,
+          })
+        : null
+
+    if (presence?.present) {
+      checks.push({
+        id: 'overlay-present',
+        checkpoint: 'output',
+        status: 'pass',
+        scene: item.sceneId,
+        overlayKind: item.type,
+        text: item.text,
+        interval,
+        sampled: `tMid=${tMid}s, controlCrop=y:${controlCrop.y}, denseBackground=luma:${Number(presence.maxLumaDiff || 0).toFixed(3)}/contrast:${Number(presence.maxContrastDiff || 0).toFixed(3)}`,
+      })
+      continue
+    }
+
+    const extraDetail = presence
+      ? `, luma diff ${Number(presence.maxLumaDiff || 0).toFixed(3)}, contrast diff ${Number(presence.maxContrastDiff || 0).toFixed(3)}`
+      : ''
+    const weakEvidence = `edge density difference ${edgeDiff.toFixed(4)}${extraDetail}`
+    const edgeExpected = `edge density difference >= ${QA_TEXT_EDGE_MIN} (or dense-background luma >= ${QA_LUMA_DIFF_MIN} / contrast >= ${QA_CONTRAST_DIFF_MIN})`
+    const missing = (found) => ({
+      id: 'overlay-missing',
+      checkpoint: 'output',
+      status: 'fail',
+      scene: item.sceneId,
+      overlayKind: item.type,
+      text: item.text,
+      interval,
+      expected: edgeExpected,
+      found,
+      sampled: `tMid=${tMid}s, controlCrop=y:${controlCrop.y}`,
+    })
+
+    // A caller that stubs only `sampleEdgeDensity` gets the edge verdict alone.
+    const runSecondary = Boolean(deps.sampleReferenceDiff || deps.sampleOverlayPresence) || !deps.sampleEdgeDensity
+    if (!runSecondary) {
+      checks.push(missing(weakEvidence))
+      continue
+    }
+
+    // HD-5: the edge heuristic has no clean control on a busy background, or for a title that
+    // spans its whole scene. Compare the overlay box against an overlay-free reference: a
+    // reference render (conclusive both ways), or a clean frame of the same scene (conclusive
+    // only when the box did not change at all, or changed clearly more than the background).
+    const scene = scenes.find((sc) => item.sceneId && (sc.id === item.sceneId || sc.slug === item.sceneId))
+      || scenes.find((sc) => {
+        const from = (Number(sc.fromFrame) || 0) / fps
+        return item.start >= from && item.start < from + (Number(sc.durationInFrames) || 0) / fps
+      })
+    let sameSceneRef = null
+    if (!referenceOutputPath && scene) {
+      const from = (Number(scene.fromFrame) || 0) / fps
+      const to = from + (Number(scene.durationInFrames) || 0) / fps
+      const clean = []
+      for (let t = from + 0.1; t <= to - 0.1; t += 0.25) {
+        const at = Number(t.toFixed(3))
+        if (inItem(at) || anyActive(at)) continue
+        clean.push(at)
+      }
+      clean.sort((a, b) => Math.abs(a - tMid) - Math.abs(b - tMid))
+      sameSceneRef = clean.length > 0 ? clean[0] : null
+    }
+    const sampleReferenceDiff = deps.sampleReferenceDiff || defaultSampleReferenceDiff
+    const ref = referenceOutputPath || sameSceneRef !== null
+      ? sampleReferenceDiff({
+          videoPath: outputPath,
+          time: tMid,
+          referencePath: referenceOutputPath || null,
+          refTime: referenceOutputPath ? null : sameSceneRef,
+          crop,
+          controlCrop,
+        })
+      : null
+    if (ref) {
+      const boxDiff = Number(ref.boxDiff) || 0
+      const controlDiff = Number(ref.controlDiff) || 0
+      const refLabel = ref.mode === 'reference-render'
+        ? `reference render at ${tMid}s`
+        : `same-scene frame at ${sameSceneRef}s`
+      const presentByRef = ref.mode === 'reference-render'
+        ? boxDiff >= QA_REFERENCE_DIFF_MIN
+        : boxDiff - controlDiff >= QA_REFERENCE_DIFF_MIN
+      if (presentByRef) {
+        checks.push({
+          id: 'overlay-present',
+          checkpoint: 'output',
+          status: 'pass',
+          scene: item.sceneId,
+          overlayKind: item.type,
+          text: item.text,
+          interval,
+          sampled: `tMid=${tMid}s, ${refLabel}, box luma diff ${boxDiff.toFixed(3)}, control diff ${controlDiff.toFixed(3)}`,
+        })
+        continue
+      }
+      if (boxDiff < QA_REFERENCE_DIFF_MIN) {
+        checks.push({
+          ...missing(`${weakEvidence}; box luma diff ${boxDiff.toFixed(3)} against the ${refLabel}`),
+          expected: `${edgeExpected}, or box luma diff >= ${QA_REFERENCE_DIFF_MIN} against an overlay-free reference`,
+        })
+        continue
+      }
+    }
+
+    // No usable reference: inconclusive, with the frame for a human and a waiver subject.
+    const safeId = String(item.id).replace(/[^A-Za-z0-9_-]+/g, '_')
+    const framePath = path.join(episodeDir, 'qa', 'frames', `${declaredSize}_${safeId}_${tMid}s.png`)
+    const extractFrame = deps.extractFrame || defaultExtractFrame
+    let extracted = false
+    try {
+      extracted = Boolean(extractFrame({ videoPath: outputPath, timeSeconds: tMid, outPath: framePath }))
+    } catch {
+      extracted = false
+    }
+    const reason = ref
+      ? `box luma diff ${Number(ref.boxDiff).toFixed(3)} but the background moved by ${Number(ref.controlDiff).toFixed(3)}`
+      : referenceOutputPath || sameSceneRef !== null
+        ? 'the reference frame could not be decoded'
+        : 'no overlay-free reference (the overlay spans its scene and no reference render was given)'
+    checks.push({
+      id: 'overlay-inconclusive',
+      checkpoint: 'output',
+      status: 'inconclusive',
+      scene: item.sceneId,
+      overlayKind: item.type,
+      text: item.text,
+      interval,
+      expected: edgeExpected,
+      found: `${weakEvidence}; ${reason}. Look at the frame and waive it in the console (qa) if the overlay is visible.`,
+      sampled: `tMid=${tMid}s, controlCrop=y:${controlCrop.y}`,
+      framePath: extracted ? framePath : null,
+      waiver: {
+        gate: 'qa',
+        subject: qaWaiverSubject({ format: declaredSize, overlayId: item.id, text: item.text, interval }),
+      },
+    })
   }
 
   const ok = checks.every((c) => c.status === 'pass')

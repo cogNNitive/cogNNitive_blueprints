@@ -1,6 +1,8 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { openSession } from './helpers/nn-mcp-session.mjs'
 
 const dir = 'bluepriNNts/coNNtent/procedures'
@@ -18,6 +20,13 @@ const workflows = {
 
 /** A procedure's document is its id with underscores: `create-a-series` -> `create_a_series_procedures_NN.md`. */
 const fileOf = (id) => `${id.replaceAll('-', '_')}_procedures_NN.md`
+
+/** The blueprint package this test belongs to: `tests/repo/test/` is three levels below it. */
+const BLUEPRINT = fileURLToPath(new URL('../../../', import.meta.url))
+
+/** A blueprint-relative document, resolved from the blueprint rather than from the cwd. */
+const blueprintFile = (relative) =>
+  path.join(BLUEPRINT, relative.replace(/^bluepriNNts\/coNNtent\//, ''))
 
 const procedures = Object.fromEntries([
   ['usage_procedures_NN.md', usage],
@@ -103,9 +112,9 @@ test(
 )
 
 test('coNNtent usage guidance is readable UTF-8', async () => {
-  const text = await readFile(new URL(`../iNNfo/specs/${usage}`, import.meta.url), 'utf8')
-  // A double-encoded em dash (`â€”`) is what a cp1252 round trip leaves behind.
-  assert.ok(!text.includes('â€'), 'mojibake in the usage guidance')
+  const text = await readFile(blueprintFile(usage), 'utf8')
+  // A double-encoded em dash (`Ã¢â‚¬â€`) is what a cp1252 round trip leaves behind.
+  assert.ok(!text.includes('Ã¢â‚¬'), 'mojibake in the usage guidance')
   assert.match(text, /^Covers the walk from an empty folder to a delivered episode/m)
   // The guide still states that delivery is not a procedure of its own.
   assert.match(text, /delivery is the automatic last stage of Produce an Episode/)

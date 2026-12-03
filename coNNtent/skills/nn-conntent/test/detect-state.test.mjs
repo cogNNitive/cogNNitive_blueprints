@@ -58,7 +58,9 @@ test('a manifest without its defaults names the missing defaults, not a missing 
   const ws = workspace();
   try {
     write(ws.root, 'domaiNN_NN.md', DOMAIN);
-    const state = detectState(ws.root);
+    // `blueprintDefaults: null` opts out of the package baseline, so "no defaults" means
+    // exactly that the domain declares none (UP-11: the baseline otherwise satisfies it).
+    const state = detectState(ws.root, { blueprintDefaults: null });
     assert.equal(state.procedure, PROCEDURE_NAMES.setupDomain);
     assert.equal(state.reason, 'no-defaults');
   } finally {
@@ -72,6 +74,26 @@ test('the conforming defaults name is accepted as the domain level', () => {
     write(ws.root, 'domaiNN_NN.md', DOMAIN);
     write(ws.root, 'video-defaults_coNNtent_NN.md', DEFAULTS);
     assert.notEqual(detectState(ws.root).reason, 'no-defaults');
+  } finally {
+    ws.cleanup();
+  }
+});
+
+test('a manifest that relies on the package baseline is not told its defaults are missing (UP-11)', () => {
+  const ws = workspace();
+  try {
+    write(ws.root, 'domaiNN_NN.md', DOMAIN);
+    // The package ships defaults/video-defaults_coNNtent_NN.md as the baseline, so a fresh
+    // domain needs no Video Defaults of its own: detectState must not answer `no-defaults`
+    // when that baseline applies cleanly.
+    const state = detectState(ws.root);
+    assert.notEqual(state.reason, 'no-defaults');
+    // With the blueprint floor present it has a frame too, so the next step is a Character.
+    assert.equal(state.procedure, PROCEDURE_NAMES.defineCharacter);
+
+    // An explicit null baseline restores the strict "the domain owns its defaults" reading.
+    const strict = detectState(ws.root, { blueprintDefaults: null });
+    assert.equal(strict.reason, 'no-defaults');
   } finally {
     ws.cleanup();
   }

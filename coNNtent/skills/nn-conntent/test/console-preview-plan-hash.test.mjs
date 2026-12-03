@@ -255,3 +255,23 @@ test('with no plan.json the scene has no plan hash, so no verdict can be replaye
     ws.cleanup()
   }
 })
+
+test('console preview approval passes the actual produce preview gate', async () => {
+  const { produce } = await import('../scripts/lib/pipeline.mjs');
+  const ws = workspace();
+  try {
+    fs.writeFileSync(ws.scriptPath, EPISODE.replace('status:: draft', 'status:: approved\nbudget:: 100'));
+    const deps = { log: () => {}, writeConsole: async () => ({ status: 'unchanged', path: 'console' }) };
+    await produce({ episodePath: ws.scriptPath, dryRun: true, noOpen: true, deps });
+    const before = await episodeOf(ws.root);
+    for (const scene of before.scenes) applyPreviewVerdict(ws.root, { scene: scene.slug, reviewedHash: scene.previewHash, planHash: scene.planHash });
+    let rendered = false;
+    await assert.rejects(produce({ episodePath: ws.scriptPath, noOpen: true, deps: {
+      ...deps,
+      synthesizeEpisodeAssets: async () => ({}), alignEpisodeCaptions: async () => {},
+      renderAnimatic: async () => ({ outputVideoPath: 'animatic.mp4' }),
+      render: async () => { rendered = true; throw new Error('render reached'); },
+    } }), /render reached/);
+    assert.equal(rendered, true, 'preview gate accepted every console approval');
+  } finally { ws.cleanup(); }
+});

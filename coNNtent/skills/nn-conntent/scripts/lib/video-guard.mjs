@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { acquireSlot, withFileLock } from './file-lock.mjs'
 import { findDomainRoot } from './nn-core.generated.cjs'
-import { loadMergedCatalog } from './catalog.mjs'
+import { loadMergedCatalog, voiceRegistryOf } from './catalog.mjs'
 import {
   ledgerPath,
   appendLedgerRow,
@@ -224,9 +224,15 @@ function guardListsFromCatalog(root) {
   const catalog = loadMergedCatalog({ domainRoot: root })
   const idOf = (m) => String(m.api_id || m.slug || '').trim()
   const entries = Object.values(catalog.models || {})
-  const denied = (m) => m.allowed === false || m.allowed === 'false'
+  const allowedSlugSet = new Set(catalog.allowed || [])
+  const denied = (m) =>
+    m.allowed === false ||
+    m.allowed === 'false' ||
+    String(m.status || '').trim().toLowerCase() === 'blocked'
   const catalogAllowed = entries
-    .filter((m) => !denied(m))
+    .filter((m) =>
+      catalog.allowlistMode === 'strict' ? allowedSlugSet.has(m.slug) && !denied(m) : !denied(m),
+    )
     .map(idOf)
     .filter(Boolean)
   if (catalogAllowed.length === 0) return null
@@ -330,44 +336,99 @@ export function assertModelAllowed(rawModel, { config, allowBlocked = [], allowS
 }
 
 /**
+ * Parses an optional numeric USD value from a cascade document field (`budget`, `daily_budget`).
+ * Returns a finite non-negative number, or null when unset.
+ * @param {unknown} raw
+ * @returns {number | null}
+ */
+export function parseCascadeUsd(raw) {
+  if (raw === null || raw === undefined || String(raw).trim() === '') return null
+  const num = Number(raw)
+  return Number.isFinite(num) && num >= 0 ? num : null
+}
+
+/**
+ * Applies cascade document caps (`budget`, `daily_budget`) onto a guard config, replacing
+ * DEFAULT_GUARD caps (e.g. $2.00 / $5.00) when declared in documents so `daily_budget:: 15`
+ * raises the cap without requiring a retired `video-guard.json`.
+ * @param {Record<string, any>} config
+ * @param {{ budget?: number|null, dailyBudget?: number|null }} [caps]
+ * @returns {Record<string, any>}
+ */
+export function applyCascadeCaps(config, { budget = null, dailyBudget = null } = {}) {
+  const next = { ...config }
+  if (Number.isFinite(budget) && budget >= 0) next.budgetPerRunUsd = budget
+  if (Number.isFinite(dailyBudget) && dailyBudget >= 0) next.dailyCapUsd = dailyBudget
+  return next
+}
+
+/**
  * Builds a validated SpendGuard config from the cascade documents and the merged
  * catalog, owning nothing on disk (video-guard.json is retired; D-S4). The per-run cap
  * comes from the cascade `budget`, the daily cap from `daily_budget`, blocked models
  * from the catalog (`Model allowed:: false`), and avatar limits from the resolved
  * model's `max_seconds`/`max_concurrency`.
- * @param {{ root: string, budget?: number|null, dailyBudget?: number|null, catalog?: { models?: Array<{ slug?: string, allowed?: boolean, max_seconds?: number, max_concurrency?: number, adapter?: string }> }, systemVoices?: string[] }} input
+ * @param {{ root: string, budget?: number|null, dailyBudget?: number|null, catalog?: { models?: Array<object>|Record<string, object>, voices?: Record<string, object>, allowed?: string[], allowlistMode?: string }, allowModels?: string[], approval?: Function, dryRun?: boolean, avatarStaleMs?: number, systemVoices?: string[] }} input
  * @returns {SpendGuard}
  */
-export function spendGuardFromDocuments({ root, budget = null, dailyBudget = null, catalog = {} }) {
-  const models = catalog.models || []
+export function spendGuardFromDocuments({
+  root,
+  budget = null,
+  dailyBudget = null,
+  catalog = {},
+  allowModels = [],
+  approval,
+  dryRun = false,
+  avatarStaleMs,
+  systemVoices,
+}) {
+  const models = Array.isArray(catalog.models)
+    ? catalog.models
+    : Object.values(catalog.models || {})
+  const idOf = (m) => String(m?.api_id || m?.slug || '').trim()
+  const allowedSlugSet = Array.isArray(catalog.allowed) ? new Set(catalog.allowed) : null
+  const denied = (m) =>
+    m?.allowed === false ||
+    m?.allowed === 'false' ||
+    String(m?.status || '').trim().toLowerCase() === 'blocked'
   const catalogAllowed = models
-    .filter((m) => m.allowed !== false)
-    .map((m) => m.slug)
+    .filter((m) =>
+      catalog.allowlistMode === 'strict' && allowedSlugSet
+        ? allowedSlugSet.has(m.slug) && !denied(m)
+        : !denied(m),
+    )
+    .map(idOf)
     .filter(Boolean)
+  const dailyCapUsd = Number.isFinite(dailyBudget) ? dailyBudget : DEFAULT_GUARD.dailyCapUsd
   const config = {
     version: 1,
     budgetPerRunUsd: Number.isFinite(budget) ? budget : DEFAULT_GUARD.budgetPerRunUsd,
-    dailyCapUsd: Number.isFinite(dailyBudget) ? dailyBudget : DEFAULT_GUARD.dailyCapUsd,
+    dailyCapUsd,
     // Defaults mirror the retired file until the Model fields are merged per model.
     maxAvatarConcurrency: DEFAULT_GUARD.maxAvatarConcurrency,
     maxAvatarSeconds: DEFAULT_GUARD.maxAvatarSeconds,
     // The catalog is the author of the allow list; fall back to the shipped defaults
     // only when it declares none (so a fresh install still validates).
     allowedModels: catalogAllowed.length > 0 ? catalogAllowed : [...DEFAULT_GUARD.allowedModels],
-    blockedModels: models
-      .filter((m) => m.allowed === false)
-      .map((m) => m.slug)
-      .filter(Boolean),
-    systemVoices: [],
-    voices: {},
+    blockedModels: models.filter(denied).map(idOf).filter(Boolean),
+    systemVoices: Array.isArray(systemVoices) ? systemVoices : [...DEFAULT_GUARD.systemVoices],
+    voices: voiceRegistryOf(catalog),
   }
   validateConfig(config, 'spendGuardFromDocuments')
-  const guard = new SpendGuard({ config, root })
+  const guard = new SpendGuard({
+    config,
+    root,
+    allowModels,
+    ...(approval ? { approval } : {}),
+    dryRun,
+    ...(avatarStaleMs !== undefined ? { avatarStaleMs } : {}),
+    dailyBudgetUsd: Number.isFinite(dailyBudget) ? dailyBudget : null,
+  })
   // Expose the catalog limits for the caller to apply per model.
   guard.catalogModelLimits = models
-    .filter((m) => m.slug)
+    .filter((m) => idOf(m))
     .reduce((acc, m) => {
-      acc[normalizeModelId(m.slug)] = {
+      acc[normalizeModelId(idOf(m))] = {
         maxSeconds: m.max_seconds ?? null,
         maxConcurrency: m.max_concurrency ?? null,
       }
@@ -389,6 +450,14 @@ export class BudgetTracker {
   /** Gives back a charge for a call that was rejected before any task was created. */
   refund(usd) {
     this.totalUsd = Math.max(0, Math.round((this.totalUsd - usd) * 1e6) / 1e6)
+  }
+
+  /** Reconciles the per-run total when the provider bills a different amount than reserved. */
+  reconcile(reservedUsd, chargedUsd) {
+    const r = Number.isFinite(reservedUsd) && reservedUsd >= 0 ? reservedUsd : 0
+    const c = Number.isFinite(chargedUsd) && chargedUsd >= 0 ? chargedUsd : r
+    if (c === r) return
+    this.totalUsd = Math.max(0, Math.round((this.totalUsd - r + c) * 1e6) / 1e6)
   }
 
   get remainingUsd() {
@@ -513,6 +582,22 @@ export class SpendGuard {
     this.planned = []
   }
 
+  /**
+   * PI-12: the guard config with the caps the documents declare. The per-run cap is the
+   * cascade `budget` (Video > Series > domaiNN > blueprint) and the 24h cap `daily_budget`;
+   * each replaces its DEFAULT_GUARD value only when declared. Every stage that spends builds
+   * its config through this one function so a Video `budget:: 3` takes everywhere.
+   * @param {Record<string, any>} config A validated guard config (loadGuardWithVoices().config).
+   * @param {(param: 'budget' | 'daily_budget') => unknown} valueOf Cascade lookup, e.g. `(k) => resolve(k, bags).value`.
+   * @returns {Record<string, any>}
+   */
+  static withCascadeCaps(config, valueOf) {
+    return applyCascadeCaps(config, {
+      budget: parseCascadeUsd(valueOf('budget')),
+      dailyBudget: parseCascadeUsd(valueOf('daily_budget')),
+    })
+  }
+
   get plannedTotalUsd() {
     const sum = this.planned.reduce((acc, p) => acc + (p.blocked ? 0 : p.estUsd), 0)
     return Math.round(sum * 1e6) / 1e6
@@ -520,6 +605,15 @@ export class SpendGuard {
 
   get dailySpentUsd() {
     return sumLedgerSince(this.root, Date.now() - DAY_MS)
+  }
+
+  /**
+   * Effective rolling 24h cap (UP-05): when cascade documents declare `daily_budget`, it
+   * replaces DEFAULT_GUARD.dailyCapUsd ($5.00) instead of intersecting with $5.00, so
+   * `daily_budget:: 15` actually raises the daily cap without needing `video-guard.json`.
+   */
+  get effectiveDailyCapUsd() {
+    return this.dailyBudgetUsd !== null ? this.dailyBudgetUsd : this.config.dailyCapUsd
   }
 
   /** Effective per-run cap: budgetPerRunUsd, tightened to 1.25x the approved total when known. */
@@ -613,7 +707,21 @@ export class SpendGuard {
 
     await withFileLock(path.join(this.root, LOCKS_RELATIVE_DIR, 'ledger.lock'), () => {
       const spent = sumLedgerSince(this.root, Date.now() - DAY_MS)
-      if (spent + estUsd > this.config.dailyCapUsd + 1e-9) {
+      const effectiveDailyCap = this.effectiveDailyCapUsd
+      if (spent + estUsd > effectiveDailyCap + 1e-9) {
+        if (this.dailyBudgetUsd !== null) {
+          throw new BudgetExceededError(
+            'Daily budget exceeded: "' +
+              label +
+              '" (~$' +
+              estUsd.toFixed(4) +
+              ') on top of $' +
+              spent.toFixed(4) +
+              ' already spent in the last 24h would pass the $' +
+              this.dailyBudgetUsd.toFixed(2) +
+              ' daily_budget the documents declare. Nothing was spent on this call.',
+          )
+        }
         throw new BudgetExceededError(
           'Daily cap exceeded: "' +
             label +
@@ -628,19 +736,6 @@ export class SpendGuard {
             '. Nothing was spent on this call.',
         )
       }
-      if (this.dailyBudgetUsd !== null && spent + estUsd > this.dailyBudgetUsd + 1e-9) {
-        throw new BudgetExceededError(
-          'Daily budget exceeded: "' +
-            label +
-            '" (~$' +
-            estUsd.toFixed(4) +
-            ') on top of $' +
-            spent.toFixed(4) +
-            ' already spent in the last 24h would pass the $' +
-            this.dailyBudgetUsd.toFixed(2) +
-            ' daily_budget the documents declare. Nothing was spent on this call.',
-        )
-      }
       this.budget.charge(estUsd, label, capUsd)
       appendLedger(this.root, { kind, model, estUsd, ref, outcome: 'started' })
     })
@@ -650,22 +745,32 @@ export class SpendGuard {
        * Writes the terminal row: the amount actually charged, never a bare $0 (#690).
        * @param {string} outcome
        * @param {string} [detail]
-       * @param {{ refundUsd?: number, chargedUsd?: number }} [extra]
+       * @param {{ refundUsd?: number, chargedUsd?: number, actualUsd?: number, billedSeconds?: number }} [extra]
        *   `chargedUsd` is what the provider billed (defaults to the authorized
        *   estimate). A call refused before any task existed passes `refundUsd`, which
-       *   settles at $0.
+       *   settles at $0. `actualUsd` / `billedSeconds` are what the provider response
+       *   REPORTED (PI-14): when present the row charges `actualUsd` and says
+       *   `costSource: 'provider'`; otherwise `costSource: 'estimated'`. `estUsd` stays the
+       *   charged amount, so every existing reader (spendOfRows) keeps working.
        */
-      settle: (outcome, detail, { refundUsd, chargedUsd } = {}) => {
+      settle: (outcome, detail, { refundUsd, chargedUsd, actualUsd, billedSeconds } = {}) => {
         const refund = Number.isFinite(refundUsd) && refundUsd > 0 ? refundUsd : 0
-        const charge = Number.isFinite(chargedUsd) ? chargedUsd : refund > 0 ? 0 : estUsd
+        const actual = Number.isFinite(actualUsd) && actualUsd >= 0 && refund === 0 ? actualUsd : null
+        const charge =
+          actual !== null ? actual : Number.isFinite(chargedUsd) ? chargedUsd : refund > 0 ? 0 : estUsd
         if (refund > 0) this.budget.refund(refund)
+        else if (charge !== estUsd) this.budget.reconcile(estUsd, charge)
         appendLedger(this.root, {
           kind,
           model,
           estUsd: charge,
+          estimatedUsd: estUsd,
           ref,
           outcome,
           supersedesStart: true,
+          costSource: actual !== null ? 'provider' : 'estimated',
+          ...(actual !== null ? { actualUsd: actual } : {}),
+          ...(Number.isFinite(billedSeconds) && billedSeconds >= 0 ? { billedSeconds } : {}),
           ...(refund > 0 ? { refundUsd: refund } : {}),
           ...(detail ? { detail } : {}),
         })
@@ -727,7 +832,19 @@ export class SpendGuard {
       )
     }
     const spent = this.dailySpentUsd
-    if (spent + total > this.config.dailyCapUsd + 1e-9) {
+    const effectiveDailyCap = this.effectiveDailyCapUsd
+    if (spent + total > effectiveDailyCap + 1e-9) {
+      if (this.dailyBudgetUsd !== null) {
+        throw new BudgetExceededError(
+          'Daily budget exceeded: the planned run (~$' +
+            total.toFixed(4) +
+            ') plus $' +
+            spent.toFixed(4) +
+            ' spent in the last 24h would pass the $' +
+            this.dailyBudgetUsd.toFixed(2) +
+            ' daily_budget the documents declare. Nothing was spent.',
+        )
+      }
       throw new BudgetExceededError(
         'Daily cap exceeded: the planned run (~$' +
           total.toFixed(4) +

@@ -24,10 +24,21 @@ import { parseYaml } from './nn-core.generated.cjs';
 /** Extract the YAML frontmatter block of a document. */
 const FENCE = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:$|\r?\n)/;
 
+/** Frontmatter keys a catalog frame may carry besides palette, type and radii. */
+export const FRAME_OPTIONAL_KEYS = Object.freeze([
+  'status',
+  'tier',
+  'inspired_by',
+  'license_note',
+  'preview',
+  'sound',
+]);
+
 /**
  * Parse a `frame.md` document into design tokens. Returns null when the document
  * carries no frontmatter or no colors/typography. Sections other than
- * colors/typography/radii are ignored.
+ * colors/typography/radii are ignored, except the optional catalog metadata, which is
+ * preserved so a catalogued frame validates (UP-18b).
  * @param {string} text
  * @returns {{ name?: string, colors: Record<string,string>, typography: Record<string, Record<string,string>>, radii: Record<string,string> } | null}
  */
@@ -39,6 +50,10 @@ export function parseFrameTokens(text) {
 
   const tokens = { colors: {}, typography: {}, radii: {} };
   if (typeof fm.name === 'string' && fm.name) tokens.name = fm.name;
+  for (const key of FRAME_OPTIONAL_KEYS) {
+    const v = fm[key];
+    if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') tokens[key] = v;
+  }
   if (fm.colors && typeof fm.colors === 'object') {
     for (const [k, v] of Object.entries(fm.colors)) {
       if (typeof v === 'string') tokens.colors[k] = v;
@@ -83,12 +98,96 @@ export function loadFrame(filePath) {
 export function frameCss(tokens) {
   const colors = tokens?.colors || {};
   const typography = tokens?.typography || {};
+  const heading = typography.heading || {};
   const body = typography.body || typography.base || {};
   const fontFamily = body.fontFamily || tokens?.fontFamily || null;
-  const accent = colors.primary || colors.accent || null;
+  // `accent` is the named token for rules and highlights; `primary` is the fallback for
+  // frames that predate it (UP-18b).
+  const accent = colors.accent || colors.primary || null;
   const textColor = colors.text || colors.foreground || null;
   const fontCss = fontFamily ? `font-family:'${String(fontFamily).replace(/'/g, "\\'")}',sans-serif` : '';
-  return { fontCss, textColor, accent, fontFamily };
+  const headingFamily = heading.fontFamily ? String(heading.fontFamily) : fontFamily;
+  return { fontCss, textColor, accent, fontFamily, headingFamily };
+}
+
+/** A CSS font stack for a family name, quoted so multi-word families survive. */
+const stack = (family) => `'${String(family).replace(/'/g, "\\'")}',sans-serif`;
+
+/**
+ * The frame's design tokens as CSS custom properties for the emitted project root, which
+ * mounted components inherit: `--accent`, `--color-primary|bg|text`, `--font-heading`,
+ * `--font-body` and the legacy `--font` alias. A token the frame does not declare is
+ * omitted, so the component's own fallback wins rather than a hardcoded one (UP-18b).
+ * @param {object | null | undefined} tokens
+ * @returns {string} declarations, e.g. `--accent:#4d0e4e;...` (empty when there is no frame)
+ */
+export function frameCssVariables(tokens) {
+  if (!tokens) return '';
+  const { accent, textColor, fontFamily, headingFamily } = frameCss(tokens);
+  const colors = tokens.colors || {};
+  const decls = [];
+  if (accent) decls.push(`--accent:${accent}`);
+  if (colors.primary) decls.push(`--color-primary:${colors.primary}`);
+  if (colors.bg || colors.background) decls.push(`--color-bg:${colors.bg || colors.background}`);
+  if (textColor) decls.push(`--color-text:${textColor}`);
+  if (headingFamily) decls.push(`--font-heading:${stack(headingFamily)}`);
+  if (fontFamily) {
+    decls.push(`--font-body:${stack(fontFamily)}`);
+    decls.push(`--font:${stack(fontFamily)}`);
+  }
+  const radii = tokens.radii || {};
+  for (const [k, v] of Object.entries(radii)) decls.push(`--radius-${k}:${v}`);
+  return decls.join(';');
+}
+
+/**
+ * `@font-face` rules for the frame's `fonts/` directory, so components reference a family
+ * by name instead of inlining a base64 data URI (UP-18b). Paths are relative to the
+ * emitted project root (`fonts/<file>`), where `emitHyperframesFrame` puts them.
+ * @param {Array<{ family: string, file: string, weight?: string|number, style?: string, display?: string }> | null | undefined} faces
+ * @returns {string} CSS rules, empty when there are none
+ */
+export function frameFontFaces(faces) {
+  if (!Array.isArray(faces) || faces.length === 0) return '';
+  return faces
+    .filter((f) => f && f.family && f.file)
+    .map((f) => {
+      const format = /\.woff2$/i.test(f.file) ? 'woff2' : /\.woff$/i.test(f.file) ? 'woff' : 'truetype';
+      const weight = f.weight === undefined || f.weight === null ? '400' : String(f.weight);
+      const style = f.style || 'normal';
+      const display = f.display || 'swap';
+      return (
+        `@font-face { font-family:'${String(f.family).replace(/'/g, "\\'")}'; ` +
+        `src:url('fonts/${String(f.file).replace(/'/g, "\\'")}') format('${format}'); ` +
+        `font-weight:${weight}; font-style:${style}; font-display:${display}; }`
+      );
+    })
+    .join('\n');
+}
+
+/**
+ * Derives the `@font-face` list from a frame folder (`loadFrameFolder().fonts`): every
+ * `.woff2`/`.woff`/`.ttf`/`.otf` file, its family read from the filename
+ * (`SpaceGrotesk-Bold.woff2` → `Space Grotesk`, weight 700).
+ * @param {string[]} files
+ * @returns {Array<{ family: string, file: string, weight: number }>}
+ */
+export function fontFacesFromFiles(files) {
+  const WEIGHT = { thin: 100, extralight: 200, light: 300, regular: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800, black: 900 };
+  return (files || [])
+    .filter((f) => /\.(woff2|woff|ttf|otf)$/i.test(f))
+    .map((file) => {
+      const stem = file.replace(/\.[^.]+$/, '');
+      const parts = stem.split(/[-_]/);
+      const last = parts.length > 1 ? parts[parts.length - 1].toLowerCase() : '';
+      const weight = WEIGHT[last] ?? 400;
+      const familyStem = weight === 400 && parts.length > 1 ? parts.slice(0, -1).join(' ') : parts.join(' ');
+      const family = familyStem
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/[-_]/g, ' ')
+        .trim();
+      return { family, file, weight };
+    });
 }
 
 /**

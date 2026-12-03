@@ -1,12 +1,12 @@
 {
   "name": "coNNtent",
-  "version": "V_0-35-4",
+  "version": "V_0-36-0",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent",
   "contents": [
     {
       "path": "README.md",
-      "sha256": "0ac36cf2ef40604ce2f4bcce59f25ad7c9c118fb1a9cc3d46214d0eaae5cc97a"
+      "sha256": "0c58ac34f95ff9c29cdd3edf102fff614f76a9bc4c3010250b6ed6e3d43c72cc"
     },
     {
       "path": "assets/console-view-conntent.css",
@@ -14,7 +14,7 @@
     },
     {
       "path": "assets/console-view-conntent.data.mjs",
-      "sha256": "bdd56db28de03c39942a3f779cdd7fe93e54d733ab2b5fc758a7123652fe9216"
+      "sha256": "8bb15abf19ff5b6b1c9bf182300985b1b3133da40d2b7e385b345b6f4e525cd4"
     },
     {
       "path": "assets/console-view-conntent.js",
@@ -22,11 +22,11 @@
     },
     {
       "path": "catalog/model-catalog_coNNtent_NN.md",
-      "sha256": "eb94c366e01b8786a4307bfad9a89baa2ac7c2d1c6aa39643a1593b0539984b9"
+      "sha256": "7f125813b99fe70d13216f6a059dd5cf4776ad426b63441f3e8cf2bb1e57dd7a"
     },
     {
       "path": "defaults/video-defaults_coNNtent_NN.md",
-      "sha256": "e11a2886b6ef93441e86a83e81bd9eecf0b0a8bac1536f1ed126329b2cf46924"
+      "sha256": "db96346194a3032c2486ddd3af9f62759556fe0ecedcc90208f9388d19863455"
     },
     {
       "path": "library/components/b-roll/COMPONENT.md",
@@ -34,7 +34,7 @@
     },
     {
       "path": "library/components/b-roll/index.html",
-      "sha256": "a9117b48d9e06857576cbb2a0242f56e5d2e70dde9c9cb5309de3786ed8e135a"
+      "sha256": "cb6cba1a53bb540525ce18468ab2631c805826ccd2069a76d633d28b04223116"
     },
     {
       "path": "library/components/b-roll/preview.mp4",
@@ -46,7 +46,7 @@
     },
     {
       "path": "library/components/caption/index.html",
-      "sha256": "5bad0676ce59612b7853839c5a743d964e633e34df6cfa5157d7431c11dcc510"
+      "sha256": "e0d0308349207458743e41c3ab9d18f4a4bb87f11bc5bfb55f665d96ae9054f7"
     },
     {
       "path": "library/components/caption/preview.mp4",
@@ -58,7 +58,7 @@
     },
     {
       "path": "library/components/lower-third/index.html",
-      "sha256": "0f11a9e627c8c6c1244b24a66b0bca71c10cf88538da62f8faaf4c08cdc08c5a"
+      "sha256": "a84144216bf534d9615109d08ef112f3df7ad74ca7cd113230fa7a6d67283b9f"
     },
     {
       "path": "library/components/lower-third/preview.mp4",
@@ -70,10 +70,22 @@
     },
     {
       "path": "library/components/quote/index.html",
-      "sha256": "2c5f8646197a6c3944daef4278282fe8310ab9630ceceb8f92812faa0af2785f"
+      "sha256": "a8ac46ba2abe59273c7421c6cd1fc81e6f37c85f5787754eb408dc10e3fececd"
     },
     {
       "path": "library/components/quote/preview.mp4",
+      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
+    },
+    {
+      "path": "library/components/split-screen/COMPONENT.md",
+      "sha256": "2d82c1402e8e482a2178a5920629ac2f9315757311a0c425451fb287ddcd2056"
+    },
+    {
+      "path": "library/components/split-screen/index.html",
+      "sha256": "3e25a5d95c7db9b924828b0db8d0d9af06e006fb9bd5c6d37636ca8926229e09"
+    },
+    {
+      "path": "library/components/split-screen/preview.mp4",
       "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
     },
     {
@@ -82,7 +94,7 @@
     },
     {
       "path": "library/components/title/index.html",
-      "sha256": "70e73c41145a4b3bc8d8f6808146feb7bb1f625042e193fd1f73f9cfcecdad95"
+      "sha256": "1e79102414e30632174154b16f589cce8f86cef49081e8d1b024d89e287c1e31"
     },
     {
       "path": "library/components/title/preview.mp4",
@@ -94,7 +106,7 @@
     },
     {
       "path": "library/components/watermark/index.html",
-      "sha256": "ebe58edfed7791207c9f9256f24c51d3c2971c7fe0fd3ff8936853ac25d861fc"
+      "sha256": "eb8a0291af97cdf4f375de5573c7ba106a89d3bd0d427ef2285142c488f62fe9"
     },
     {
       "path": "library/components/watermark/preview.mp4",
@@ -110,19 +122,19 @@
     },
     {
       "path": "procedures/create_a_series_procedures_NN.md",
-      "sha256": "b40be3e2ff24103109102895efd8136884308b4c5c256dc165f4534c0590d01a"
+      "sha256": "4fd1cb3ae8e4c53d201db621b0253549277aee733f022791cd2993950c0d9cf2"
     },
     {
       "path": "procedures/create_character_procedures_NN.md",
-      "sha256": "82fce35a8c816f5b76954219b3208be8ae45596964e606f63f4874429f18fee5"
+      "sha256": "e153732ecfe1c53bd3149fb6bf1f214c791fe64a259bb255fa19da01f677a04b"
     },
     {
       "path": "procedures/create_series_procedures_NN.md",
-      "sha256": "03d83d6987af18f1d3e57b61a7c118ce052fd7a348d30beb10fe32cdac9d49ed"
+      "sha256": "b1da3a0071357f38b989bd0cca2acc03e8df133ad3855258cff8ca4da382df03"
     },
     {
       "path": "procedures/define_a_character_procedures_NN.md",
-      "sha256": "757cb0f4e920ff2a7ea7d3f7095e2d07a4fde116f149f28947267e795d775f05"
+      "sha256": "50fa80bb527309251e1a2325bd350606696c0716bc64ff31130eaacf9393c781"
     },
     {
       "path": "procedures/define_a_frame_procedures_NN.md",
@@ -134,11 +146,11 @@
     },
     {
       "path": "procedures/plan_an_episode_procedures_NN.md",
-      "sha256": "b413c976fdec438d86c51bfa1c933fb1f8aa37ca24218846b52be38f0502584b"
+      "sha256": "ddba990781bfdd636b809393071f2a25f745baf8391d782350ccaee183b4c7f5"
     },
     {
       "path": "procedures/produce_an_episode_procedures_NN.md",
-      "sha256": "0b3b3ca75dc192f82348e2716bc42fd9080232184b42285e7f6f348eb9e83fed"
+      "sha256": "737fa365826630f908d8b540ddf22050bb7193bf64fbfa59eee0a602873683de"
     },
     {
       "path": "procedures/produce_video_procedures_NN.md",
@@ -146,15 +158,19 @@
     },
     {
       "path": "procedures/set_up_the_domain_procedures_NN.md",
-      "sha256": "1c5d12330a677af11ca1617bb55e994361fbfbbdc0b8d1abb9d9060c005490d8"
+      "sha256": "7a4f327ff1f7267de14942367494a8aa10ef564752912a0b48b06843ffc43229"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "06fbaff1efb7b87caa0bfeb2285f4506d4df54413095ff9ec2786a0637cf6d79"
+      "sha256": "bbbdd9fd31157bb3be07daecf3978a63882eda1c5c1a1de55adc9717be9a116e"
+    },
+    {
+      "path": "samples/video-defaults_NN.md",
+      "sha256": "3247c268f2449f2103ccd9dc3c69468fb61f0ba3cea0799d93b90843165a2874"
     },
     {
       "path": "skills/nn-conntent/SKILL.md",
-      "sha256": "0a165ad2f4c6279d0140f8355de8885532b6c8fa61d06c83ce9a40dcc543801d"
+      "sha256": "28adf66222b4509985f993f3f523485024a26e5558bc7eb7cfe47eee6db4d97e"
     },
     {
       "path": "skills/nn-conntent/package-lock.json",
@@ -166,11 +182,15 @@
     },
     {
       "path": "skills/nn-conntent/references/cost-guardrails.md",
-      "sha256": "8260053dde6ae71c6754df4df8c9e0c35594bae4e9b56ca536411dfe04677021"
+      "sha256": "24f022a759a2904c842c01e3662a86558949909f72e8ed31ea26d40c256c98e8"
     },
     {
       "path": "skills/nn-conntent/references/folder-contract.md",
       "sha256": "01981a7714f7d0269d7328f9f4528855a021d3a3e25edac1ce5972f78d8f41b8"
+    },
+    {
+      "path": "skills/nn-conntent/references/motion-strategy.md",
+      "sha256": "3cfe124b0933e626f65b4a9e098bea316465decca9f44268bc78eeddc6f79e0f"
     },
     {
       "path": "skills/nn-conntent/references/overlay-slots.md",
@@ -178,7 +198,7 @@
     },
     {
       "path": "skills/nn-conntent/references/parameters.md",
-      "sha256": "c487b8a567917911c03d33c1deaa0342ddde1eb84f51a55113bf171efa1143d9"
+      "sha256": "21ca0140b04ed0b108b69c22970b34047fd5af5356f10c1048d2573410232091"
     },
     {
       "path": "skills/nn-conntent/references/series-template-convention.md",
@@ -190,27 +210,47 @@
     },
     {
       "path": "skills/nn-conntent/scripts/asset-cost-estimator.mjs",
-      "sha256": "7b5a957a607a9683e555667d8c3bd2bc06015e0fc8613f9408849b64ed3a71f7"
+      "sha256": "349cc7b3af9c1fff1c4388240f1d5cecc6b6c4e124af8de5aad55da82974c6bc"
     },
     {
       "path": "skills/nn-conntent/scripts/asset-synthesizer.mjs",
-      "sha256": "db9f3a883f27b7152c99a215b84d1d50cdb92042a98d8540d96322dd7eef4ad7"
+      "sha256": "0de9dd24693fd8a4c5b7808a2703d0f2388f04cd1bd4a39d40321b723e26d12e"
     },
     {
       "path": "skills/nn-conntent/scripts/build-field-registry.mjs",
-      "sha256": "078d27915264c4b9ad51e23e7f367bcece644cc8a6aa6e57716cd92606a8b6ef"
+      "sha256": "53a69329525e885c1bfb393d1399991267db7daf1d0282a1d761c4c9a67d5e39"
     },
     {
       "path": "skills/nn-conntent/scripts/cache-manager.mjs",
       "sha256": "f6d70d37ff846a7edd186fcf32d2379b3e8fb9086d0f9199e1b9102d33c77a6b"
     },
     {
+      "path": "skills/nn-conntent/scripts/check-whispercpp.mjs",
+      "sha256": "e1686145d9c8a66ad78c08ec991b536dc383d2248305273f7f551450234ea686"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/detect-state.mjs",
+      "sha256": "794083bc74965ec56284acf3a8c4ceb1ee23344356adf860695d52c30f59d4dc"
+    },
+    {
       "path": "skills/nn-conntent/scripts/ensure-hyperframes.mjs",
-      "sha256": "0d5b238f55fe27621afa6bc08a2e8e2d96c3a08183beb801f6be25e7164dbaf4"
+      "sha256": "4058faf74c3a77461f8922ef5f2aa12b331008b4c028a3e68483629c97e5889a"
     },
     {
       "path": "skills/nn-conntent/scripts/hyperframes-render.mjs",
       "sha256": "f2f042c83ce46372354ff27f8ace97956ba0e9fca019f6523649275709b277c7"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/hyperframes.mjs",
+      "sha256": "6ce009ea35e579529f79a9a95996f8a803ee68f3a6f965de55bb8d924990aea5"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/init-animation.mjs",
+      "sha256": "8c914aaef71bb2fa50571d14df2867732b9b90fccf33dec685ccee91d0b97cd7"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/ledger-summary.mjs",
+      "sha256": "39ab451c0d6497eecaa8cd807808005a9700cca19f4019ca73f0bf50cab51e8a"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/animatic.mjs",
@@ -218,15 +258,19 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/animations.mjs",
-      "sha256": "691669af3c4f3e51b182e7faf6f90f409eb70c08499a180c4b8abf71d283cb25"
+      "sha256": "1582a974f95f86852c2157919e259b0531c54ff8bc9f1d931bdcf5cce76d364e"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/avatar-jobs.mjs",
-      "sha256": "7df8d6bd3e9002ae8dbed1a5753b9d025045e89add35fea5e5bf925e8fdd4680"
+      "sha256": "52099bf33cdd5d77a05702273b8c896254cb513d6534e5193a6a942af91dfec2"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/avatar-request.mjs",
-      "sha256": "4396d0b7d6fb3155e02e9dd8bcd0d7c6751a8bf758f3c1dfdb1ea76a23abb342"
+      "sha256": "5c8fb8b7e818b446a6c29a75102f168bb1ba1f7120f68ff2b80ba85caa33e061"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/lib/camera.mjs",
+      "sha256": "ebf45c464292fe952016bcb8ff2e22b9b8270a30be5d3454ead5228b08798a74"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/canonical.mjs",
@@ -246,15 +290,15 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/catalog.mjs",
-      "sha256": "2c0be5e3dbdcdac80636267fcb79f7bdbbb77511d9459c0665595ca93b0431a3"
+      "sha256": "272f05df47a8843a57c3e119da27374ce3d068efefe0856b2afb9b0f990fa768"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/changes.mjs",
-      "sha256": "032f2ebc918233d660c50c8061e0e1ed1d129d9fc65534d37383a4c13b7370de"
+      "sha256": "024850f1edcc999ea2d7e48f0fb888da1b5d78c87c6dd32873cc95c9ce678e13"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/characters.mjs",
-      "sha256": "2d0542a721b082ae567879ab299696f57252e9b9acfcd3d63c5443135974d28f"
+      "sha256": "a6c5d36a9f617e577a3d78ae5a18672c89df6a1528e924845b19c12b9fb1db6f"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/cli-args.mjs",
@@ -262,7 +306,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/compile.mjs",
-      "sha256": "b1b3f43b56bba72ff0fb595e7485d1bf24f72d08a402275fb194490447f6328b"
+      "sha256": "1f335313550c28701ce1abca1bf0c321dec88d6dce3487e59f6cf50e599ae71f"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/component-portfolio.mjs",
@@ -278,7 +322,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/detect-state.mjs",
-      "sha256": "04d955be06cac664ddffc1be643196bd70ef95cea56bc32ce281ff5b96f574e7"
+      "sha256": "6496564a36c74b5bf126e7df8d2a00f71a642fdabccaea0587c9bc54182c97ae"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/emit-guard.mjs",
@@ -294,11 +338,11 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/field-consumers.mjs",
-      "sha256": "d3ae8b3fe47b94f16d8632924406e7e1ea0ffad670f4309f7afc9ce9fc98693b"
+      "sha256": "98e2733f78d52246fa4b38ae650a5862a14e91c3ea19281bba8e4b23344f0893"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/field-registry.generated.json",
-      "sha256": "f8300786c48b0e9e2fab4e809547ce4290753917f9cc8b553136e509a90d1c62"
+      "sha256": "15cc0f4e651fdc327c5ac789f26404d97eabd7f2d1fc8a870abbd60764cb3041"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/file-lock.mjs",
@@ -306,11 +350,11 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/frame-tokens.mjs",
-      "sha256": "e28e3acffa8150f2ec61f214501af8d6adbcf629a7aa2cd171c27df0af39fe97"
+      "sha256": "f18fafade07fe654f1f2e780216f820a2b84320fbf86073776189d5107d47155"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/gates.mjs",
-      "sha256": "d00115363bcb6bb7feeb4e1693256614e1e59a9230443b7e8d8971f00d7b6707"
+      "sha256": "64932dc1eadb30135fd7c8a136525eb8f6349d01f37f20b48b3705003bde4fc5"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/guard-config.mjs",
@@ -330,7 +374,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/kinds.mjs",
-      "sha256": "62926e4a770974c45d329738154cfbbb3064c82fc2249c312aed364569195bc2"
+      "sha256": "04b086a68bfd7fccd47ff53cfec7fc07b4eafc0803c08576f6e32c16446c5366"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/knowledge-model.mjs",
@@ -353,8 +397,16 @@
       "sha256": "32ec152cce94d9c5cb5a76eabea578c9303f5b1971033a8e731ed3f409579e2b"
     },
     {
+      "path": "skills/nn-conntent/scripts/lib/media-motion.mjs",
+      "sha256": "6db9b462d89fa6670a3667507ee20c1d9f4ca01f9bf3b39180e070d4d0b1fe9a"
+    },
+    {
       "path": "skills/nn-conntent/scripts/lib/missing-asset.mjs",
       "sha256": "4a4423480b047aa36a0c6e3d019f08c9098313d4bc4be43367b2c22a89f0e503"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/lib/model-ids.mjs",
+      "sha256": "82accf219d6757fd3149ecf75dc62620aa0894c94212bd98dd29ef91ac1185a6"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/nn-core.generated.cjs",
@@ -366,7 +418,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/pipeline.mjs",
-      "sha256": "5856dc09f9ceab801b3f71e3ebc0f899be758337653746151471a8796bc5e11d"
+      "sha256": "bad8acb06ccb1de314c7131524a0df07b4d1f9c9dfe60a7136db29107bac60ce"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/plan.mjs",
@@ -378,7 +430,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/preview-subject.mjs",
-      "sha256": "2875080ecf381993ccc69d6043f52e4c25be0a1526fff0727970218f81e28abd"
+      "sha256": "e432b3f85b80c6e3e66947340699fbaa1801f7f3cdf0b8e7012f4d39a525d753"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/provider-transport.mjs",
@@ -386,7 +438,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/qa.mjs",
-      "sha256": "22fcb9bf652f5c2fd384f0ac5eef6de3d145df72d37862db5ac4bac9c34c9950"
+      "sha256": "e206ff741852c3b71b509dad02941990ef3aa5f5bcd3ef01bc8755c9c07eb174"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/render.mjs",
@@ -406,7 +458,11 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/safe-area.mjs",
-      "sha256": "a6e67cd45a770406321ac8e19e4016120e0ae2d9dba8cc99c30a80fab978106c"
+      "sha256": "f1df8e60c63b83d1ab19c5f26ee32daaf443dc506fcb31757987465fe6b45305"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/lib/scene-limits.mjs",
+      "sha256": "7ee496ce2eb51fa0adcbb7e7f7dc00b5431fe06744decda9712ac96ebaea4ffe"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/series-doc.mjs",
@@ -434,19 +490,23 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/tts-options.mjs",
-      "sha256": "5d15889e91a154ddeeee1b8116262f1da6072137f7fe1c22b2435dcc75c19743"
+      "sha256": "d89541a0848ad1df1eb9f9c98c509c4457b5b8ae31c23f15ac4289642e7f413b"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/video-guard.mjs",
-      "sha256": "d787fe15a8d046a39853597840c5086c9cfb9801eac8c01ef641c25dddbce0c4"
+      "sha256": "82bd901c9750a22b770a2ff0ba018c041b43d170e1cabf33c3a46737f92f8041"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/video-scope.mjs",
-      "sha256": "09657dd85bb0332b161b43ff446ad105e997a7107cac0168a61deed5b9ade753"
+      "sha256": "1fa1d63db6180f33226f5d4ed4dd5634120ad81af7284ce9aaa68eb102cfc36a"
     },
     {
       "path": "skills/nn-conntent/scripts/overlay-blocks.mjs",
       "sha256": "ba5891ef62077feceb3f82fc09c71cd760402db7cc90f48dbfdd5c5a12db37ef"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/prepare-character-still.mjs",
+      "sha256": "7f8b66d2fe61c42d751c1f091788a8be7b00f33bc47e1cc3548df370fdaa8f1d"
     },
     {
       "path": "skills/nn-conntent/scripts/produce.mjs",
@@ -461,12 +521,20 @@
       "sha256": "df413319fa4155b87de412b497e90a9bb18b78cdfdfae42a7bb4d62713edf1ed"
     },
     {
+      "path": "skills/nn-conntent/scripts/run-guarded.mjs",
+      "sha256": "e0cd3b08aef66d7be746b73f0e5ce32fef2ccc8c2acb849fea09b960a1836635"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/sample-character.mjs",
+      "sha256": "71c9bcfccf9a91e54de709110c6f990cbc447d6a498cda8afae51e8bcea98fb0"
+    },
+    {
       "path": "skills/nn-conntent/scripts/scene-compiler.mjs",
-      "sha256": "411fa2966c1eb0ab95b825b207fff3eb495b47aacb0ab7778cbb87eea1c1e048"
+      "sha256": "3969f0e5f8dc52046cc212b06bcc6d92728fa2a11983e8c70f13f25689d0ac08"
     },
     {
       "path": "skills/nn-conntent/scripts/scene-project.mjs",
-      "sha256": "f044651c31f41f4c7e92c02a08ac595441c6571899540e02f0dbd90ff1cca940"
+      "sha256": "7eda4fad59853997a986e2d4cadb63ce813d472155c21f6f9ee3c8300a1b6bd1"
     },
     {
       "path": "skills/nn-conntent/scripts/scene-transition.mjs",
@@ -474,7 +542,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/synthesize-avatar.mjs",
-      "sha256": "5bb0884f9697af2757e51c6f503611eb06ba031989932981c862228323ebc26b"
+      "sha256": "64bf621f608bfb518dfe7486c85a66c3f56802cd1853c3f8c9d10db64e3181ef"
     },
     {
       "path": "skills/nn-conntent/scripts/tts-generator.mjs",
@@ -486,31 +554,43 @@
     },
     {
       "path": "skills/nn-conntent/slots/b-roll.html",
-      "sha256": "a9117b48d9e06857576cbb2a0242f56e5d2e70dde9c9cb5309de3786ed8e135a"
+      "sha256": "cb6cba1a53bb540525ce18468ab2631c805826ccd2069a76d633d28b04223116"
     },
     {
       "path": "skills/nn-conntent/slots/caption.html",
-      "sha256": "5bad0676ce59612b7853839c5a743d964e633e34df6cfa5157d7431c11dcc510"
+      "sha256": "e0d0308349207458743e41c3ab9d18f4a4bb87f11bc5bfb55f665d96ae9054f7"
     },
     {
       "path": "skills/nn-conntent/slots/lower-third.html",
-      "sha256": "0f11a9e627c8c6c1244b24a66b0bca71c10cf88538da62f8faaf4c08cdc08c5a"
+      "sha256": "a84144216bf534d9615109d08ef112f3df7ad74ca7cd113230fa7a6d67283b9f"
     },
     {
       "path": "skills/nn-conntent/slots/quote.html",
-      "sha256": "2c5f8646197a6c3944daef4278282fe8310ab9630ceceb8f92812faa0af2785f"
+      "sha256": "a8ac46ba2abe59273c7421c6cd1fc81e6f37c85f5787754eb408dc10e3fececd"
+    },
+    {
+      "path": "skills/nn-conntent/slots/split-screen.html",
+      "sha256": "3e25a5d95c7db9b924828b0db8d0d9af06e006fb9bd5c6d37636ca8926229e09"
     },
     {
       "path": "skills/nn-conntent/slots/title.html",
-      "sha256": "70e73c41145a4b3bc8d8f6808146feb7bb1f625042e193fd1f73f9cfcecdad95"
+      "sha256": "1e79102414e30632174154b16f589cce8f86cef49081e8d1b024d89e287c1e31"
     },
     {
       "path": "skills/nn-conntent/slots/watermark.html",
-      "sha256": "ebe58edfed7791207c9f9256f24c51d3c2971c7fe0fd3ff8936853ac25d861fc"
+      "sha256": "eb8a0291af97cdf4f375de5573c7ba106a89d3bd0d427ef2285142c488f62fe9"
+    },
+    {
+      "path": "skills/nn-conntent/test/animatic-avatar-placeholder.test.mjs",
+      "sha256": "da960c96b63a4ac68390aead9f697cc3810f4dc65000c3401425ac338c8780bf"
     },
     {
       "path": "skills/nn-conntent/test/animatic.test.mjs",
       "sha256": "8e2d0a5c9f4b518067efc494275005738635968f3281a91e0209c337d3038a31"
+    },
+    {
+      "path": "skills/nn-conntent/test/animation-component-collision.test.mjs",
+      "sha256": "1789cdb770f8efc954222bce0753e0cf0d7580312020290882826d56ab2523f6"
     },
     {
       "path": "skills/nn-conntent/test/animation-inputs.test.mjs",
@@ -533,8 +613,12 @@
       "sha256": "529e32656d97d5a9b2a7757afa9a0726976a51bb328dbd8639a88ce6e6e520f2"
     },
     {
+      "path": "skills/nn-conntent/test/avatar-dry-run-estimate.test.mjs",
+      "sha256": "1acaf031755dc1d9ca69d81e576adcb9f7457f5483fbf3b894105483b246a84d"
+    },
+    {
       "path": "skills/nn-conntent/test/avatar-ledger-charge.test.mjs",
-      "sha256": "cba433a72f24dfcf7bf66dc3e9da41401e88e71b91220e79ece99f41ec517087"
+      "sha256": "dbac7f1b0ee5448ad07ca9f80486b1e2a2b723eb65f7bf5c8ba9eec5cc80bac9"
     },
     {
       "path": "skills/nn-conntent/test/avatar-model-agreement.test.mjs",
@@ -558,7 +642,7 @@
     },
     {
       "path": "skills/nn-conntent/test/avatar-resolution-readback.test.mjs",
-      "sha256": "b0788df86b11afa57e5721fe54629dd91d0a7a53f647c62d66e04e40a77a313e"
+      "sha256": "af0945d2fca9cf92f3340d3d2748d8a656ea69f07e3aa688afb5a29e4d762248"
     },
     {
       "path": "skills/nn-conntent/test/avatar-resolution.test.mjs",
@@ -593,6 +677,10 @@
       "sha256": "93ffef8ac7139f1153d0d99c925e38a4b0bcf6c4be30b695c1f945593fa89553"
     },
     {
+      "path": "skills/nn-conntent/test/camera-layer.test.mjs",
+      "sha256": "30bcda1ab213bb314a6b188c355b41b5ccc782a6b1ec59e2c7dc0df124cc76b5"
+    },
+    {
       "path": "skills/nn-conntent/test/captions-postmortem.test.mjs",
       "sha256": "59e8fabfd80c59d3c62c96d19d12f63965ae9bf7bb6378a399d17b84600e3848"
     },
@@ -617,6 +705,10 @@
       "sha256": "f4fd92680e4b8d40afebf7248b4c816e97037fee3080fdb2d82bde1458a5d8b0"
     },
     {
+      "path": "skills/nn-conntent/test/catalog-ids.test.mjs",
+      "sha256": "c224e2ec4f4b0f4a32d688397e81b472ff2dfb0ebb0a4424afeb3a6fc290f591"
+    },
+    {
       "path": "skills/nn-conntent/test/catalog-video.test.mjs",
       "sha256": "29f44ad4bb3db2018e2746e11a7f3177b04a24ffcc894465b4ab3a4ff972e295"
     },
@@ -626,7 +718,11 @@
     },
     {
       "path": "skills/nn-conntent/test/catalog.test.mjs",
-      "sha256": "ab84d3ded678f869c60ed8b0302d9a70098bc93cae31c2f4a83ed30a4049c7f0"
+      "sha256": "03bf3a697c6baf169ad2c16f567138dceb83da12b7474328c8d4b7fa02215fe0"
+    },
+    {
+      "path": "skills/nn-conntent/test/changes-pending-chat-origin.test.mjs",
+      "sha256": "569d2bf41ee11a0e80551b4b72c597624315f1f311bd349772b71afa2eefe9c5"
     },
     {
       "path": "skills/nn-conntent/test/changes-pending-errors.test.mjs",
@@ -637,6 +733,10 @@
       "sha256": "b2b53a1536db8fbed8f536c8ced8986e3733e07dbd829101e36f2b74d247f35e"
     },
     {
+      "path": "skills/nn-conntent/test/character-procedure-rules.test.mjs",
+      "sha256": "064d30bb12d1f59802622a1c5f2815c0805cfe913fe999bb1ea4a3eda1cc29bc"
+    },
+    {
       "path": "skills/nn-conntent/test/character.test.mjs",
       "sha256": "bfe5cf71a5a63449bde7258e5e7c69c950df20cbea0a447e06783c2c41da2670"
     },
@@ -645,16 +745,24 @@
       "sha256": "cb1bff0735773d3c8efa99f54982478a92e92de71d01d548d1237b0f7b40366c"
     },
     {
+      "path": "skills/nn-conntent/test/compile-avatar-estimate.test.mjs",
+      "sha256": "716f565e9e48f3518c427195fcd26f5f35fb2626b072941475e3a37c2a07f0bd"
+    },
+    {
       "path": "skills/nn-conntent/test/compile-banner.test.mjs",
       "sha256": "bf0397852f9716eb0dfb6a88639e161c5ccae2624e854b2ebd558266633d8497"
     },
     {
+      "path": "skills/nn-conntent/test/component-aspect-primary.test.mjs",
+      "sha256": "f41fc43cf4a45041690638ba92d0f041efaa0ec19f90cd048ea5eba2e57d83da"
+    },
+    {
       "path": "skills/nn-conntent/test/component-portfolio.test.mjs",
-      "sha256": "83ba78495373af4808c3552edaf4cee23bf700affd8955c0d91a642d423b39f4"
+      "sha256": "dcba03a30c893ea1d8ab571e03ff16b4ccc73fd4017d39355536faedfc8426ea"
     },
     {
       "path": "skills/nn-conntent/test/component-slot-parity.test.mjs",
-      "sha256": "c1778e48ccfe4a07f76ac334f777ef14e452e716a94529279b14ef42d780aadd"
+      "sha256": "01d0d33f97dd4a4bd14d18146456bf2053c735bd6bf47c5b3b9c0eed32d20183"
     },
     {
       "path": "skills/nn-conntent/test/component-type-floor.test.mjs",
@@ -678,7 +786,7 @@
     },
     {
       "path": "skills/nn-conntent/test/console-preview-plan-hash.test.mjs",
-      "sha256": "8baf76da831f14447ee2ea92a0e5215782602521e257fe98c02fbf9be536c0a4"
+      "sha256": "69ea7d4191af644abeb9a8374a744ce6c71b6ad1d5cfa7a8518586b8d533b326"
     },
     {
       "path": "skills/nn-conntent/test/console-regen-shared-writer.test.mjs",
@@ -698,7 +806,7 @@
     },
     {
       "path": "skills/nn-conntent/test/detect-state.test.mjs",
-      "sha256": "5ea6c945ca8084a5eb3ed157343276851c105fb7f6c5dff9a6442e9f895e6b27"
+      "sha256": "153b8a212f205e2256150d9fec5bafc280b4b31e3b13780ae46941b19d88cdd3"
     },
     {
       "path": "skills/nn-conntent/test/emit-guard.test.mjs",
@@ -710,11 +818,15 @@
     },
     {
       "path": "skills/nn-conntent/test/ensure-hyperframes.test.mjs",
-      "sha256": "45687a072044bee6e1b4f223e9f8d1cb3655ec30e5a5d218d94049a759869b3b"
+      "sha256": "1b600f2e966f2bdc6e18c2a74f5704bd3c18023897dfff22c027fbf091130225"
     },
     {
       "path": "skills/nn-conntent/test/episode-location.test.mjs",
       "sha256": "0493650d0302e0dd5ffad62d5e4ca00e68a7d1e430908e93695ac485d4ff9bb3"
+    },
+    {
+      "path": "skills/nn-conntent/test/episode-narration-mode.test.mjs",
+      "sha256": "3cf59e33d0b7c4359b2b18802ac140e25491abb251a9bace7aaf4873d0e27c92"
     },
     {
       "path": "skills/nn-conntent/test/episode-project-layout.test.mjs",
@@ -723,6 +835,10 @@
     {
       "path": "skills/nn-conntent/test/estimator-cache-aware.test.mjs",
       "sha256": "f3a2df987bf06e051deadb4396a1230b9d9a3a52aac0b5f71fb8fe4b69c9fe43"
+    },
+    {
+      "path": "skills/nn-conntent/test/estimator-overlay-resolution.test.mjs",
+      "sha256": "8bdc2620432f61b0f447aa4a915771d9bfb74621e6bd9064a3a29e7036048b74"
     },
     {
       "path": "skills/nn-conntent/test/estimator-parity.test.mjs",
@@ -741,12 +857,20 @@
       "sha256": "2671a7f1b3915ae53cb998876733f1d4699ec82fcd42edb6f6e2abf128f0a085"
     },
     {
+      "path": "skills/nn-conntent/test/fixtures/minimax-system-voices.json",
+      "sha256": "7495132493ad0dc0ac0490f15a195593a8860f20a6b8796192b0317c8a6c12b3"
+    },
+    {
       "path": "skills/nn-conntent/test/fixtures/transcribe-parakeet.json",
       "sha256": "ada3638d1c077ac6be338ff48b1f9d474923a55dccca2491af31557929d8c0a2"
     },
     {
       "path": "skills/nn-conntent/test/folder-contract-crosscheck.test.mjs",
       "sha256": "392ea73efbc80b33cff5b4af586448ca76c8f4c380e4cb609ac959f321724c8a"
+    },
+    {
+      "path": "skills/nn-conntent/test/frame-accent-precedence.test.mjs",
+      "sha256": "d0ca12d19448dcfd4705d6c930bdf69b3ea6dec0f384fb20e10f798b2aeef19b"
     },
     {
       "path": "skills/nn-conntent/test/frame-folder.test.mjs",
@@ -765,12 +889,20 @@
       "sha256": "068766e4dc43750c2886eb0471cae33044511669f06c96bb4b83cb1ba3a2872a"
     },
     {
+      "path": "skills/nn-conntent/test/gates-governance.test.mjs",
+      "sha256": "c96c5e2d2988a45541accba2ecc5d2dd8962f15628cf4ce605b5b59de643a727"
+    },
+    {
       "path": "skills/nn-conntent/test/gates-scene-reopen.test.mjs",
       "sha256": "5cdf4c0c265b5a9670b1ade708120fbe65becf768b1fd7e5935dd4669a636e6e"
     },
     {
       "path": "skills/nn-conntent/test/gates.test.mjs",
-      "sha256": "74de51b29c73190f97e45804d88186c2b473e2ab047dbb5ef035051cf3130ebc"
+      "sha256": "152aa00679e108f64f3b170a8b5ae59774a3c515ef118b3a6292b2ded766c9c5"
+    },
+    {
+      "path": "skills/nn-conntent/test/governance-rules-doc.test.mjs",
+      "sha256": "abe940878d4d41a38516e2c268c1a9c2f267fcd0ecd1909afbca8a0b6a729dc7"
     },
     {
       "path": "skills/nn-conntent/test/guard-hardening.test.mjs",
@@ -789,6 +921,10 @@
       "sha256": "9e5ad4065036a68ff674c5ff204e86ea6a0740f02f34db4c4894849e705f8059"
     },
     {
+      "path": "skills/nn-conntent/test/hyperframes-wrapper.test.mjs",
+      "sha256": "2c25eb30c155612600b05c54051627443687d096af5c77c9fb2a8e367a953b65"
+    },
+    {
       "path": "skills/nn-conntent/test/image-cache-key.test.mjs",
       "sha256": "65c785de7e49b6b2c9e8bd1712e1c9ac28957be3554571185b4f0d4550d5d102"
     },
@@ -797,8 +933,16 @@
       "sha256": "a796c867bb1f989b7dfb90465ce553c08e5406b65ad1c0e405060c2060aa32c8"
     },
     {
+      "path": "skills/nn-conntent/test/init-animation.test.mjs",
+      "sha256": "21a7a701177e466ebf895378bd4b2c521458c41b6c32764e886864ca61d01c31"
+    },
+    {
       "path": "skills/nn-conntent/test/intake-rejection-reason.test.mjs",
       "sha256": "ee73ec008464760b6fb36056aaef3b82e5646adb11d518eb5abd7a34ed3cb844"
+    },
+    {
+      "path": "skills/nn-conntent/test/kinds-case.test.mjs",
+      "sha256": "581bf418752ae693cbf062e95dba9cbe24d223d2d75473048a5fffd9ba712115"
     },
     {
       "path": "skills/nn-conntent/test/kinds-compile.test.mjs",
@@ -822,15 +966,23 @@
     },
     {
       "path": "skills/nn-conntent/test/layer-inheritance.test.mjs",
-      "sha256": "103a233fd1cc49440023c010e466c1ac1d68afe9f4c1f119b82a09ccc692c742"
+      "sha256": "2f92ea21855ac48961c9b38ece9d06015c2956b55de1e3449ebd428da42e1b7c"
     },
     {
       "path": "skills/nn-conntent/test/layout.test.mjs",
       "sha256": "014cb040ddc2e9b465b2877a4086a265098b11073ec0b7da6541022209f84a19"
     },
     {
+      "path": "skills/nn-conntent/test/ledger-actual-cost.test.mjs",
+      "sha256": "920a7e3c5bb98505de49e9114995cea0b54c64c24567ed466bdb1d7dfc84cfb4"
+    },
+    {
       "path": "skills/nn-conntent/test/ledger-path.test.mjs",
       "sha256": "c5f30e8a47b29e98fdad933f00b8aa6cdfce802d5903f1df09d6fd4884315fd4"
+    },
+    {
+      "path": "skills/nn-conntent/test/ledger-summary.test.mjs",
+      "sha256": "085b5d53d6379cc1b04875385e9bae0d42c645e8458b908f47d29cf01e094770"
     },
     {
       "path": "skills/nn-conntent/test/library-folders.test.mjs",
@@ -849,8 +1001,20 @@
       "sha256": "8bd7e1afb40b8d1142c074ffbc3fbce8dcfb1852dbad554508f75a90f3aa2c42"
     },
     {
+      "path": "skills/nn-conntent/test/max-duration.test.mjs",
+      "sha256": "f65cda0c7fc6a801314e3ebc5a37e30593e4e5bdd7aecb137fb120d8bef856af"
+    },
+    {
       "path": "skills/nn-conntent/test/media-duration.test.mjs",
       "sha256": "ad274e37df1ce3a6d9ca78fcabf905062b7bdc96c379d107ba297e778b5daeac"
+    },
+    {
+      "path": "skills/nn-conntent/test/media-i2v-layer.test.mjs",
+      "sha256": "b7ab960725594e1b56cb7c22bde85f517b9e841d7749cc112cf8ec5f14f5122c"
+    },
+    {
+      "path": "skills/nn-conntent/test/media-loop.test.mjs",
+      "sha256": "95687fff3bbc10bbb2301b3e364f24a7daf7a303ff82793b397ce90e75f1bc32"
     },
     {
       "path": "skills/nn-conntent/test/media-staging.test.mjs",
@@ -922,7 +1086,7 @@
     },
     {
       "path": "skills/nn-conntent/test/pipeline.test.mjs",
-      "sha256": "ac38552c61550d75dc6c5a599f59dfff8fe5f4664da136e27287a205f5287fc1"
+      "sha256": "72c9d80eb8faea00187f70fe70080922220bd0483c4986bed6ed6a1c301decdc"
     },
     {
       "path": "skills/nn-conntent/test/placement.test.mjs",
@@ -945,6 +1109,10 @@
       "sha256": "a6e127eb3d12264db26aab45b97dab0c075783d4c64daac04e6accbe8ef0028f"
     },
     {
+      "path": "skills/nn-conntent/test/prepare-character-still.test.mjs",
+      "sha256": "2aa1c1af4ced08297bd8727085ed273cac97aa01f39e0f13f0f3458c1f90d520"
+    },
+    {
       "path": "skills/nn-conntent/test/preset-cache-identity.test.mjs",
       "sha256": "1ca2243a54b43605f509c0af2e6ff47db70ad07b598108fe5dedcebd0d95c227"
     },
@@ -961,8 +1129,12 @@
       "sha256": "3dfc623e8ea041af038b09b1853d0a4c012abb8fe4cf4d00d20cc3c3a8414dda"
     },
     {
+      "path": "skills/nn-conntent/test/procedure-command-parity.test.mjs",
+      "sha256": "7cf8284648e71d1b9c163b7eaa90009b043ce7ebdb0fee3eb409b5728c075410"
+    },
+    {
       "path": "skills/nn-conntent/test/procedures.test.mjs",
-      "sha256": "88d5407c9aac27adb06131e40fcdd18b7a34702c9d8dc06555b20eb90fa19247"
+      "sha256": "6b6b299a4020f69357999fd686e3ee29b0e867b17725757fb0c3d442d8e55ef2"
     },
     {
       "path": "skills/nn-conntent/test/produce-allow-model.test.mjs",
@@ -970,7 +1142,7 @@
     },
     {
       "path": "skills/nn-conntent/test/produce-cold-cache.test.mjs",
-      "sha256": "012d938750f4ee29fec1aa7bcee3c793f8e5cf65efcf37d6116fa36095eb18ed"
+      "sha256": "84b821bc233abfe57b2ac64674cb10e82a834a1a726143763d44a449834cc202"
     },
     {
       "path": "skills/nn-conntent/test/produce.test.mjs",
@@ -993,8 +1165,12 @@
       "sha256": "dd9a65dab8930289e10524a987708b9d99b5739d4bf45ec3e958bdf500abff85"
     },
     {
+      "path": "skills/nn-conntent/test/qa-overlay-inconclusive.test.mjs",
+      "sha256": "8e3cf6f6abc5f9e222f3fac4982d4560aa840b5d8f766bfd241882df58c05e65"
+    },
+    {
       "path": "skills/nn-conntent/test/qa-overlay-presence.test.mjs",
-      "sha256": "ab40649402ed594556b0fdc7a5a6a2971842ecfbb667916ea64369fed13fce50"
+      "sha256": "d601b59264ebfa8378e1c455cf2259c8497050dbbcfa0e042e413dc28acc6f43"
     },
     {
       "path": "skills/nn-conntent/test/qa-overlay-watermark.test.mjs",
@@ -1037,12 +1213,24 @@
       "sha256": "3fc6ddc58073d0c0e347ef281f00fb6b7dcf75577a8a1fd0e5d5dbe15421bc91"
     },
     {
+      "path": "skills/nn-conntent/test/run-guarded.test.mjs",
+      "sha256": "ce1c22c165f5c43bc59416d8fb9d22ac53c15cb239d3770edf2cd0d6a16fdfc3"
+    },
+    {
+      "path": "skills/nn-conntent/test/safe-area-double-inset.test.mjs",
+      "sha256": "bc84f4307c5726de34de16c66dceab4eda7a5693d9ae4dafaaf6c956d23e550c"
+    },
+    {
       "path": "skills/nn-conntent/test/safe-area.test.mjs",
       "sha256": "25c8781dd887c3a28a3a5713fb73d179816b68b223b8ea6081bfa5c73dcc8e66"
     },
     {
       "path": "skills/nn-conntent/test/safe-zone.test.mjs",
-      "sha256": "e224c009137b75ca9b068312a9fefefae87e9bdda695a4103f54c59b01e652f2"
+      "sha256": "9e3f90a0a1169081cfb2a46d65d8d23925a0b499d966eaeba6bd8e9d253920cd"
+    },
+    {
+      "path": "skills/nn-conntent/test/sample-character.test.mjs",
+      "sha256": "c2bc48f102a714f8f8573eeec7975e7fac39f772b9d39cd2a72a583bf79c5faf"
     },
     {
       "path": "skills/nn-conntent/test/scene-compiler.test.mjs",
@@ -1101,8 +1289,16 @@
       "sha256": "3ebb2fc5809714f13cdf20e00f619c233aeb528cbb0fb6b12be82cda4fbd0948"
     },
     {
+      "path": "skills/nn-conntent/test/split-screen-component.test.mjs",
+      "sha256": "56016d02101c7eeeb86c136543fc9a79de676a387036c5788f4f71480d07787e"
+    },
+    {
       "path": "skills/nn-conntent/test/stage-assets.test.mjs",
       "sha256": "9abfb59d35129e4e86cfe2eb40d87dcb97c19a8fa97bfc386920a98c9e4fbffe"
+    },
+    {
+      "path": "skills/nn-conntent/test/synthesize-avatar-report.test.mjs",
+      "sha256": "ba5cbf706316894fc638305afa7c491e494488c2d698fbf151fc0a0c85c3f7f5"
     },
     {
       "path": "skills/nn-conntent/test/synthesizer-guard.test.mjs",
@@ -1113,8 +1309,16 @@
       "sha256": "0c723e70123d318ee0f20ec7b03023d98659e585b646c464fb0400113e57b2e0"
     },
     {
+      "path": "skills/nn-conntent/test/tts-language-boost.test.mjs",
+      "sha256": "b5f738b91ba276d6e0c060736b7d6dc74eea75d30151febbef5d43c2e7e31124"
+    },
+    {
+      "path": "skills/nn-conntent/test/unknown-model-id.test.mjs",
+      "sha256": "35caf98b2a745a1631d8dd6e5e9fffde8527f6b0e9eb4c736e7d99cf50718eeb"
+    },
+    {
       "path": "skills/nn-conntent/test/unpriced-model-warning.test.mjs",
-      "sha256": "d27f9935ab98a6070bada438ba65200f0df0550b38e4f8522a310e9454f27dd1"
+      "sha256": "78516775067b7deca659d6cad01a2f295f65086ee33f16f9480a4543d0a12d81"
     },
     {
       "path": "skills/nn-conntent/test/user-journeys-u1-u7.test.mjs",
@@ -1154,7 +1358,7 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "66321e1af02408df47bac670784d463262d5e56457ebafe2345d6f8bb46863aa"
+      "sha256": "50cf7b7f6e580dbbd4a18e19a370f01378ba2aafac44292d66a2bf204dffae7d"
     },
     {
       "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md",
@@ -1230,11 +1434,15 @@
     },
     {
       "path": "tests/repo/test/conntent-usage-procedure.test.mjs",
-      "sha256": "145b50fc374702bb8a8e6dba734ef344c488380a13e1ac702dc2f7166764fe3b"
+      "sha256": "b7238d9422272549d6c8d713c5034f4b630c9784ff3c8847af3d1a1b7bdd282f"
     },
     {
       "path": "tests/repo/test/console-conntent-view.test.mjs",
       "sha256": "a56ae7ae90162b9ca371331173f9ea4661b20e4162470c31066d2fd0cf97acd3"
+    },
+    {
+      "path": "tests/repo/test/console-import-preview-gate.test.mjs",
+      "sha256": "89995f72ecb5c34258c239a484ecb91ec7954a178d70752f176aed6eae52f797"
     },
     {
       "path": "tests/repo/test/core-mirror-video-script.test.mjs",
@@ -1249,6 +1457,10 @@
       "sha256": "cd539840ef20cdd78bd65782d9e9bca75a916284215b66554b563e08b3584772"
     },
     {
+      "path": "tests/repo/test/helpers/nn-mcp-session.mjs",
+      "sha256": "34b2e3b7d1bf1c571103c32141762a0fbe596b1cac541742ec5900a543446b10"
+    },
+    {
       "path": "tests/repo/test/p6-cleanroom-reauthoring.test.mjs",
       "sha256": "422f041d65afc7d7bc3c8fcb5ba29a949ddc09a4a0bc875a51b8f281ece23fb7"
     },
@@ -1258,7 +1470,7 @@
     },
     {
       "path": "tests/repo/test/video-script-contract-additions.test.mjs",
-      "sha256": "b1132ac144544e8903deb5d39b2ff337be9080525971362c2672626a1301ba6e"
+      "sha256": "ec5ddca0cbc00bb5d5cf35ed29fd48e1d1cacb9f6ebf7e57bb4bc34852444a66"
     },
     {
       "path": "tests/repo/test/video-script-no-retired-vocabulary.test.mjs",

@@ -25,7 +25,7 @@ const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PACKAGE = path.resolve(SKILL, '..', '..')
 
 /** The components that exist in both copies. */
-const NAMES = ['b-roll', 'caption', 'lower-third', 'quote', 'title', 'watermark']
+const NAMES = ['b-roll', 'caption', 'lower-third', 'quote', 'split-screen', 'title', 'watermark']
 
 const libraryFile = (name) => path.join(PACKAGE, 'library', 'components', name, 'index.html')
 const slotFile = (name) => path.join(SKILL, 'slots', `${name}.html`)

@@ -9,17 +9,25 @@
  * project vendors GSAP and the renderer runs the pinned CLI, so a missing dependency is a dead end
  * discovered after the caller already paid for synthesis.
  *
- *   node ensure-hyperframes.mjs [--check | --install]
+ *   node ensure-hyperframes.mjs [--check | --install] [--skills-check | --skills-update] [--timeout <s>]
  *
- *   --check     readiness report only; exit 0 if ready, 1 otherwise.
- *   --install   install the pinned dependencies when missing, then verify.
+ *   --check          readiness report only; exit 0 if ready, 1 otherwise.
+ *   --install        install the pinned dependencies when missing, then verify.
+ *   --skills-check   run `hyperframes skills check` with the pinned CLI (read-only).
+ *   --skills-update  run `hyperframes skills update` with the pinned CLI: the person's step,
+ *                    never run implicitly. Skills are versioned with the CLI, so they are
+ *                    refreshed by the pinned binary, never by a floating latest release (HD-29).
+ *   --timeout <s>    seconds before a skills command is killed (default 120).
+ *
+ * A skills command runs non-interactively: no stdin (it can never wait for an answer), `CI=1`,
+ * and without `HYPERFRAMES_SKIP_SKILLS` (which would turn `skills update` into a no-op).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { HYPERFRAMES_PIN } from './scene-project.mjs';
+import { HYPERFRAMES_PIN, resolveHyperframesCli } from './scene-project.mjs';
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -74,8 +82,47 @@ export function installRuntime(options = {}) {
   return { ok: Boolean(res) && res.status === 0, status: res ? res.status : null, detail };
 }
 
+/** Default seconds before a skills command is killed. */
+export const SKILLS_TIMEOUT_MS = 120_000;
+
 /**
- * @param {{ check?: boolean, install?: boolean, skillDir?: string, spawn?: Function, pin?: string,
+ * Runs `hyperframes skills <action>` with the pinned CLI, non-interactively and with a timeout
+ * (HD-29). One attempt: a timeout is reported, never retried.
+ * @param {{ action: 'update' | 'check', timeoutMs?: number, cliPath?: string, skillDir?: string,
+ *   platform?: string, env?: Record<string, string | undefined>, spawn?: Function }} options
+ * @returns {{ ok: boolean, status: number | null, timedOut: boolean, detail: string }}
+ */
+export function runSkillsCommand(options) {
+  const action = options.action === 'check' ? 'check' : 'update';
+  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : SKILLS_TIMEOUT_MS;
+  const platform = options.platform || process.platform;
+  const cliPath = options.cliPath || resolveHyperframesCli({ skillDir: options.skillDir || SKILL_DIR, platform });
+  const spawn = options.spawn || spawnSync;
+  const env = { ...(options.env || process.env), CI: '1', HYPERFRAMES_NO_UPDATE_CHECK: '1' };
+  delete env.HYPERFRAMES_SKIP_SKILLS;
+  const res = spawn(cliPath, ['skills', action], {
+    cwd: options.skillDir || SKILL_DIR,
+    encoding: 'utf8',
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: timeoutMs,
+    killSignal: 'SIGTERM',
+    // The Windows binary is a .cmd shim: it needs a shell; the args are fixed words.
+    shell: platform === 'win32',
+  });
+  const timedOut = Boolean(res?.error && res.error.code === 'ETIMEDOUT') || (res?.status === null && res?.signal === 'SIGTERM');
+  const out = String((res && (res.stdout || '') + (res.stderr ? '\n' + res.stderr : '')) || '').trim().slice(-800);
+  const detail = timedOut
+    ? `timed out after ${Math.round(timeoutMs / 1000)} s and was stopped${out ? `: ${out}` : ''}`
+    : res?.error
+      ? String(res.error.message || res.error)
+      : out;
+  return { ok: !timedOut && !res?.error && res?.status === 0, status: res ? res.status ?? null : null, timedOut, detail };
+}
+
+/**
+ * @param {{ check?: boolean, install?: boolean, skillsUpdate?: boolean, skillsCheck?: boolean,
+ *   timeoutMs?: number, runSkills?: Function, skillDir?: string, spawn?: Function, pin?: string,
  *   gsapPin?: string, resolveCli?: () => string | null, resolveGsap?: () => string | null,
  *   print?: (line: string) => void, installRuntime?: Function }} [options]
  * @returns {Promise<0|1>}
@@ -128,13 +175,38 @@ export async function runEnsureHyperframes(options = {}) {
     print(`❌ ensure-hyperframes: pinned GSAP ${gsapPin} not found in node_modules. Fix: node scripts/ensure-hyperframes.mjs --install`);
     code = 1;
   }
+
+  // Skills follow the CLI: they are touched only on request, and only with the pinned CLI in
+  // place, so the installed skills always match the version that renders (HD-29).
+  if (options.skillsUpdate || options.skillsCheck) {
+    const action = options.skillsUpdate ? 'update' : 'check';
+    if (!installed || installed !== pin) {
+      print(`❌ ensure-hyperframes: skills ${action} needs the pinned CLI ${pin} first. Fix: node scripts/ensure-hyperframes.mjs --install`);
+      return 1;
+    }
+    const run = options.runSkills || runSkillsCommand;
+    const res = run({ action, timeoutMs: options.timeoutMs, skillDir: options.skillDir, spawn: options.spawn });
+    if (res && res.ok) {
+      print(`✅ ensure-hyperframes: hyperframes skills ${action} (CLI ${pin}) finished${res.detail ? `: ${res.detail}` : '.'}`);
+    } else {
+      print(
+        `❌ ensure-hyperframes: hyperframes skills ${action} (CLI ${pin}) ${res?.timedOut ? '' : 'failed: '}${res?.detail || 'no output'}. ` +
+          'It is not retried; run it again yourself when the network is available.',
+      );
+      code = 1;
+    }
+  }
   return code;
 }
 
 async function main() {
+  const t = process.argv.indexOf('--timeout');
   const code = await runEnsureHyperframes({
     check: process.argv.includes('--check'),
     install: process.argv.includes('--install'),
+    skillsUpdate: process.argv.includes('--skills-update'),
+    skillsCheck: process.argv.includes('--skills-check'),
+    timeoutMs: t > 0 ? Number(process.argv[t + 1]) * 1000 : undefined,
   });
   process.exit(code);
 }

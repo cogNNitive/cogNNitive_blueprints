@@ -255,3 +255,15 @@ test('qaOutput fails when overlay is absent in same-frame control comparison', a
   const check = res.checks.find((c) => c.id === 'overlay-missing');
   assert.ok(check);
 });
+
+test('dense background with no edge increase uses luminance to detect a title', async () => {
+  const { defaultSampleOverlayPresence } = await import('../scripts/lib/qa.mjs');
+  const crop = { x: 0, y: 0, width: 120, height: 60 };
+  const controlCrop = { x: 0, y: 100, width: 120, height: 60 };
+  const sample = (visible) => defaultSampleOverlayPresence({ videoPath: 'unused', time: 1, crop, controlCrop,
+    measureEdgeFn: ({ crop: c }) => c.y < 100 ? 0.02 : 0.03,
+    measureLumaFn: ({ crop: c }) => ({ mean: visible && c.y < 100 ? 0.8 : 0.3, std: 0.1 }),
+  });
+  assert.equal(sample(true).present, true);
+  assert.equal(sample(false).present, false);
+});

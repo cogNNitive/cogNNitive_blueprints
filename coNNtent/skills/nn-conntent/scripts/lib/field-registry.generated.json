@@ -1,6 +1,6 @@
 {
   "blueprint": "coNNtent",
-  "blueprint_version": "V_0-35-4",
+  "blueprint_version": "V_0-36-0",
   "generated_from": "spec_NN.md",
   "fields": {
     "allowed": {
@@ -110,17 +110,26 @@
     },
     "avatar_resolution": {
       "concepts": [
-        "Layer"
+        "Layer",
+        "Scene",
+        "Video",
+        "Preset",
+        "Series",
+        "Video Defaults"
       ],
       "scope": "render",
       "levels": [
+        "domain",
+        "series",
+        "video",
+        "scene",
         "layer"
       ],
       "type": "string",
       "options": [],
       "multiple": false,
       "cascade": true,
-      "description": "Optional output resolution label for an `avatar` clip (for example `720p`). It has no global enum: its values are the resolved avatar Model's declared `resolutions`, it requires the Model to declare the `resolution` control, and when absent the Model's first declared resolution applies. Validated before any spend. Ignored by other Layer types."
+      "description": "Optional output resolution label for an `avatar` clip (for example `480p`, `720p`, `768p`). Resolves through the Universal Parameter Cascade so quality Presets and Series defaults can set it. It has no global enum: its values are the resolved avatar Model's declared `resolutions`, it requires the Model to declare the `resolution` control, and when absent the Model's first declared resolution applies. Validated before any spend. Ignored by other Layer types."
     },
     "background": {
       "concepts": [
@@ -214,6 +223,39 @@
       "multiple": false,
       "cascade": false,
       "description": "Series bumper media for this language, resolved as a logical name under `series/<s>/library/media/`."
+    },
+    "camera": {
+      "concepts": [
+        "Layer"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "select",
+      "options": [
+        "dolly-in",
+        "pull-back",
+        "pan-left",
+        "ken-burns"
+      ],
+      "multiple": false,
+      "cascade": false,
+      "description": "For a `media` Layer: a camera move the engine renders over the whole scene on the Layer's still (`dolly-in` pushes in, `pull-back` pulls out, `pan-left` travels left, `ken-burns` drifts and zooms). The move is a render-time tween on the cached image, never baked into the asset, so regenerating the still from `prompt::` keeps the move and costs nothing extra. The still always covers its box. Unlike `enter_animation`/`exit_animation`, which move the Layer box, it moves the content. Any other Layer type declaring it is an error. Optional."
+    },
+    "camera_intensity": {
+      "concepts": [
+        "Layer"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "select",
+      "options": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "multiple": false,
+      "cascade": false,
+      "description": "Strength of the `camera` move: `low` is half of `medium`, `high` one and a half times it (`dolly-in` at `medium` ends at 1.15x). Default `medium`; requires `camera`. Optional."
     },
     "capability": {
       "concepts": [
@@ -604,6 +646,18 @@
       "cascade": true,
       "description": "Language code (for example `es`, `en`) driving voice selection, chrome text, narration rules and the description language. The blueprint ships no default: an unset language is a validation error."
     },
+    "loop": {
+      "concepts": [
+        "Layer"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "boolean",
+      "options": [],
+      "multiple": false,
+      "cascade": false,
+      "description": "For a `media` Layer whose asset is a video: when `true`, loops the video to span the scene duration instead of ending early. With `motion:: i2v` it also fits the generated clip to the narration: one short clip (at most 5 s) is requested and looped over the scene, instead of paying for the whole scene length. Optional; ignored by non-video Layers."
+    },
     "max_duration": {
       "concepts": [
         "Scene Kind"
@@ -614,7 +668,33 @@
       "options": [],
       "multiple": false,
       "cascade": false,
-      "description": "Maximum duration of a scene of this kind, in seconds. Compared with the estimate before spend and with the measured duration after TTS; an overrun is a warning, never a stop."
+      "description": "Maximum duration of a scene of this kind, in seconds. Compared by `compile` with the estimate before spend and with the measured duration after TTS. An overrun is a warning (`max-duration-exceeded`), except when the budget depends on it: a scene over its limit that carries a per-second billed Layer (an `avatar`, or a `media` Layer with `motion:: i2v` that does not loop) is an error (`max-duration-billed`) before anything is spent."
+    },
+    "min_billed_seconds": {
+      "concepts": [
+        "Model"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "number",
+      "options": [],
+      "multiple": false,
+      "cascade": false,
+      "description": "Optional provider minimum billing for a `per_second` Model: a shorter call is billed as this many seconds. Estimates bill `max(ceil(seconds), min_billed_seconds)`. Declare it only when the provider quote or invoice shows the minimum."
+    },
+    "motion": {
+      "concepts": [
+        "Layer"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "select",
+      "options": [
+        "i2v"
+      ],
+      "multiple": false,
+      "cascade": false,
+      "description": "For a `media` Layer: `i2v` animates the Layer's still (its `asset::` image, or the image its `prompt::` generates) into a video clip with `video_model`. It is a billable per-second call: `compile` prices it from the catalog (a Model with `capability:: video`) and registers it with the spend guard plan, so the budget gate counts it before anything is spent, and it is synthesized only through the guarded path (spend guard and ledger), never by a direct provider call. An unpriced `video_model` is refused. Combine with `loop:: true` to fit a short clip to the narration. Any other Layer type declaring it is an error. Optional."
     },
     "music": {
       "concepts": [
@@ -654,6 +734,21 @@
       "multiple": false,
       "cascade": false,
       "description": "Whether scenes of this kind carry narration. With `on`, the measured narration sets the scene length and every `animation` Layer is trimmed or looped to it. `off` means no TTS request is made, a non-empty scene body is an error, and the scene takes its length from its media or animation."
+    },
+    "narration_mode": {
+      "concepts": [
+        "Video"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "select",
+      "options": [
+        "literal",
+        "adapted"
+      ],
+      "multiple": false,
+      "cascade": false,
+      "description": "Whether the episode narration is the `source` text verbatim (`literal`: the words are not rewritten, shortened or completed) or written from it (`adapted`). In both modes the opening hook is an authored introduction of at most the kind's `max_duration`, and it MAY be written even in `literal` mode. Asked once when the episode is created; Video-only record field."
     },
     "output_formats": {
       "concepts": [
@@ -816,6 +911,18 @@
       "cascade": false,
       "description": "Unit `price` is expressed in."
     },
+    "prices_by_resolution": {
+      "concepts": [
+        "Model"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "select",
+      "options": [],
+      "multiple": true,
+      "cascade": false,
+      "description": "Optional keyed list of per-resolution unit prices (`resolution=price`, for example `[480p=0.02, 768p=0.04]`) in the domaiNN's single currency and `price_unit`. When present, the resolved `avatar_resolution` selects its matching entry; otherwise `price` applies."
+    },
     "prompt": {
       "concepts": [
         "Layer"
@@ -850,7 +957,7 @@
       "options": [],
       "multiple": true,
       "cascade": false,
-      "description": "Optional keyed list that renames the engine's avatar inputs to the Model's own request fields (`[image=<field>, audio=<field>, resolution=<field>]`); only the mapped inputs are sent. A Model with no `request_map` gets the default body `{image, audio, resolution}`. An input the engine does not produce fails before any spend."
+      "description": "Optional keyed list (`input=field`) that renames the engine's request inputs to the Model's own request fields. Avatar Models (inputs `image`, `audio`, `resolution`, `prompt`): only the mapped inputs are sent; with no `request_map` the body is the default `{image, audio, resolution}` plus `prompt` when one resolves. TTS Models (inputs `text`, `voice_id`, `speed`, `language`, `emotion`, for example `[language=language_boost]`): rename only, so a mapped input is sent under its new field name and every unmapped input keeps its engine name. A map that names an input the engine does not produce for that capability fails when the request is built, before the provider is called."
     },
     "resolutions": {
       "concepts": [
@@ -969,6 +1076,18 @@
       "multiple": true,
       "cascade": true,
       "description": "Keyed list of engine-event→sound-name bindings (`event=name`, e.g. `[scene-boundary=whoosh]`). Resolves per key through the Universal Parameter Cascade. Engine code names no sound."
+    },
+    "source": {
+      "concepts": [
+        "Video"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "string",
+      "options": [],
+      "multiple": false,
+      "cascade": false,
+      "description": "The citable source the narration comes from: the `nn-sources` source path (with its sidecar) and, for a page that lists several entries, the entry the person confirmed (`<source path>#<entry>`). Required when `narration_mode:: literal`. Video-only record field."
     },
     "stale_after_days": {
       "concepts": [
@@ -1237,6 +1356,18 @@
       "multiple": false,
       "cascade": false,
       "description": "Required Layer behaviour type. `avatar` is a lip-synced paid job; `media` is an image or a video; `text` is overlay text; `animation` mounts an authored HyperFrames project as a sub-composition; every format project root declares its canvas safe area as the CSS variables `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` (pixels), so an authored animation lays out per canvas by reading them. Appearance and visual components come from Presets, never from the type."
+    },
+    "video_model": {
+      "concepts": [
+        "Layer"
+      ],
+      "scope": "record",
+      "levels": [],
+      "type": "string",
+      "options": [],
+      "multiple": false,
+      "cascade": false,
+      "description": "Catalog Model id (`api_id`) of the image-to-video Model a `motion:: i2v` Layer uses; required with `motion:: i2v` and an error without it."
     },
     "voice": {
       "concepts": [
