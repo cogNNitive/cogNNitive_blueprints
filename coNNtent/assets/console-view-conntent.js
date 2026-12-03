@@ -21,6 +21,7 @@
 
 /* global registerView, setTimeout */
 registerView({
+  id: 'conntent',
   title: 'Pipeline',
   icon: 'play',
   order: 15,
