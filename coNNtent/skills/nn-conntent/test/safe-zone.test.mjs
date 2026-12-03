@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { safeArea } from '../scripts/lib/safe-area.mjs';
 
 const COMPONENTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'library', 'components');
-const NAMES = ['lower-third', 'caption', 'title', 'quote', 'watermark', 'b-roll'];
+const NAMES = ['lower-third', 'caption', 'title', 'quote', 'watermark', 'b-roll', 'split-screen'];
 const CANVASES = [
   { width: 1920, height: 1080 },
   { width: 1080, height: 1920 },

@@ -171,7 +171,7 @@ function readCatalogDocument(file, what) {
   return parsed
 }
 
-/** Parses a catalog document into `{ providers, models, voices }`, keyed by slug. */
+/** Parses a catalog document into `{ providers, models, voices, allowlistMode }`, keyed by slug. */
 export function parseCatalog(text) {
   const parsed = parseKnowledge(String(text ?? ''))
   const collect = (concept) => {
@@ -188,11 +188,24 @@ export function parseCatalog(text) {
         ...(Array.isArray(fields.resolutions)
           ? { resolutions: fields.resolutions.map(String) }
           : {}),
+        ...(Array.isArray(fields.prices_by_resolution)
+          ? { prices_by_resolution: fields.prices_by_resolution.map(String) }
+          : {}),
       }
     }
     return out
   }
-  return { providers: collect('Provider'), models: collect('Model'), voices: collect('Voice') }
+  const rawAllowlistMode = parsed.frontmatter?.allowlist_mode ?? parsed.frontmatter?.allowlistMode ?? null
+  const allowlistMode =
+    rawAllowlistMode !== null && rawAllowlistMode !== undefined && String(rawAllowlistMode).trim() !== ''
+      ? String(rawAllowlistMode).trim().toLowerCase()
+      : null
+  return {
+    providers: collect('Provider'),
+    models: collect('Model'),
+    voices: collect('Voice'),
+    allowlistMode,
+  }
 }
 
 /** Error codes for catalog Voice validation (D-K6). */
@@ -238,13 +251,27 @@ const REQUIRED_MODEL_FIELDS = [
 
 /**
  * Merges reference and overlay per Model slug; the overlay wins and an overlay-only Model must
- * declare every field. The allowlist is the overlay's `allowed:: true` set; with no overlay the
- * reference catalog's `status:: active` models are allowed.
- * @returns {{ providers: object, models: object, voices: object, allowed: string[] }}
+ * declare every field.
+ *
+ * Allowlist mode (UP-14):
+ * - Default (`extend`): having a domain `model-catalog_NN.md` overlay (for example adding one
+ *   voice or overriding one model) extends the reference catalog rather than silently blocking
+ *   all reference `status:: active` models. Active reference models remain allowed unless the
+ *   overlay explicitly sets `allowed:: false` or `status:: blocked` on them; overlay models are
+ *   allowed unless they set `allowed:: false` or `status:: blocked`.
+ * - Explicit `strict` (`allowlist_mode: strict` in overlay frontmatter or `{ allowlistMode: 'strict' }`):
+ *   only models with `allowed:: true` are allowed.
+ *
+ * Overlay entries take precedence over reference entries in `resolveModel(catalog, api_id)` even
+ * when the overlay uses a different slug for the same `api_id`.
+ * @param {object} reference
+ * @param {object|null} [overlay]
+ * @param {{ allowlistMode?: 'extend' | 'strict' | null }} [options]
+ * @returns {{ providers: object, models: object, voices: object, allowed: string[], allowlistMode: 'extend'|'strict', overlayModelSlugs: string[] }}
  */
-export function mergeCatalog(reference, overlay = null) {
+export function mergeCatalog(reference, overlay = null, options = {}) {
   const models = { ...reference.models }
-  const hasOverlay = Boolean(overlay)
+  const overlayModelSlugs = []
   for (const [slug, override] of Object.entries(overlay?.models || {})) {
     let base = models[slug] || null
     if (!base) {
@@ -274,12 +301,27 @@ export function mergeCatalog(reference, overlay = null) {
       }
     }
     models[slug] = merged
+    overlayModelSlugs.push(slug)
   }
+  const rawMode =
+    options?.allowlistMode ?? overlay?.allowlistMode ?? overlay?.allowlist_mode ?? 'extend'
+  const allowlistMode = String(rawMode || 'extend').trim().toLowerCase() === 'strict' ? 'strict' : 'extend'
+  const overlaySlugSet = new Set(overlayModelSlugs)
   const allowed = []
   for (const [slug, model] of Object.entries(models)) {
-    const isAllowed = hasOverlay
-      ? model.allowed === true || model.allowed === 'true'
-      : model.status === 'active'
+    const explicitlyAllowed = model.allowed === true || model.allowed === 'true'
+    const explicitlyDenied = model.allowed === false || model.allowed === 'false'
+    const isBlocked = String(model.status || '').trim().toLowerCase() === 'blocked'
+    let isAllowed
+    if (allowlistMode === 'strict' && overlay) {
+      isAllowed = explicitlyAllowed
+    } else {
+      isAllowed =
+        explicitlyAllowed ||
+        (!explicitlyDenied &&
+          !isBlocked &&
+          (model.status === 'active' || overlaySlugSet.has(slug)))
+    }
     if (isAllowed) allowed.push(slug)
   }
   allowed.sort()
@@ -288,14 +330,24 @@ export function mergeCatalog(reference, overlay = null) {
     models,
     voices: { ...reference.voices, ...(overlay?.voices || {}) },
     allowed,
+    allowlistMode,
+    overlayModelSlugs,
   }
 }
 
-/** Resolves a model slug or api_id; unknown ids fail before any spend. */
+/**
+ * Resolves a model slug or api_id; unknown ids fail before any spend.
+ * Overlay entries win over reference entries when two slugs share the same `api_id`.
+ */
 export function resolveModel(catalog, idOrSlug) {
   const key = String(idOrSlug ?? '').trim()
   if (!key) throw new CatalogError('unknown-model', 'No model was resolved.')
   if (catalog.models[key]) return catalog.models[key]
+  const overlaySlugs = Array.isArray(catalog.overlayModelSlugs) ? catalog.overlayModelSlugs : []
+  for (const slug of overlaySlugs) {
+    const m = catalog.models[slug]
+    if (m && String(m.api_id) === key) return m
+  }
   const byApiId = Object.values(catalog.models).find((m) => String(m.api_id) === key)
   if (byApiId) return byApiId
   throw new CatalogError(
@@ -539,4 +591,61 @@ export function sizesOf(model) {
  */
 export function resolutionsOf(model) {
   return asList(model?.resolutions)
+}
+
+/**
+ * Optional per-resolution pricing table on a catalog Model (`prices_by_resolution:: [480p=0.02, 768p=0.04]`).
+ * Returns a map of lowercase resolution label -> finite non-negative USD number.
+ * @param {object | null | undefined} model
+ * @returns {Record<string, number>}
+ */
+export function pricesByResolutionOf(model) {
+  const raw = model?.prices_by_resolution
+  if (raw === undefined || raw === null || raw === '') return {}
+  let entries
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    entries = Object.entries(raw)
+  } else {
+    let items
+    if (Array.isArray(raw)) {
+      items = raw
+    } else {
+      const text = String(raw).trim()
+      const inner = text.startsWith('[') && text.endsWith(']') ? text.slice(1, -1) : text
+      items = inner.split(',').map((s) => s.trim()).filter(Boolean)
+    }
+    entries = Object.entries(parseKeyedList(items, 'prices_by_resolution'))
+  }
+  const out = {}
+  for (const [res, priceRaw] of entries) {
+    const key = String(res).trim().toLowerCase()
+    const num = Number(priceRaw)
+    if (!key || !Number.isFinite(num) || num < 0) {
+      throw new CatalogError(
+        'invalid-price-by-resolution',
+        `prices_by_resolution entry "${res}=${priceRaw}" must map a resolution to a non-negative number.`,
+      )
+    }
+    out[key] = num
+  }
+  return out
+}
+
+/**
+ * Optional provider minimum billing on a catalog Model (`min_billed_seconds:: 5`, PI-40): a
+ * per-second Model bills a shorter clip as this many seconds. Returns 0 when undeclared.
+ * @param {object | null | undefined} model
+ * @returns {number}
+ */
+export function minBilledSecondsOf(model) {
+  const raw = model?.min_billed_seconds
+  if (raw === undefined || raw === null || String(raw).trim() === '') return 0
+  const num = Number(raw)
+  if (!Number.isFinite(num) || num < 0) {
+    throw new CatalogError(
+      'invalid-min-billed-seconds',
+      `min_billed_seconds "${raw}" on Model "${model?.slug || model?.api_id || '?'}" must be a non-negative number.`,
+    )
+  }
+  return num
 }

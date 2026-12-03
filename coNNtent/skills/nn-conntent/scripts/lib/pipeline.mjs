@@ -42,20 +42,16 @@ import {
   dryApply as defaultDryApply,
   fieldChange,
 } from './changes.mjs'
-import { evaluateGate, readAppliedVerdicts, writeReviewSnapshot } from './gates.mjs'
+import { countsAsVerdict, evaluateGate, readAppliedVerdicts, reviewsDir, writeReviewSnapshot } from './gates.mjs'
 import { lowerEpisode, scriptGateStates, scriptSubjectsFromScenes } from './review-subject.mjs'
 import { translationSourceHashes } from './translation-source.mjs'
-import { previewGateStates, previewSubjectsFromScenes } from './preview-subject.mjs'
-import { renderAnimatic as defaultRenderAnimatic } from './animatic.mjs'
+import { computePreviewEntries, previewGateStates } from './preview-subject.mjs'
+import { animaticProfile, renderAnimatic as defaultRenderAnimatic } from './animatic.mjs'
 import { deliver as defaultDeliver } from './delivery.mjs'
 import { canonicalJson, sha256Hex } from './canonical.mjs'
 import { firstFrameFrom, renderEpisodeThumbnails } from './thumbnails.mjs'
 import { resolveLibrary } from './library.mjs'
-import { loadGuardWithVoices } from './guard-config.mjs'
 import { budgetGateTarget, spendPlan } from './spend-gate.mjs'
-import { CacheManager } from '../cache-manager.mjs'
-import { normalizeModelId, resolveDefaultCacheDir } from './video-guard.mjs'
-import { resolve as cascadeResolve } from './cascade.mjs'
 import { estimateScriptCost } from '../asset-cost-estimator.mjs'
 import { buildPlanDocument, writePlanFile } from './plan.mjs'
 import { randomUUID } from 'node:crypto'
@@ -63,8 +59,11 @@ import { readTimingRows, sumLedgerSpend } from './facts.mjs'
 import { chapterLines, readManifestForFinalize, writeDescriptionFile } from './description.mjs'
 import { renderVideo } from './render.mjs'
 import { synthesizeAvatars } from '../synthesize-avatar.mjs'
-import { isAvatarLayer } from './avatar-jobs.mjs'
-import { resolveWorkspace } from './video-guard.mjs'
+import { isAvatarLayer, ttsCacheKeyFor } from './avatar-jobs.mjs'
+import { imageCacheKeyFor } from './image-options.mjs'
+import { loadMergedCatalog } from './catalog.mjs'
+import { declaredEnvKeys, envKeyFor } from './provider-transport.mjs'
+import { normalizeModelId, resolveWorkspace } from './video-guard.mjs'
 import {
   qaCrossFormat,
   qaHyperframesCheck,
@@ -89,6 +88,70 @@ const EPISODE_DOC_RE = /_coNNtent_NN\.md$/i
 
 /** The exits that need a human in the console: a gate, a spend stop or failed QA. */
 const HUMAN_EXITS = new Set([EXIT_REVIEW, EXIT_BUDGET, EXIT_QA])
+
+/**
+ * The console view that holds the gate decisions: the editable Pipeline view, whose id is
+ * the view file's slug (`console-view-conntent.js` -> `conntent`). `conntent-delivery` is
+ * the read-only Delivery view, where nothing can be approved (HD-24).
+ */
+export const REVIEW_VIEW = 'conntent'
+
+/**
+ * The console deep link for a human stop: view, episode and gate (HD-24). The console
+ * router reads the first hash part as the view and ignores the `episode=` / `gate=` parts,
+ * so the link always lands on the view and still names what to review.
+ * @param {string} rootDir
+ * @param {{ episode?: string|null, gate?: string|null }} [where]
+ */
+export function consoleDeepLink(rootDir, { episode = null, gate = null } = {}) {
+  const base = `${pathToFileURL(path.join(rootDir, 'domaiNN_console.html')).href}#${REVIEW_VIEW}`
+  const parts = []
+  if (episode) parts.push(`episode=${encodeURI(String(episode))}`)
+  if (gate) parts.push(`gate=${encodeURIComponent(String(gate))}`)
+  return parts.length ? `${base}&${parts.join('&')}` : base
+}
+
+/**
+ * The code a warning line carries (HD-27): an UPPER_SNAKE token in the message
+ * (`MODEL_WITHOUT_RECORD`), else the `[tag]` prefix (`[scene-compiler]` -> `SCENE_COMPILER`),
+ * else `PRODUCE_WARNING`.
+ */
+export function warningCode(message) {
+  const text = String(message || '')
+  const token = /\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b/.exec(text)
+  if (token) return token[1]
+  const tag = /^\s*\[([^\]]+)\]/.exec(text)
+  if (tag) return tag[1].trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'PRODUCE_WARNING'
+  return 'PRODUCE_WARNING'
+}
+
+/**
+ * Routes every warning of one run to `log` (stdout) once, as `warning[<CODE>] <message>`
+ * (HD-27). A warning on stderr becomes a `NativeCommandError` in PowerShell 5.1 and is
+ * repeated by every stage that hits it. `restore()` puts `console.warn` back.
+ */
+export function captureWarnings(log) {
+  const seen = new Set()
+  const original = console.warn
+  const emit = (code, message) => {
+    const text = String(message || '').trim()
+    if (!text) return
+    const key = `${code}\u0000${text}`
+    if (seen.has(key)) return
+    seen.add(key)
+    log(`warning[${code}] ${text}`)
+  }
+  console.warn = (...args) => {
+    const text = args.map((a) => (typeof a === 'string' ? a : a?.message || String(a))).join(' ')
+    emit(warningCode(text), text)
+  }
+  return {
+    warn: emit,
+    restore: () => {
+      console.warn = original
+    },
+  }
+}
 
 export class ProduceStop extends Error {
   constructor(code, message, extra = {}) {
@@ -184,6 +247,7 @@ export async function regenerateOnExit({
   noOpen = false,
   deps = {},
   log = () => {},
+  warn = null,
 }) {
   const consolePath = path.join(rootDir, 'domaiNN_console.html')
   const open = HUMAN_EXITS.has(exitCode) && !noOpen && process.env[NO_OPEN_ENV] !== '1'
@@ -195,6 +259,9 @@ export async function regenerateOnExit({
       open,
       ...(deps.consoleLauncher ? { launcher: deps.consoleLauncher } : {}),
       log,
+      // The writer's scan warnings (MODEL_WITHOUT_RECORD, a stale parent_spec) take the
+      // run's warning channel instead of stderr (HD-27).
+      ...(warn ? { warn } : {}),
     })
     log(`console: ${result.status} ${result.path}`)
     return result
@@ -272,27 +339,217 @@ export async function produce(options) {
   const scriptPath = resolveEpisodePath(options.episodePath)
   const rootDir = resolveWorkspace(path.dirname(scriptPath)).root
   let exitCode = EXIT_ERROR
+  const warnings = captureWarnings(log)
   try {
-    const result = await runStages({ scriptPath, rootDir, options, deps, log })
+    const result = await runStages({ scriptPath, rootDir, options, deps, log, warnings })
     exitCode = result.code
     return result
   } catch (err) {
     exitCode = err instanceof ProduceStop ? err.exitCode : EXIT_ERROR
+    if (exitCode === EXIT_REVIEW) {
+      let episode = null
+      try {
+        episode = modelIdOf(scriptPath)
+      } catch {
+        episode = null
+      }
+      err.message += `\nConsole: ${consoleDeepLink(rootDir, { episode, gate: err.details?.gate || null })}`
+    }
     throw err
   } finally {
-    await regenerateOnExit({ rootDir, exitCode, noOpen: options.noOpen === true, deps, log })
+    try {
+      await regenerateOnExit({
+        rootDir,
+        exitCode,
+        noOpen: options.noOpen === true,
+        deps,
+        log,
+        warn: (message) => {
+          const text = `[export-console] ${String(message || '').trim()}`
+          warnings.warn(warningCode(text), text)
+        },
+      })
+    } finally {
+      warnings.restore()
+    }
   }
 }
 
+/**
+ * The approved waiver subjects of the human `qa` verdicts (HD-5): a counting console
+ * verdict, `gate:: qa`, `verdict:: approved`, whose `reviewed_hash` names the subject; a
+ * verdict with an invented filename stamp never counts (HD-37).
+ */
+export function qaWaiverSubjects(verdicts = []) {
+  const latest = new Map()
+  for (const v of verdicts) {
+    if (String(v?.gate || '').trim().toLowerCase() !== 'qa' || !v.reviewedHash) continue
+    if (
+      !countsAsVerdict(v) ||
+      v.timeAnomaly === 'filename-after-apply' ||
+      v.timeAnomaly === 'missing-applied-at' ||
+      v.timeAnomaly === 'invalid-applied-at'
+    ) {
+      continue
+    }
+    const subject = String(v.reviewedHash)
+    const key = `${v.scene ?? ''}\0${subject}`
+    latest.set(key, v.verdict === 'approved' ? subject : null)
+  }
+  return [...new Set([...latest.values()].filter(Boolean))]
+}
+
+/** One gate's printable state: its pending scenes with state, notes and cause. */
+function pendingLines(states) {
+  return states.map((state) => {
+    const notes = state.notes ? ` — ${state.notes}` : ''
+    const cause = state.cause ? ` (${state.cause.kind}${state.cause.detail ? `: ${state.cause.detail}` : ''})` : ''
+    return `  - ${state.scene}: ${state.state}${notes}${cause}`
+  })
+}
+
+/** `<reviews>/<series>__<episode>.animatic.json`: the subject hashes the last animatic shows. */
+function animaticRecordPath(rootDir, modelId, slug) {
+  return path.join(reviewsDir(rootDir), `${String(modelId).split('/')[0]}__${slug}.animatic.json`)
+}
+
+function readAnimaticRecord(file) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+    return parsed && typeof parsed === 'object' ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function cacheEntryFingerprint(cacheManager, key, ext, subdir) {
+  if (!key || !cacheManager) return { state: 'none', sha256: null }
+  const live = cacheManager.getSync?.(key, ext, subdir)
+  if (live && fs.existsSync(live)) {
+    try {
+      return { state: 'live', sha256: sha256Hex(fs.readFileSync(live)) }
+    } catch {
+      return { state: 'live', sha256: null }
+    }
+  }
+  const offline = cacheManager.getSync?.(`${key}-offline`, ext, subdir)
+  if (offline && fs.existsSync(offline)) {
+    try {
+      return { state: 'offline', sha256: sha256Hex(fs.readFileSync(offline)) }
+    } catch {
+      return { state: 'offline', sha256: null }
+    }
+  }
+  return { state: 'none', sha256: null }
+}
+
+function localFileFingerprint(ref, episodeDir, rootDir) {
+  if (!ref || typeof ref !== 'string') return null
+  const trimmed = ref.trim()
+  if (!trimmed || /^(?:https?:|data:|cache:)/i.test(trimmed)) return null
+  const candidates = path.isAbsolute(trimmed)
+    ? [trimmed]
+    : [path.resolve(episodeDir, trimmed), ...(rootDir ? [path.resolve(rootDir, trimmed)] : [])]
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return sha256Hex(fs.readFileSync(candidate))
+      }
+    } catch {
+      // Ignore unreadable path candidates and continue checking.
+    }
+  }
+  return null
+}
+
+function animaticAssetDigest({ rootDir, episodeDir, previewMeta, env = process.env }) {
+  if (!previewMeta?.parsed) return null
+  let catalog = null
+  try {
+    catalog = loadMergedCatalog({ domainRoot: rootDir })
+  } catch {
+    catalog = null
+  }
+  const hasCred = (model) => {
+    if (!catalog || !model) return false
+    const envKey = envKeyFor(catalog, model)
+    if (envKey) return Boolean(env[envKey])
+    return declaredEnvKeys(catalog).some((k) => Boolean(env[k]))
+  }
+  const models = previewMeta.models || {}
+  const bags = previewMeta.bags || {}
+  const cacheManager = previewMeta.cacheManager
+  const payload = {
+    ttsBillable: hasCred(models.tts),
+    imageBillable: hasCred(models.image),
+    scenes: (previewMeta.parsed.scenes || []).map((scene) => {
+      const ttsKey = ttsCacheKeyFor(scene, { cacheManager, config: previewMeta.config || {}, models, bags })
+      return {
+        scene: String(scene.slug || scene.id || ''),
+        tts: cacheEntryFingerprint(cacheManager, ttsKey, 'mp3', 'tts'),
+        bgAudio: localFileFingerprint(scene.properties?.background_audio || scene.properties?.audio, episodeDir, rootDir),
+        layers: (scene.layers || []).map((layer) => {
+          const imgKey = imageCacheKeyFor(scene, layer, { cacheManager, models })
+          const props = layer.properties || {}
+          return {
+            cache: cacheEntryFingerprint(cacheManager, imgKey, 'png', 'images'),
+            asset: localFileFingerprint(props.layer_asset_source || props.asset || props.assetPath || props.image, episodeDir, rootDir),
+          }
+        }),
+      }
+    }),
+  }
+  return sha256Hex(canonicalJson(payload))
+}
+
+/**
+ * The cached animatic, when it still shows every open scene as it is now (HD-3): same
+ * profile, same full scene list, the file still on disk, each open scene's preview subject
+ * hash equal to the one it was rendered with, and matching asset/credential digest.
+ * Otherwise null, and the animatic is rendered again.
+ */
+function reusableAnimatic(record, { open, all = [], profile, digest = null }) {
+  if (!record || !record.outputVideoPath || !fs.existsSync(record.outputVideoPath)) return null
+  if (record.profile?.width !== profile.width || record.profile?.height !== profile.height) return null
+  const scenes = record.scenes || {}
+  const recordKeys = Object.keys(scenes)
+  const allKeys = all.map((state) => state.scene)
+  if (allKeys.length > 0 && (recordKeys.length !== allKeys.length || allKeys.some((k, i) => recordKeys[i] !== k))) {
+    return null
+  }
+  if (!open.every((state) => scenes[state.scene] === state.currentHash)) return null
+  if (digest !== null && record.digest !== digest) return null
+  return record
+}
+
 /** The ordered stages of one produce pass. Wrapped by `produce` for the exit regeneration. */
-async function runStages({ scriptPath, rootDir, options, deps, log }) {
+async function runStages({ scriptPath, rootDir, options, deps, log, warnings }) {
   const episodeDir = path.dirname(scriptPath)
   const installed = deps.installedVersion || installedBlueprintVersion(deps.packageDir)
 
   // 0. Apply the human console changesets that are waiting (download fallback). They
-  // are the only input that can change the episode before this run reads it.
-  const pendingHuman = await (deps.applyPending || applyPendingHumanChangesets)(rootDir)
+  // are the only input that can change the episode before this run reads it. Only THIS
+  // episode's changesets are applied (HD-6): another thread's pending file is listed and
+  // left untouched, so its rejection can never mark this run. An episode outside the
+  // folder contract has no model id; nothing is applied and the run stops below.
+  let ownModelId = null
+  try {
+    ownModelId = modelIdOf(scriptPath)
+  } catch {
+    ownModelId = null
+  }
+  const pendingHuman = ownModelId
+    ? await (deps.applyPending || applyPendingHumanChangesets)(rootDir, { modelId: ownModelId })
+    : []
   for (const outcome of pendingHuman) {
+    if (outcome.foreign) {
+      const models = (outcome.models || []).join(', ') || 'no target'
+      log(
+        `intake: foreign pending changes/${outcome.changeset} (author ${outcome.author || 'unknown'}, ` +
+          `targets ${models}) left untouched: it is not ${ownModelId}`,
+      )
+      continue
+    }
     log(`intake: applied pending ${outcome.changeset} (${outcome.status})`)
     // A rejection names its reason, so the author fixes the changeset instead of
     // retrying blind (#606).
@@ -351,6 +608,24 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
   // A translation carries the original's scene hashes in its review subject, so the
   // console can tell the original moved on (capability conntent-domain-console).
   const sourceHashes = translationSourceHashes({ rootDir, scriptPath, model: episode.model })
+  let scriptPending = []
+  const verdicts = readAppliedVerdicts(rootDir, modelId)
+  // A verdict whose filename stamp disagrees with its recorded apply time is reported
+  // once (HD-37): later than the apply means the stamp was invented and the verdict is
+  // ignored by the gate; far earlier only flags a late apply.
+  for (const verdict of verdicts) {
+    if (verdict.timeAnomaly === 'filename-after-apply') {
+      warnings.warn(
+        'VERDICT_FILENAME_AFTER_APPLY',
+        `${verdict.changeset} is named after its own apply time ${verdict.appliedAt}; its verdicts do not count.`,
+      )
+    } else if (verdict.timeAnomaly === 'filename-skew') {
+      warnings.warn(
+        'VERDICT_FILENAME_SKEW',
+        `${verdict.changeset} was applied at ${verdict.appliedAt}, long after the time its name carries.`,
+      )
+    }
+  }
   if (gateList.includes('script')) {
     const bags = withScriptPresets(
       loadCascadeBags(path.dirname(scriptPath)),
@@ -359,12 +634,11 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
     )
     const parsed = lowerEpisode({ model: episode.model, bags, scriptDir: path.dirname(scriptPath) })
     const subjects = scriptSubjectsFromScenes(parsed.scenes || [], language, {}, sourceHashes)
-    const verdicts = readAppliedVerdicts(rootDir, modelId)
     const states = scriptGateStates(subjects, verdicts)
     // The snapshot is what a later run (and the console) compares against: the subject
     // each scene was approved with, recorded once the gate is satisfied.
     const approved = states.filter((state) => state.state === 'approved')
-    if (approved.length > 0) {
+    if (approved.length > 0 && !options.dryRun) {
       const records = Object.fromEntries(
         subjects
           .filter((entry) => approved.some((state) => state.scene === entry.scene))
@@ -375,43 +649,33 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
       )
       writeReviewSnapshot(rootDir, String(modelId).split('/')[0], episode.slug, records)
     }
-    const pending = states.filter((state) => state.state !== 'approved')
-    if (pending.length > 0) {
-      const lines = pending.map((state) => {
-        const cause = state.cause?.detail ? ` (${state.cause.kind}: ${state.cause.detail})` : ''
-        const notes = state.notes ? ` — ${state.notes}` : ''
-        return `  - ${state.scene}: ${state.state}${notes}${cause}`
-      })
-      const detail =
-        `Review required: ${pending.length} scene(s) are not approved.\n${lines.join('\n')}\n` +
-        `Open the console, approve the script gate, then run produce again.`
-      throw new ProduceStop('review-required', detail, {
-        exitCode: EXIT_REVIEW,
-        details: { pending },
-      })
-    }
+    scriptPending = states.filter((state) => state.state !== 'approved')
   }
-
-  // 3. Lifecycle: approved (before any spend).
-  if (episode.status !== 'approved' && episode.status !== 'produced') {
-    await (deps.apply || applyChanges)(
-      rootDir,
-      [fieldChange(modelId, episode.slug, 'status', 'approved', episode.status)],
-      { title: 'engine: approved' },
+  const scriptStop = () =>
+    new ProduceStop(
+      'review-required',
+      `Review required: ${scriptPending.length} scene(s) are not approved.\n${pendingLines(scriptPending).join('\n')}\n` +
+        `Open the console, approve the script gate, then run produce again.`,
+      { exitCode: EXIT_REVIEW, details: { pending: scriptPending, gate: 'script' } },
     )
-    log('lifecycle: status:: approved')
-    episode = readEpisode(scriptPath)
-  }
 
-  // 4. Estimate and the spend decision (before any provider call).
-  const estimate = (deps.estimate || estimateScriptCost)(
-    scriptPath,
-    options.allowModels?.length ? { allowModels: options.allowModels } : {},
-  )
+  // 3. Estimate and the spend decision (before any provider call). Every gate is read
+  // here, before any spend and before the animatic (HD-3/HD-4): one blocked approval
+  // costs seconds. An open script gate wins over an estimate failure, as before.
+  let estimate
+  try {
+    estimate = (deps.estimate || estimateScriptCost)(
+      scriptPath,
+      options.allowModels?.length ? { allowModels: options.allowModels } : {},
+    )
+  } catch (err) {
+    if (scriptPending.length > 0 && !options.dryRun) throw scriptStop()
+    throw err
+  }
   const planHash = estimate.planHash
   const total = estimate.summary.grandTotalCost
 
-  // 4a. The plan is persisted before any spend, so the console can read the same identity
+  // 3a. The plan is persisted before any spend, so the console can read the same identity
   // the run is about to charge against: the episode `plan_hash` and one slice per scene.
   // Without it the console fed the preview gate `planHashes: {}` and every verdict reopened
   // (#1125). Best-effort by design: a read-only episode folder cannot make a run fail here,
@@ -424,6 +688,7 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
     const persisted = writePlanFile({ dir: episodeDir, plan: planDocument })
     log(`plan: ${persisted.path} written for ${planDocument.scenes.length} scene(s)`)
   } catch (err) {
+    if (options.dryRun) throw new ProduceStop('plan-write-failed', `Could not persist plan.json in ${episodeDir}: ${err?.message || err}`)
     log(`plan: could not persist plan.json in ${episodeDir}: ${err?.message || err}`)
   }
 
@@ -437,24 +702,85 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
       (estimate.summary.totalImageCost || 0) + (estimate.summary.totalTtsCost || 0),
     planHash,
   })
+  const budgetState = spend.budgetGate
+    ? evaluateGate({ ...budgetGateTarget({ modelId, planHash }), verdicts })
+    : null
+  const budgetOpen = budgetState !== null && budgetState.state !== 'approved'
+
+  let latestPreviewMeta = null
+  const previewStates = () => {
+    latestPreviewMeta = computePreviewEntries({
+      scriptPath, model: episode.model, language, sourceHashes,
+      cacheDir: deps.cacheDir || options.cacheDir,
+      guardConfig: deps.guardConfig, models: deps.models,
+      alignmentKeys: deps.alignmentKeys, stills: deps.stills,
+      planHashes: deps.planHashes, build: deps.previewSubjects,
+    })
+    return previewGateStates(latestPreviewMeta.previewEntries, verdicts)
+  }
+  const previewAll = gateList.includes('preview') ? previewStates() : []
+  const previewOpen = previewAll.filter((state) => state.state !== 'approved')
+
+  // The gate report: printed on every run, dry or real, before anything is rendered.
+  const causeOf = (state) =>
+    state?.cause ? ` (${state.cause.kind}${state.cause.detail ? `: ${state.cause.detail}` : ''})` : ''
+  log(`script gate: ${gateList.includes('script') ? (scriptPending.length ? `open (${scriptPending.length} scene(s))` : 'approved') : 'disabled'}`)
+  log(
+    `budget gate: ${
+      spend.stop
+        ? `stop (${spend.stop.code})`
+        : budgetState
+          ? `${budgetState.state === 'approved' ? 'approved' : budgetOpen ? 'open' : budgetState.state}${causeOf(budgetState)}`
+          : 'not required'
+    }`,
+  )
+  log(`preview gate: ${gateList.includes('preview') ? (previewOpen.length ? `open (${previewOpen.length} scene(s))` : 'approved') : 'disabled'}`)
+
+  if (options.dryRun) {
+    log(`plan: $${total.toFixed(4)} of $${budgetUsd === null ? 'unset' : budgetUsd.toFixed(2)} (plan ${planHash.slice(0, 8)}); dry run, nothing spent.`)
+    const open = scriptPending.length > 0 || budgetOpen || previewOpen.length > 0
+    const code = open ? EXIT_REVIEW : EXIT_DONE
+    if (code === EXIT_REVIEW) {
+      const gate = scriptPending.length ? 'script' : budgetOpen ? 'budget' : 'preview'
+      log(`Console: ${consoleDeepLink(rootDir, { episode: modelId, gate })}`)
+    }
+    return {
+      code,
+      summary: {
+        planHash, total, budget: budgetUsd, dryRun: true, scriptPending,
+        budgetGate: budgetState, preview: previewAll,
+      },
+    }
+  }
+
+  if (scriptPending.length > 0) throw scriptStop()
+
+  // 4. Lifecycle: approved (before any spend).
+  if (episode.status !== 'approved' && episode.status !== 'produced') {
+    await (deps.apply || applyChanges)(
+      rootDir,
+      [fieldChange(modelId, episode.slug, 'status', 'approved', episode.status)],
+      { title: 'engine: approved' },
+    )
+    log('lifecycle: status:: approved')
+    episode = readEpisode(scriptPath)
+  }
+
   if (spend.stop) {
     throw new ProduceStop(spend.stop.code, spend.stop.message, {
       exitCode: spend.stop.exitCode,
       details: { planHash, total },
     })
   }
-  if (spend.budgetGate) {
+  if (budgetOpen) {
     // The inserted episode-level budget gate: a human verdict carries the plan hash.
-    const verdicts = readAppliedVerdicts(rootDir, modelId)
-    const state = evaluateGate({ ...budgetGateTarget({ modelId, planHash }), verdicts })
-    if (state.state !== 'approved') {
-      throw new ProduceStop(
-        'budget-gate',
-        `The estimate $${total.toFixed(4)} exceeds the budget $${Number(budgetUsd).toFixed(2)} ` +
-          `(plan ${planHash}). Approve the budget gate in the console with this hash, or lower the script.`,
-        { exitCode: EXIT_REVIEW, details: { planHash, total, budget: budgetUsd } },
-      )
-    }
+    throw new ProduceStop(
+      'budget-gate',
+      `The estimate $${total.toFixed(4)} exceeds the budget $${Number(budgetUsd).toFixed(2)} ` +
+        `(plan ${planHash}). Approve the budget gate in the console with this hash, or lower the script.` +
+        (budgetState.cause ? `\n  - budget: ${budgetState.state}${causeOf(budgetState)}` : ''),
+      { exitCode: EXIT_REVIEW, details: { planHash, total, budget: budgetUsd, gate: 'budget' } },
+    )
   }
 
   // The rolling daily ceiling is a domain/blueprint declaration (design A14), not a
@@ -482,17 +808,41 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
     }
   }
 
-  if (options.dryRun) {
-    log(
-      `plan: $${total.toFixed(4)} of $${budgetUsd === null ? 'unset' : budgetUsd.toFixed(2)} (plan ${planHash.slice(0, 8)}); dry run, nothing spent.`,
-    )
-    return { code: EXIT_DONE, summary: { planHash, total, budget: budgetUsd, dryRun: true } }
-  }
-
   const runId = deps.runId || randomUUID()
   const facts = { rootDir, runId, episode: episode.slug, planHash }
   const synthOptions = options.synthesizerOptions || deps.synthesizerOptions
   const cacheDir = deps.cacheDir || options.cacheDir
+
+  const previewStop = () =>
+    new ProduceStop(
+      'preview-required',
+      `Review required: ${previewOpen.length} scene(s) are not approved for preview.\n${pendingLines(previewOpen).join('\n')}\n` +
+        `Open the console, approve the preview gate, then run produce again.`,
+      { exitCode: EXIT_REVIEW, details: { pending: previewOpen, planHash, gate: 'preview' } },
+    )
+
+  // 4a. An open preview whose open scenes are unchanged since the last animatic stops
+  // here: the reviewer already has that animatic, so nothing is synthesized or rendered
+  // again (HD-3).
+  const profile = animaticProfile({
+    primaryWidth: outputFormats[0].width,
+    primaryHeight: outputFormats[0].height,
+  })
+  const recordPath = animaticRecordPath(rootDir, modelId, episode.slug)
+  const envNow = deps.env || synthOptions?.env || process.env
+  if (previewOpen.length > 0) {
+    const digestBefore = animaticAssetDigest({ rootDir, episodeDir, previewMeta: latestPreviewMeta, env: envNow })
+    const cached = reusableAnimatic(readAnimaticRecord(recordPath), {
+      open: previewOpen,
+      all: previewAll,
+      profile,
+      digest: digestBefore,
+    })
+    if (cached) {
+      log(`animatic: reusing ${cached.outputVideoPath} (no open scene changed since it was rendered)`)
+      throw previewStop()
+    }
+  }
 
   // 4b. Synthesis of audio and images (before avatars so narration audio is cached for avatars)
   const synthAssets = deps.synthesizeEpisodeAssets || synthesizeEpisodeAssets
@@ -514,9 +864,10 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
     ...(synthOptions ? { synthesizerOptions: synthOptions } : {}),
   })
 
-  // 4b. Preview gate: after the cheap spend (TTS, images, captions, animatic) and before
-  // any avatar call. The hash covers what the reviewer heard and saw.
-  if (gateList.includes('preview')) {
+  // 4c. Preview gate: after the cheap spend (TTS, images, captions) and before any avatar
+  // call. The animatic is rendered only when a scene is open and changed since the last
+  // one (HD-3): an approved preview needs no animatic.
+  if (previewOpen.length > 0) {
     // The animatic shows the reviewer the episode with real audio and the pose still.
     // One animatic, in the primary format's aspect (spec S7).
     const renderAnimatic = deps.renderAnimatic || defaultRenderAnimatic
@@ -531,57 +882,30 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
       ...(cacheDir ? { cacheDir } : {}),
     })
     log(`animatic: ${animatic.outputVideoPath}`)
-
-    const bags = withScriptPresets(
-      loadCascadeBags(path.dirname(scriptPath)),
-      episode.model,
-      scriptPath,
-    )
-    const parsed = lowerEpisode({ model: episode.model, bags, scriptDir: path.dirname(scriptPath) })
-    const scriptEntries = scriptSubjectsFromScenes(parsed.scenes || [], language, {}, sourceHashes)
-    const scriptByScene = Object.fromEntries(scriptEntries.map((entry) => [entry.scene, entry]))
-    const cacheManager = new CacheManager({
-      baseDir: deps.cacheDir || resolveDefaultCacheDir(path.dirname(scriptPath)),
-      readOnly: true,
-    })
-    const models = deps.models || {
-      image: normalizeModelId(cascadeResolve('image_model', bags).value),
-      tts: normalizeModelId(cascadeResolve('voice_model', bags).value),
-      avatar: normalizeModelId(cascadeResolve('avatar_model', bags).value),
-    }
-    const baseGuardConfig = deps.guardConfig || loadGuardWithVoices(path.dirname(scriptPath)).config
-    const config = baseGuardConfig
-    const build = deps.previewSubjects || previewSubjectsFromScenes
-    const previewEntries = build(parsed.scenes || [], scriptByScene, {
-      cacheManager,
-      config,
-      models,
-      bags,
-      alignmentKeys: deps.alignmentKeys,
-      stills: deps.stills,
-      planHashes:
-        deps.planHashes ||
-        Object.fromEntries((parsed.scenes || []).map((s) => [s.slug || s.id, planHash])),
-    })
-    const verdicts = readAppliedVerdicts(rootDir, modelId)
-    const open = previewGateStates(previewEntries, verdicts).filter(
-      (state) => state.state !== 'approved',
-    )
-    if (open.length > 0) {
-      const lines = open.map((state) => {
-        const notes = state.notes ? ` — ${state.notes}` : ''
-        return `  - ${state.scene}: ${state.state}${notes}`
-      })
-      throw new ProduceStop(
-        'preview-required',
-        `Review required: ${open.length} scene(s) are not approved for preview.\n${lines.join('\n')}\n` +
-          `Open the console, approve the preview gate, then run produce again.`,
-        { exitCode: EXIT_REVIEW, details: { pending: open, planHash } },
+    try {
+      fs.mkdirSync(path.dirname(recordPath), { recursive: true })
+      const digestAfter = animaticAssetDigest({ rootDir, episodeDir, previewMeta: latestPreviewMeta, env: envNow })
+      fs.writeFileSync(
+        recordPath,
+        JSON.stringify(
+          {
+            outputVideoPath: path.resolve(animatic.outputVideoPath),
+            profile: { width: profile.width, height: profile.height },
+            scenes: Object.fromEntries(previewAll.map((state) => [state.scene, state.currentHash])),
+            ...(digestAfter ? { digest: digestAfter } : {}),
+          },
+          null,
+          2,
+        ),
+        'utf8',
       )
+    } catch (err) {
+      log(`animatic: could not record ${recordPath}: ${err?.message || err}`)
     }
+    throw previewStop()
   }
 
-  // 4c. The avatar stage. Talking avatars are the costliest call and the only stage a
+  // 4d. The avatar stage. Talking avatars are the costliest call and the only stage a
   // render cannot do itself: it refuses a layer with no cached clip. produce therefore runs
   // it here, before the render, whenever the episode actually has one.
   const avatarLayers = (episode.model.elements?.Layer || []).filter(isAvatarLayer)
@@ -630,6 +954,11 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
   const manifests = []
   const formatChecks = []
   let formatsOk = true
+  // A human `qa` waiver (HD-5) is an applied console verdict `gate:: qa`, `verdict::
+  // approved`, whose `reviewed_hash` is the waiver subject of one inconclusive check.
+  const qaWaivers = qaWaiverSubjects(verdicts)
+  // True while every non-passing result is an inconclusive check a human can waive.
+  let qaWaivable = true
   for (const output of outputs) {
     const { manifest } = readManifestForFinalize({
       episodeDir,
@@ -647,15 +976,36 @@ async function runStages({ scriptPath, rootDir, options, deps, log }) {
       outputPath: output.path,
       declaredSize: output.format,
       projectDir,
+      qaWaivers,
       deps: deps.qaDeps || deps,
     })
     formatChecks.push(...hfQa.checks, ...(outQa.checks || []))
     formatsOk = formatsOk && hfQa.ok && outQa.ok
+    if (!hfQa.ok || (!outQa.ok && outQa.waivable !== true)) qaWaivable = false
   }
   const crossQa = qaCrossFormat(manifests)
   formatChecks.push(...crossQa.checks)
   formatsOk = formatsOk && crossQa.ok
+  if (!crossQa.ok) qaWaivable = false
   recordStage(facts, { stage: 'qa', start: qaStart, end: Date.now() })
+
+  if (!formatsOk && qaWaivable) {
+    // Only inconclusive checks are left: a human looks at the frame and waives it in the
+    // console, or asks for a change. The episode is not failed_qa (HD-5).
+    writeQaReport(episodeDir, { ok: false, checks: formatChecks })
+    const open = formatChecks.filter((c) => c.status === 'inconclusive')
+    const lines = open.map((c) => {
+      const frame = c.framePath ? `frame ${c.framePath}` : 'no frame extracted'
+      const subject = c.waiver?.subject ? `; waiver ${c.waiver.subject}` : ''
+      return `  - ${c.id}${c.format ? ` (${c.format})` : ''}${c.scene ? ` ${c.scene}` : ''}: ${c.found || 'inconclusive'}; ${frame}${subject}`
+    })
+    throw new ProduceStop(
+      'qa-review',
+      `QA needs a human look: ${open.length} check(s) are inconclusive.\n${lines.join('\n')}\n` +
+        'Open the console, look at each frame, waive the check (qa) or ask for a change, then run produce again.',
+      { exitCode: EXIT_REVIEW, details: { checkpoint: 'output', checks: formatChecks, gate: 'qa' } },
+    )
+  }
 
   if (!formatsOk) {
     writeQaReport(episodeDir, { ok: false, checks: formatChecks })

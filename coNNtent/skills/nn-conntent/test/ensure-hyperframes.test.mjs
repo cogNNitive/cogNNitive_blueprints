@@ -124,3 +124,78 @@ test('the provisioner never shells out to a package runner', () => {
   const src = fs.readFileSync(SCRIPT, 'utf8');
   assert.ok(!/\bnpx\b/.test(src), 'the provisioner must not shell out to npx');
 });
+
+// HD-29: `hyperframes skills update` hung twice under the pinned CLI. Skills are versioned with
+// the CLI, so they are refreshed through the PINNED binary (never npx latest), non-interactively
+// (no stdin, CI set, HYPERFRAMES_SKIP_SKILLS removed so it is not a silent no-op) and with a timeout.
+test('--skills-update runs the pinned CLI non-interactively with a timeout', async () => {
+  const { runSkillsCommand } = await import('../scripts/ensure-hyperframes.mjs');
+  const calls = [];
+  const res = runSkillsCommand({
+    action: 'update',
+    timeoutMs: 1234,
+    cliPath: '/skill/node_modules/.bin/hyperframes',
+    platform: 'linux',
+    env: { HYPERFRAMES_SKIP_SKILLS: '1', PATH: '/bin' },
+    spawn: (cmd, args, opts) => (calls.push({ cmd, args, opts }), { status: 0, stdout: 'updated 6 skills', stderr: '' }),
+  });
+  assert.equal(res.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].cmd, '/skill/node_modules/.bin/hyperframes', 'the pinned binary, never npx');
+  assert.deepEqual(calls[0].args, ['skills', 'update']);
+  assert.equal(calls[0].opts.timeout, 1234);
+  assert.deepEqual(calls[0].opts.stdio, ['ignore', 'pipe', 'pipe'], 'no stdin: it can never wait for an answer');
+  assert.equal(calls[0].opts.env.CI, '1');
+  assert.equal('HYPERFRAMES_SKIP_SKILLS' in calls[0].opts.env, false, 'the skip flag would turn update into a no-op');
+});
+
+test('a skills update that hangs is killed at the timeout and reported, not retried', async () => {
+  const { runSkillsCommand } = await import('../scripts/ensure-hyperframes.mjs');
+  let calls = 0;
+  const res = runSkillsCommand({
+    action: 'update',
+    cliPath: 'hf',
+    platform: 'linux',
+    spawn: () => (calls++, { status: null, signal: 'SIGTERM', error: Object.assign(new Error('spawnSync hf ETIMEDOUT'), { code: 'ETIMEDOUT' }) }),
+  });
+  assert.equal(res.ok, false);
+  assert.equal(res.timedOut, true);
+  assert.equal(calls, 1);
+  assert.match(res.detail, /timed out after 120 s/);
+});
+
+test('--skills-update is opt-in: a plain check or install never touches skills', async () => {
+  const lines = [];
+  const skillCalls = [];
+  const code = await runEnsureHyperframes({
+    ...ready(),
+    install: true,
+    print: (l) => lines.push(l),
+    runSkills: (o) => (skillCalls.push(o), { ok: true, status: 0, detail: '' }),
+  });
+  assert.equal(code, 0);
+  assert.equal(skillCalls.length, 0);
+  const lines2 = [];
+  const code2 = await runEnsureHyperframes({
+    ...ready(),
+    skillsUpdate: true,
+    print: (l) => lines2.push(l),
+    runSkills: (o) => (skillCalls.push(o), { ok: false, timedOut: true, status: null, detail: 'timed out after 120 s' }),
+  });
+  assert.equal(code2, 1);
+  assert.equal(skillCalls[0].action, 'update');
+  assert.match(lines2.join('\n'), /skills update.*timed out/);
+});
+
+test('--skills-update refuses when the pinned CLI is not the installed one (no version drift)', async () => {
+  const lines = [];
+  let ran = 0;
+  const code = await runEnsureHyperframes({
+    ...ready({ resolveCli: () => '0.9.0' }),
+    skillsUpdate: true,
+    print: (l) => lines.push(l),
+    runSkills: () => (ran++, { ok: true }),
+  });
+  assert.equal(code, 1);
+  assert.equal(ran, 0, 'skills follow the CLI version; a drifted CLI would install the wrong skills');
+});

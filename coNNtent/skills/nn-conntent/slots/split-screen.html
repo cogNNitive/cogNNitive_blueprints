@@ -1,0 +1,77 @@
+<template>
+  <style>
+    /* Safe area of the canvas this component is rendered on (spec S6): the format project
+       root declares --safe-top/right/bottom/left in pixels for its own canvas and
+       HyperFrames mirrors them here, so this rule consumes them once. The fallback is 0,
+       never a percentage: a percentage would compound with the emitted pixel inset and
+       shift the component off center (UP-18c). The render driver stamps the root's
+       data-width/data-height with the canvas of the project it is staged into. */
+    #root {
+      position: absolute; overflow: visible;
+      top: var(--safe-top, 0); right: var(--safe-right, 0);
+      bottom: var(--safe-bottom, 0); left: var(--safe-left, 0);
+    }
+    /* A split screen: two panels side by side over the whole safe rectangle. The divider is
+       a 2px rule drawn by the component, so a preset that wants no divider simply leaves the
+       component off; there is no hardcoded divider line anywhere else. */
+    .nn-split { position: absolute; inset: 0; display: flex; }
+    .nn-split-panel {
+      position: relative; flex: 1 1 50%; overflow: hidden;
+      display: flex; align-items: flex-end;
+      padding: 5%;
+      font-family: var(--font, Inter), sans-serif;
+      color: #fff;
+    }
+    .nn-split-panel + .nn-split-panel { border-left: 2px solid var(--accent, #7c3aed); }
+    .nn-split-panel.nn-split-left { background: var(--color-primary, #111827); }
+    .nn-split-panel.nn-split-right { background: rgba(0, 0, 0, 0.82); }
+    .nn-split-panel img,
+    .nn-split-panel video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .nn-split-panel img[hidden],
+    .nn-split-panel video[hidden] { display: none; }    .nn-split-caption {
+      position: relative; z-index: 1;
+      background: rgba(0, 0, 0, 0.66);
+      border-left: 8px solid var(--accent, #7c3aed);
+      padding: 14px 22px;
+      font-size: 40px; font-weight: 800; line-height: 1.15;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+    /* Stacked on a vertical canvas: the panels sit one over the other and the divider turns
+       horizontal, so the caption never lands in an interface band. */
+    [data-composition-id="split-screen"].nn-pos-stack .nn-split { flex-direction: column; }
+    [data-composition-id="split-screen"].nn-pos-stack .nn-split-panel + .nn-split-panel {
+      border-left: none; border-top: 2px solid var(--accent, #7c3aed);
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="split-screen"
+    data-composition-variables='[
+      {"id":"text","type":"string","label":"Text","default":""},
+      {"id":"src","type":"string","label":"Source","default":""},
+      {"id":"left_src","type":"string","label":"Left asset","default":""},
+      {"id":"right_src","type":"string","label":"Right asset","default":""},
+      {"id":"left_text","type":"string","label":"Left text","default":""},
+      {"id":"right_text","type":"string","label":"Right text","default":""},
+      {"id":"position","type":"string","label":"Position","default":"center"},
+      {"id":"enter","type":"string","label":"Enter","default":""},
+      {"id":"exit","type":"string","label":"Exit","default":""},
+      {"id":"font","type":"string","label":"Font","default":"Inter"},
+      {"id":"accent","type":"string","label":"Accent","default":"#7c3aed"}
+    ]'
+    data-no-timeline
+  >
+    <div class="nn-split">
+      <div class="nn-split-panel nn-split-left">
+        <img data-var-left_src="left_src" alt="" />
+        <div class="nn-split-caption" data-var-left_text="left_text"></div>
+      </div>
+      <div class="nn-split-panel nn-split-right">
+        <img data-var-right_src="right_src" alt="" />
+        <div class="nn-split-caption" data-var-right_text="right_text"></div>
+      </div>
+    </div>
+  </div>
+</template>

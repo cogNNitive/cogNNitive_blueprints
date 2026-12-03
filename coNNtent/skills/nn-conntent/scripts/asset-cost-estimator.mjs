@@ -32,8 +32,10 @@ import { layerPrompt, imageCachePathFor, imageCacheKeyFor } from './lib/image-op
 import { imageModelsFor } from './lib/image-options.mjs'
 import {
   loadMergedCatalog,
+  minBilledSecondsOf,
   assertImageSize,
   isPriceStale,
+  pricesByResolutionOf,
   DEFAULT_STALE_AFTER_DAYS,
 } from './lib/catalog.mjs'
 import { CacheManager } from './cache-manager.mjs'
@@ -46,31 +48,45 @@ export function resolveModelId(prop, fallback) {
 }
 
 /** Conservative fallback rates (USD) for models missing from the catalog: never under-estimate. No video-clip rate exists: video capability is unsupported. */
-const FALLBACK_RATES = { image: 0.025, ttsPer1kChars: 0.02, avatarPerSecond: 0.018 }
+export const FALLBACK_RATES = { image: 0.025, ttsPer1kChars: 0.02, avatarPerSecond: 0.1 }
 
 /**
  * The catalog entry for a provider model id, in the merged catalog. `catalog` is the
  * domain-merged catalog when the caller has one (`loadMergedCatalog({ domainRoot })`); the
  * process default carries no overlay and therefore cannot price a Model that only the
  * domaiNN declares, which is the documented place for domain models.
+ * Overlay entries win over reference entries when two slugs share the same `api_id`.
  * @param {'image' | 'tts' | 'avatar'} category
  * @param {string} model
- * @param {{ models?: object } | null} [catalog]
+ * @param {{ models?: object, overlayModelSlugs?: string[] } | null} [catalog]
  */
-export function findCatalogEntry(category, model, catalog = null) {
+export function findCatalogEntry(category, model, catalog) {
+  const cat = requireCatalog(catalog, 'findCatalogEntry')
   const id = normalizeModelId(model)
   if (!id) return null
-  const models = Object.values((catalog || mergedCatalog()).models)
-  const entry = models.find(
-    (m) =>
-      String(m.capability) === category &&
-      (String(m.api_id) === id ||
-        String(m.api_id).endsWith('/' + id) ||
-        id.endsWith('/' + String(m.api_id))),
-  )
+  const matches = (m) =>
+    m &&
+    String(m.capability) === category &&
+    (String(m.api_id) === id ||
+      String(m.api_id).endsWith('/' + id) ||
+      id.endsWith('/' + String(m.api_id)))
+  const overlaySlugs = Array.isArray(cat.overlayModelSlugs) ? cat.overlayModelSlugs : []
+  let entry = null
+  for (const slug of overlaySlugs) {
+    const candidate = cat.models?.[slug]
+    if (matches(candidate)) {
+      entry = candidate
+      break
+    }
+  }
+  if (!entry) {
+    entry = Object.values(cat.models || {}).find(matches) || null
+  }
   if (!entry) return null
   const price = Number(entry.price)
   const unit = String(entry.price_unit || '')
+  const pricesByResolution = pricesByResolutionOf(entry)
+  const minBilledSeconds = minBilledSecondsOf(entry)
   return {
     slug: entry.slug,
     provider: entry.provider,
@@ -79,12 +95,33 @@ export function findCatalogEntry(category, model, catalog = null) {
     unitPrice: unit === 'per_image' ? price : undefined,
     unitPricePer1kChars: unit === 'per_1k_chars' ? price : undefined,
     unitPricePerSecond: unit === 'per_second' ? price : undefined,
+    pricesByResolution,
+    ...(minBilledSeconds ? { minBilledSeconds } : {}),
     priceDate: entry.price_date,
     priceSource: entry.price_source || 'blueprint',
   }
 }
 
-/** The merged catalog, loaded once per process (design A9/A14). */
+/**
+ * PI-11: pricing never falls back silently to the reference-only catalog. That default could
+ * not see a domaiNN overlay Model nor its `prices_by_resolution`, so the avatar stage quoted
+ * the conservative fallback while the provider billed the overlay rate. Callers pass the
+ * domain-merged catalog (`loadMergedCatalog({ domainRoot })`).
+ * @param {unknown} catalog
+ * @param {string} caller
+ */
+function requireCatalog(catalog, caller) {
+  if (!catalog || typeof catalog !== 'object' || !catalog.models) {
+    throw new TypeError(
+      caller +
+        ': a merged catalog is required (pass loadMergedCatalog({ domainRoot })); ' +
+        'the reference-only default cannot price domaiNN overlay Models.',
+    )
+  }
+  return catalog
+}
+
+/** The reference-only catalog, for the read-only warning helpers that have no domain root. */
 let CATALOG = null
 function mergedCatalog() {
   if (!CATALOG) CATALOG = loadMergedCatalog({ overlay: null })
@@ -172,27 +209,96 @@ export function warnUnpricedAllowedModels(config, warn = console.warn, catalog =
 
 /**
  * Estimated USD for ONE billable provider call, used by the spend guard (budget + ledger).
+ * For avatar models, optional per-resolution pricing (`prices_by_resolution:: [480p=0.02, 768p=0.04]`)
+ * takes precedence when `units.resolution` matches, falling back to scalar `price::` and then
+ * `FALLBACK_RATES.avatarPerSecond`. Billed seconds are ceil(seconds), raised to the Model's
+ * `min_billed_seconds` when it declares one. The catalog is REQUIRED (PI-11).
  * @param {'image' | 'tts' | 'avatar'} kind
  * @param {string} model Provider model id
- * @param {{ chars?: number, seconds?: number }} [units]
+ * @param {{ chars?: number, seconds?: number, resolution?: string }} [units]
  * @param {{ models?: object } | null} [catalog] the domain-merged catalog, when the caller has one
  * @returns {number}
  */
-export function estimateCallUsd(kind, model, units = {}, catalog = null) {
-  const entry = findCatalogEntry(kind, normalizeModelId(model), catalog)
+export function estimateCallUsd(kind, model, units = {}, catalog) {
+  const entry = findCatalogEntry(kind, normalizeModelId(model), requireCatalog(catalog, 'estimateCallUsd'))
+
+  const resKey = units.resolution ? String(units.resolution).trim().toLowerCase() : ''
+  const resRate =
+    resKey && entry?.pricesByResolution && Object.hasOwn(entry.pricesByResolution, resKey)
+      ? entry.pricesByResolution[resKey]
+      : undefined
+  // PI-40: a provider minimum (`min_billed_seconds`) bills a short clip as that many seconds.
+  const perSecond = (rate) => {
+    const billed = Math.ceil(units.seconds || 0)
+    return (billed > 0 ? Math.max(billed, entry?.minBilledSeconds || 0) : 0) * rate
+  }
 
   let usd
   if (kind === 'tts')
     usd = ((units.chars || 0) / 1000) * (entry?.unitPricePer1kChars ?? FALLBACK_RATES.ttsPer1kChars)
-  else if (kind === 'avatar')
-    usd =
-      Math.ceil(units.seconds || 0) * (entry?.unitPricePerSecond ?? FALLBACK_RATES.avatarPerSecond)
-  else usd = entry?.unitPrice ?? FALLBACK_RATES[kind] ?? FALLBACK_RATES.image
+  else if (kind === 'avatar') {
+    usd = perSecond(resRate ?? entry?.unitPricePerSecond ?? FALLBACK_RATES.avatarPerSecond)
+  } else if (kind === 'image') usd = entry?.unitPrice ?? FALLBACK_RATES.image
+  else
+    // Any other capability (an image-to-video clip, for one) has no fallback rate here: the
+    // image rate would silently under-price it. Price it from its own Model row instead.
+    throw new Error(
+      'estimateCallUsd prices image, tts and avatar calls only (got "' + kind + '" for "' + normalizeModelId(model) +
+        '"); use estimateModelCallUsd, which prices any catalog Model by its price_unit. Nothing was spent.',
+    )
   return Math.round(usd * 1e6) / 1e6
 }
 
+/**
+ * Prices ONE call of any declared catalog Model by its own `price_unit` (HD-7, PI-19): the
+ * guarded runner and the still-preparation stage call Models of any capability (image edit,
+ * matte, upscale, an overlay image-to-video), so the price comes from the Model row, never
+ * from a capability fallback. An undeclared or unpriced Model throws: nothing is guessed.
+ * @param {string} model api_id or slug
+ * @param {{ seconds?: number, chars?: number, images?: number, resolution?: string }} units
+ * @param {{ models?: object }} catalog the domain-merged catalog
+ * @returns {{ usd: number, kind: string, unit: string, billedUnits: number, rate: number }}
+ */
+export function estimateModelCallUsd(model, units = {}, catalog) {
+  const cat = requireCatalog(catalog, 'estimateModelCallUsd')
+  const id = normalizeModelId(model)
+  const matches = (m) =>
+    m && (String(m.api_id) === id || String(m.slug) === id || String(m.api_id).endsWith('/' + id))
+  const overlay = (cat.overlayModelSlugs || []).map((s) => cat.models?.[s]).find(matches)
+  const entry = overlay || Object.values(cat.models || {}).find(matches)
+  if (!entry) throw new Error('unknown-model: "' + id + '" is not declared in the merged catalog. Nothing was spent.')
+  const unit = String(entry.price_unit || '')
+  const scalar = Number(entry.price)
+  const byRes = pricesByResolutionOf(entry)
+  const resKey = units.resolution ? String(units.resolution).trim().toLowerCase() : ''
+  const rate = resKey && Object.hasOwn(byRes, resKey) ? byRes[resKey] : scalar
+  if (entry.price === undefined || entry.price === null || String(entry.price).trim() === '' || !Number.isFinite(rate) || rate < 0)
+    throw new Error('unpriced-model: "' + id + '" has no price in the merged catalog. Nothing was spent.')
+  let billedUnits
+  if (unit === 'per_image') billedUnits = Math.max(1, Math.ceil(Number(units.images) || 1))
+  else if (unit === 'per_second') {
+    const seconds = Math.ceil(Number(units.seconds) || 0)
+    if (!(seconds > 0))
+      throw new Error('"' + id + '" is priced per second: pass the clip seconds (refusing to price on a guess).')
+    billedUnits = Math.max(seconds, minBilledSecondsOf(entry))
+  } else if (unit === 'per_1k_chars') {
+    const chars = Number(units.chars)
+    if (!(Number.isFinite(chars) && chars > 0))
+      throw new Error('"' + id + '" is priced per 1,000 chars: pass input.text or --chars (refusing to price $0 on missing text).')
+    billedUnits = chars / 1000
+  } else throw new Error('"' + id + '" declares price_unit "' + unit + '", which this runner cannot price. Nothing was spent.')
+  return {
+    usd: Math.round(billedUnits * rate * 1e6) / 1e6,
+    kind: String(entry.capability || 'image'),
+    unit,
+    billedUnits,
+    rate,
+    model: normalizeModelId(entry.api_id || id),
+  }
+}
+
 /** The catalog `price_date` of a model, so a plan slice names the price it was priced with. */
-function priceDateOf(kind, model, catalog = null) {
+function priceDateOf(kind, model, catalog) {
   const entry = findCatalogEntry(kind, normalizeModelId(model), catalog)
   return entry?.priceDate ? String(entry.priceDate) : null
 }
@@ -351,17 +457,23 @@ export function estimateScriptCost(scriptContentOrPath, options = {}) {
       : estimateCallUsd('tts', ttsModelKey, { chars: charCount }, catalog)
     if (charCount > 0) noteModel(ttsModelKey)
 
-    // 3. Talking avatars: priced per layer by seconds
+    // 3. Talking avatars: priced per layer by seconds (and resolution when declared)
     let sceneAvatarCost = 0
     let avatarModelKey = defaultAvatarModel
     let avatarCached = avatarCount > 0
     avatarLayers.forEach((l, idx) => {
       const m = normalizeModelId(l.properties?.layer_avatar_model)
+      const resolution = l.properties?.layer_avatar_resolution
       if (idx === 0) avatarModelKey = m
       noteModel(m)
       if (cachedAvatarLayers.has(l)) return
       avatarCached = false
-      sceneAvatarCost += estimateCallUsd('avatar', m, { seconds: estimatedDurationSec }, catalog)
+      sceneAvatarCost += estimateCallUsd(
+        'avatar',
+        m,
+        { seconds: estimatedDurationSec, resolution },
+        catalog,
+      )
     })
     sceneAvatarCost = Math.round(sceneAvatarCost * 10000) / 10000
     const avatarPricing = findCatalogEntry('avatar', avatarModelKey, catalog) || {
@@ -402,12 +514,18 @@ export function estimateScriptCost(scriptContentOrPath, options = {}) {
     }
     for (const l of avatarLayers) {
       const m = normalizeModelId(l.properties?.layer_avatar_model)
+      const resolution = l.properties?.layer_avatar_resolution
       sliceItems.push({
         kind: 'avatar',
         model: m,
         cache_key: null,
         units: cachedAvatarLayers.has(l) ? 0 : estimatedDurationSec,
-        unit_price: estimateCallUsd('avatar', m, { seconds: estimatedDurationSec }, catalog),
+        unit_price: estimateCallUsd(
+          'avatar',
+          m,
+          { seconds: estimatedDurationSec, resolution },
+          catalog,
+        ),
         price_date: priceDateOf('avatar', m, catalog),
       })
     }

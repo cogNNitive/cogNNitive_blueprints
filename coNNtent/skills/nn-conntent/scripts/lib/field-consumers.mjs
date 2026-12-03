@@ -63,6 +63,12 @@ export const FIELD_CONSUMERS = {
   enter_animation: ['scene-compiler.mjs'],
   exit_animation: ['scene-compiler.mjs'],
   z_index: ['scene-compiler.mjs'],
+  loop: ['scene-compiler.mjs', 'scene-project.mjs', 'lib/media-motion.mjs'],
+  camera: ['scene-compiler.mjs', 'lib/camera.mjs', 'scene-project.mjs'],
+  camera_intensity: ['scene-compiler.mjs', 'lib/camera.mjs', 'scene-project.mjs'],
+  motion: ['scene-compiler.mjs', 'lib/media-motion.mjs', 'lib/scene-limits.mjs'],
+  video_model: ['scene-compiler.mjs', 'lib/media-motion.mjs'],
+  max_duration: ['lib/scene-limits.mjs', 'lib/compile.mjs'],
   output_formats: ['scene-compiler.mjs', 'lib/compile.mjs', 'lib/pipeline.mjs'],
   name: ['lib/catalog.mjs'],
   api_base: ['lib/provider-transport.mjs'],
@@ -77,7 +83,9 @@ export const FIELD_CONSUMERS = {
   capability: ['lib/catalog.mjs'],
   controls: ['lib/catalog.mjs', 'lib/intent.mjs'],
   resolutions: ['lib/catalog.mjs', 'lib/avatar-jobs.mjs'],
-  request_map: ['asset-synthesizer.mjs', 'lib/avatar-request.mjs'],
+  prices_by_resolution: ['lib/catalog.mjs', 'asset-cost-estimator.mjs'],
+  min_billed_seconds: ['lib/catalog.mjs', 'asset-cost-estimator.mjs'],
+  request_map: ['asset-synthesizer.mjs', 'lib/avatar-request.mjs', 'lib/tts-options.mjs'],
   allowed: ['lib/catalog.mjs'],
   voice_id: ['lib/catalog.mjs'],
   price: ['lib/catalog.mjs'],
@@ -95,7 +103,6 @@ export const FIELD_CONSUMERS = {
  */
 export const PLANNED_CONSUMERS = {
   role: '4',
-  max_duration: '4',
   fixed: '4',
   chrome: '4',
   watermark: '4',
@@ -115,6 +122,8 @@ export const PLANNED_CONSUMERS = {
 /** Fields that are annotation by design: never engine input, so never a phantom. */
 export const IGNORED_BY_DESIGN = {
   tags: 'classification label read by the console and the docs, never by the engine',
+  narration_mode: 'episode authoring record (literal | adapted) read by the Plan an Episode procedure, never by the engine',
+  source: 'episode authoring record naming the nn-sources source the narration comes from, read by Plan an Episode, never by the engine',
 };
 
 /**

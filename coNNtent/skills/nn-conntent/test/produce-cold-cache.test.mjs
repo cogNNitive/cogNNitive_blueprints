@@ -24,11 +24,7 @@ import { estimateScriptCost } from '../scripts/asset-cost-estimator.mjs'
 import { readEpisode } from '../scripts/lib/episode.mjs'
 import { loadCascadeBags, withScriptPresets } from '../scripts/lib/video-scope.mjs'
 import { lowerEpisode, scriptSubjectsFromScenes } from '../scripts/lib/review-subject.mjs'
-import { previewSubjectsFromScenes } from '../scripts/lib/preview-subject.mjs'
-import { CacheManager } from '../scripts/cache-manager.mjs'
-import { normalizeModelId } from '../scripts/lib/video-guard.mjs'
-import { loadGuardWithVoices } from '../scripts/lib/guard-config.mjs'
-import { resolve as cascadeResolve } from '../scripts/lib/cascade.mjs'
+import { computePreviewEntries } from '../scripts/lib/preview-subject.mjs'
 
 for (const k of ['WAVESPEED_API_KEY', 'REPLICATE_API_TOKEN', 'TTS_PROVIDER', 'MEDIA_PROVIDER']) {
   delete process.env[k]
@@ -296,25 +292,11 @@ function getScriptHashes(ws) {
 }
 
 function getPreviewHashes(ws, cacheDir) {
-  const model = readEpisode(ws.scriptPath).model
-  const bags = withScriptPresets(loadCascadeBags(path.dirname(ws.scriptPath)), model, ws.scriptPath)
-  const parsed = lowerEpisode({ model, bags, scriptDir: path.dirname(ws.scriptPath) })
-  const scriptEntries = scriptSubjectsFromScenes(parsed.scenes || [], 'es', {}, {})
-  const scriptByScene = Object.fromEntries(scriptEntries.map((e) => [e.scene, e]))
-  const cacheManager = new CacheManager({ baseDir: cacheDir, readOnly: true })
-  const models = {
-    image: normalizeModelId(cascadeResolve('image_model', bags).value),
-    tts: normalizeModelId(cascadeResolve('voice_model', bags).value),
-    avatar: normalizeModelId(cascadeResolve('avatar_model', bags).value),
-  }
-  const config = loadGuardWithVoices(path.dirname(ws.scriptPath)).config
-  const previewEntries = previewSubjectsFromScenes(parsed.scenes || [], scriptByScene, {
-    cacheManager,
-    config,
-    models,
-    bags,
-  })
-  return Object.fromEntries(previewEntries.map((p) => [p.scene, p.hash]))
+  // The console and `produce` share one builder (UP-01); the test does too, so the
+  // approval carries exactly the hash the gate will compute.
+  const { previewEntries } = computePreviewEntries({ scriptPath: ws.scriptPath, cacheDir })
+  const planHashes = Object.fromEntries(previewEntries.map((p) => [p.scene, p.planHash]))
+  return { hashes: Object.fromEntries(previewEntries.map((p) => [p.scene, p.hash])), planHashes }
 }
 
 function writeApprovalChangeset(ws, filename, changes) {
@@ -446,11 +428,12 @@ test('3b-2.8 cold-cache E2E: script gate -> preview gate (0 avatars) -> delivery
     assert.ok(ttsCallsBeforePreview.length > 0, 'TTS must have run before preview gate')
 
     // --- Step 3: Approve preview gate for both scenes ---
+    // The preview gate compares the per-scene plan slice (#1125), not the episode-wide hash.
     const planHash = estimateScriptCost(ws.scriptPath).planHash
-    const previewHashes = getPreviewHashes(ws, ws.cacheDir)
+    const preview = getPreviewHashes(ws, ws.cacheDir)
     writeApprovalChangeset(ws, 'ws_reviewer_preview_changes_NN.md', [
-      { target: 's/e@one', gate: 'preview', hash: previewHashes.one, planHash },
-      { target: 's/e@two', gate: 'preview', hash: previewHashes.two, planHash },
+      { target: 's/e@one', gate: 'preview', hash: preview.hashes.one, planHash: preview.planHashes.one },
+      { target: 's/e@two', gate: 'preview', hash: preview.hashes.two, planHash: preview.planHashes.two },
     ])
 
     // Third pass -> reaches delivered v1

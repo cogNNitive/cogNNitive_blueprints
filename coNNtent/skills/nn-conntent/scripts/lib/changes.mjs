@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { VERDICT_ORIGINS } from './gates.mjs';
 
 const require = createRequire(import.meta.url);
 const { parseChangeset, writeProposedChangeset, executeChangesetApply } = require('./nn-core.generated.cjs');
@@ -88,10 +89,18 @@ export function removeElement(modelSlug, elementSlug, concept) {
  * policy of `executeChangesetApply` is the one that decides. A non-human or non-console
  * proposal is left untouched (an agent's proposal goes through review, never here).
  *
+ * With `modelId` (the episode's Video model id, `<series>/<slug>`), only a changeset
+ * whose every target is that model is applied (HD-6). Any other pending changeset is
+ * FOREIGN: it is reported with `foreign: true`, its author and target models, and its
+ * file is never touched, so another thread's proposal can neither be applied nor
+ * rejected by this run.
+ *
  * @param {string} rootDir
- * @returns {Promise<Array<{ changeset: string, changesetPath?: string, success: boolean, status?: string }>>}
+ * @param {{ modelId?: string }} [options]
+ * @returns {Promise<Array<{ changeset: string, changesetPath?: string, success: boolean|null,
+ *   status?: string, foreign?: boolean, author?: string|null, models?: string[] }>>}
  */
-export async function applyPendingHumanChangesets(rootDir) {
+export async function applyPendingHumanChangesets(rootDir, { modelId = null } = {}) {
   const dir = path.join(rootDir, 'changes');
   if (!fs.existsSync(dir)) return [];
   const applied = [];
@@ -104,7 +113,24 @@ export async function applyPendingHumanChangesets(rootDir) {
       continue;
     }
     if (doc.frontmatter?.status !== 'proposed') continue;
-    if (doc.frontmatter.author_kind !== 'human' || doc.frontmatter.origin !== 'console') continue;
+    if (doc.frontmatter.author_kind !== 'human') continue;
+    // A delegated chat approval is applied on the human's behalf; a console save is applied too.
+    if (!VERDICT_ORIGINS.includes(doc.frontmatter.origin)) continue;
+    if (modelId) {
+      const models = targetModelsOf(doc);
+      const own = String(modelId).toLowerCase();
+      if (models.length === 0 || models.some((m) => m.toLowerCase() !== own)) {
+        applied.push({
+          changeset: entry,
+          success: null,
+          status: 'proposed',
+          foreign: true,
+          author: doc.frontmatter?.author ?? doc.frontmatter?.reviewer ?? null,
+          models,
+        });
+        continue;
+      }
+    }
     const result = await executeChangesetApply(rootDir, path.join(dir, entry));
     applied.push({
       changeset: entry,
@@ -116,6 +142,23 @@ export async function applyPendingHumanChangesets(rootDir) {
     });
   }
   return applied;
+}
+
+/**
+ * The distinct model ids a changeset targets: the part of each `target` before `@`
+ * (and before `&` for a bare `model&field`). A change without a target names none.
+ * @param {{ changes?: Array<{ target?: string }> }} doc
+ * @returns {string[]}
+ */
+export function targetModelsOf(doc) {
+  const models = new Set();
+  for (const change of doc?.changes || []) {
+    const target = String(change?.target || '').trim();
+    if (!target) continue;
+    const model = target.split('@')[0].split('&')[0].trim();
+    if (model) models.add(model);
+  }
+  return [...models];
 }
 
 /** Only the workspace files a changeset apply needs, so a dry apply is cheap. */

@@ -25,6 +25,8 @@ import { sceneTransitionFragment } from './scene-transition.mjs';
 import { overlayMount, SLOT_OF } from './overlay-blocks.mjs';
 import { writeGuarded } from './lib/emit-guard.mjs';
 import { safeArea, safeAreaCssVars } from './lib/safe-area.mjs';
+import { frameCssVariables, frameFontFaces, fontFacesFromFiles } from './lib/frame-tokens.mjs';
+import { cameraTweenJs } from './lib/camera.mjs';
 
 /**
  * The pinned HyperFrames CLI version, read from this skill's `package.json` (the
@@ -60,11 +62,16 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const sceneSlug = (scene) => String(scene.slug || scene.id || 'scene').replace(/^scene_/, '') || 'scene';
 const isVideoName = (name) => /\.(mp4|webm|mov|mkv|m4v)$/i.test(String(name || ''));
 
-/** Drawable media layers (have a staged asset) sorted by paint order (`layer_z_index`). */
+/**
+ * Drawable media layers (have a staged asset) sorted by paint order (`layer_z_index`).
+ * A flagged placeholder with no asset is kept too (UP-18d): it draws no media, but its
+ * issue #1134 label is the only thing on the frame telling the reviewer the portrait is
+ * missing rather than simply absent by design.
+ */
 function drawableLayers(scene) {
   const layers = (scene?.props?.layers) || [];
   return layers
-    .filter((l) => String(l.layer_asset_source || '').length > 0)
+    .filter((l) => String(l.layer_asset_source || '').length > 0 || l.layer_placeholder)
     .slice()
     .sort((a, b) => Number(a.layer_z_index ?? 0) - Number(b.layer_z_index ?? 0));
 }
@@ -132,13 +139,22 @@ export function chosenFit(layer, box) {
 }
 
 function layerMarkup(layer, sceneDurationFrames, fps, trackBase, sceneSlug, box) {
-  const name = String(layer.layer_asset_source);
+  const name = String(layer.layer_asset_source ?? '');
   const dur = frameSeconds(sceneDurationFrames, fps);
   const z = Number(layer.layer_z_index ?? 0);
-  const tag = isVideoName(name) ? 'video' : 'img';
+  // UP-18d: an animatic avatar is a STILL pose, not a player. Deciding the element from
+  // the filename alone emitted `<video src="assets/undefined">` before any lip-sync clip
+  // existed, so a placeholder is drawn as an image whatever its name says.
+  const isPlaceholder = Boolean(layer.layer_placeholder);
+  const tag = !isPlaceholder && isVideoName(name) ? 'video' : 'img';
+  // A Layer with no asset has nothing to draw: no `<img src="assets/">`, no video box.
+  // The issue #1134 label still explains the gap on the frame.
+  if (!name) return placeholderLabel(layer, dur, Number.isFinite(z) ? z : 0);
+  // UP-18e: a `loop:: true` video spans the scene instead of freezing on its last frame.
+  const loopAttr = tag === 'video' && layer.layer_loop ? ' loop' : '';
   const mediaAttrs =
     tag === 'video'
-      ? `muted playsinline data-has-audio="false"`
+      ? `muted playsinline data-has-audio="false"${loopAttr}`
       : '';
   let objectPos = 'center center';
   if (layer.layer_position) {
@@ -266,6 +282,13 @@ export function buildProject(manifest, plan = {}) {
   const assets = [];
   const componentMap = plan.components || manifest?.metadata?.components || {};
   const frame = plan.frame || manifest?.metadata?.frame || null;
+  // UP-18b: the frame's tokens reach every mounted component as CSS variables on the root,
+  // and its `fonts/` become @font-face rules, so no component inlines a base64 font.
+  // `plan.frameFontFiles` is the frame folder's `fonts/` listing; `plan.fontFaces` overrides it.
+  const frameVars = frameCssVariables(frame?.tokens);
+  const fontFaceCss = plan.fontFaces
+    ? frameFontFaces(plan.fontFaces)
+    : frameFontFaces(fontFacesFromFiles(plan.frameFontFiles || frame?.fonts));
 
   const compositions = scenes.map((scene) => {
     const slug = sceneSlug(scene);
@@ -277,7 +300,16 @@ export function buildProject(manifest, plan = {}) {
       .filter(Boolean)
       .join('\n      ');
     const transition = sceneTransitionFragment(scene.transition, fps);
-    const tween = transition ? `      ${transition.js}` : '';
+    // HD-9: a `camera::` move tweens the emitted media element over the whole scene, so the
+    // still stays a cached asset (regenerated from `prompt::` when it changes).
+    const cameraTweens = layers
+      .map((l, i) =>
+        l.layer_camera
+          ? `      ${cameraTweenJs({ selector: `#media-${slug || 'scene'}-${i + 1}`, preset: l.layer_camera, intensity: l.layer_camera_intensity || 'medium', durationSeconds: dur })}`
+          : '',
+      )
+      .filter(Boolean);
+    const tween = [transition ? `      ${transition.js}` : '', ...cameraTweens].filter(Boolean).join('\n');
     const html = `<template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; }
@@ -456,11 +488,11 @@ ${tween}
     <style>
       #root { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; }
       .clip { position: absolute; inset: 0; }
-    </style>
+${fontFaceCss ? `${fontFaceCss}\n` : ''}    </style>
     <script src="vendor/gsap.min.js"></script>
   </head>
   <body>
-    <div id="root" data-composition-id="${esc(compositionId)}" data-start="0" data-duration="${total}" data-width="${width}" data-height="${height}" data-fps="${fps}" style="position:relative;width:${width}px;height:${height}px;overflow:hidden;${safeAreaCssVars({ width, height })};">
+    <div id="root" data-composition-id="${esc(compositionId)}" data-start="0" data-duration="${total}" data-width="${width}" data-height="${height}" data-fps="${fps}" style="position:relative;width:${width}px;height:${height}px;overflow:hidden;${safeAreaCssVars({ width, height })}${frameVars ? `;${frameVars}` : ''};">
 ${sceneHosts}
 ${overlayHosts}
 ${animationHosts}

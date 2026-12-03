@@ -326,3 +326,29 @@ evidence:: decision
     done(ws.root);
   }
 });
+
+test('dry run reports both review gates and persists a plan without synthesis', async () => {
+  const { root, episode, scriptPath } = workspace(episodeDoc({ review: 'required' }));
+  const lines = [];
+  try {
+    const result = await produce({ episodePath: scriptPath, dryRun: true, noOpen: true, deps: {
+      log: (line) => lines.push(line), writeConsole: async () => ({ status: 'unchanged', path: 'console' }),
+      synthesizeEpisodeAssets: async () => { throw new Error('must not synthesize'); },
+    } });
+    assert.equal(result.code, EXIT_REVIEW);
+    assert.ok(fs.existsSync(path.join(episode, 'plan.json')));
+    assert.match(lines.join('\n'), /script.*open/i);
+    assert.match(lines.join('\n'), /preview.*open/i);
+  } finally { done(root); }
+});
+
+// HD-24: the link opens the editable Pipeline view (`conntent`) that holds the gate buttons,
+// and names the episode and the gate; `conntent-delivery` is the read-only Delivery view.
+test('review stop includes a direct console link to the review view, episode and gate', async () => {
+  const { root, scriptPath } = workspace(episodeDoc({ review: 'required' }));
+  try {
+    await assert.rejects(produce({ episodePath: scriptPath, noOpen: true, deps: {
+      log: () => {}, writeConsole: async () => ({ status: 'unchanged', path: 'console' }),
+    } }), (err) => err.exitCode === EXIT_REVIEW && err.message.includes('domaiNN_console.html#conntent&episode=s/e&gate=script') && err.message.includes('file:///'));
+  } finally { done(root); }
+});

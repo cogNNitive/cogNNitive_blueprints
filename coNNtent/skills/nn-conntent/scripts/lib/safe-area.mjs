@@ -64,3 +64,27 @@ export function safeAreaCssVars(canvas) {
     `--safe-width:${s.width}px;--safe-height:${s.height}px`
   );
 }
+
+/**
+ * The box a slot component's `#root` occupies when it is MOUNTED on a canvas: the safe
+ * rectangle, applied exactly once (UP-18c). The canvas root declares `--safe-*` for its
+ * own format, and HyperFrames mirrors those values onto the mounted document, so the
+ * component must not inset them again — that compounding is what shifted a 16:9 title
+ * ~197px to the right.
+ * @param {{ width: number, height: number }} canvas
+ * @returns {{ x: number, y: number, width: number, height: number }}
+ */
+export function mountedSlotBox(canvas) {
+  const s = safeArea(canvas);
+  return { x: s.x, y: s.y, width: s.width, height: s.height };
+}
+
+/**
+ * The declarations of a slot component's `#root` rule, or null when it has none. Used by
+ * the parity test that keeps every slot consuming `--safe-*` once (UP-18c).
+ * @param {string} html
+ * @returns {string | null}
+ */
+export function slotRootDeclarations(html) {
+  return /#root\s*\{([^}]*)\}/.exec(String(html ?? ''))?.[1] ?? null;
+}

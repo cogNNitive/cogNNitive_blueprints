@@ -29,7 +29,7 @@ import {
   statusOf,
   outputUrlOf,
 } from './lib/provider-transport.mjs';
-import { resolveRegisteredVoice, mapTtsLanguage } from './lib/tts-options.mjs';
+import { resolveRegisteredVoice, buildTtsRequestBody } from './lib/tts-options.mjs';
 import { resolve } from './lib/cascade.mjs';
 import { buildAvatarRequest } from './lib/avatar-request.mjs';
 import { estimateCallUsd, resolveModelId } from './asset-cost-estimator.mjs';
@@ -101,6 +101,41 @@ export class BillingFailureError extends Error {
     this.mayHaveBeenBilled = mayHaveBeenBilled;
     this.preTask = preTask;
   }
+}
+
+/**
+ * What the provider REPORTED it billed for a job, read from a submit or poll payload (PI-14).
+ * Unverified against every provider: the field names below are the documented/observed
+ * spellings we accept; anything else (or a negative / non-numeric value) yields nothing and the
+ * ledger row stays `costSource: 'estimated'`. Never invents a number.
+ * @param {unknown} payload
+ * @returns {{ actualUsd?: number, billedSeconds?: number }}
+ */
+export function providerBillingOf(payload) {
+  if (!payload || typeof payload !== 'object') return {};
+  const d = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+  const num = (v) => {
+    if (v === undefined || v === null || v === '') return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : undefined;
+  };
+  const first = (...vals) => vals.map(num).find((v) => v !== undefined);
+  const actualUsd = first(d.cost, d.cost_usd, d.actual_cost, d.billing?.cost, d.billing?.amount, d.billing?.usd, d.usage?.cost, d.usage?.cost_usd);
+  const billedSeconds = first(d.billed_seconds, d.billing?.seconds, d.billing?.billed_seconds, d.usage?.billed_seconds, d.usage?.seconds);
+  return {
+    ...(actualUsd !== undefined ? { actualUsd } : {}),
+    ...(billedSeconds !== undefined ? { billedSeconds } : {}),
+  };
+}
+
+/** The settle extras and the result summary for a tracked provider job. */
+function billingFromTrack(track = {}) {
+  const b = track.billing || {};
+  return {
+    ...(b.actualUsd !== undefined ? { actualUsd: b.actualUsd } : {}),
+    ...(b.billedSeconds !== undefined ? { billedSeconds: b.billedSeconds } : {}),
+    costSource: b.actualUsd !== undefined ? 'provider' : 'estimated',
+  };
 }
 
 /** Journal status for a failed avatar job (see lib/pending-predictions.mjs). */
@@ -346,6 +381,7 @@ export class AssetSynthesizer {
       } catch (e) {
         throw new BillingFailureError(what + ' response could not be read (' + e.message + '); the job MAY HAVE BEEN BILLED.', { mayHaveBeenBilled: true, retryable: true });
       }
+      track.billing = { ...providerBillingOf(data) };
       const rawId = taskIdOf(data);
       if (!rawId) {
         throw new BillingFailureError(what + ' request to ' + model + ' returned no task id; it MAY HAVE BEEN BILLED. Check the provider dashboard.', { mayHaveBeenBilled: true, retryable: true });
@@ -377,6 +413,7 @@ export class AssetSynthesizer {
       const status = statusOf(pollData);
       const state = jobStateOf(pollData);
       if (state === 'done') {
+        track.billing = { ...(track.billing || {}), ...providerBillingOf(pollData) };
         const url = outputUrlOf(pollData);
         if (!url) throw new BillingFailureError(what + ' task ' + taskId + ' completed without an output.', { taskId, retryable: true });
         try {
@@ -404,15 +441,52 @@ export class AssetSynthesizer {
    * Runs one authorized provider call, settling the ledger as ok or failed.
    * @private
    */
-  async _billed(ticket, run) {
+  async _billed(ticket, run, track = {}, estUsd = 0) {
     try {
       const out = await run();
-      ticket.settle('ok');
+      const { costSource, ...billing } = billingFromTrack(track);
+      ticket.settle('ok', undefined, billing);
       return out;
     } catch (err) {
-      ticket.settle('failed', err.message);
+      const preCall = Boolean(err?.preTask || err?.notSubmitted);
+      ticket.settle('failed', err.message, preCall && estUsd > 0 ? { refundUsd: estUsd } : undefined);
       throw err;
     }
+  }
+
+  /**
+   * One guarded provider call for a body the caller built (HD-7, PI-19): `run-guarded.mjs` and
+   * `prepare-character-still.mjs` route every billable provider call here instead of a raw
+   * provider-MCP `run_model`. The model must be declared and allowed, its credential set; the
+   * guard reserves `estUsd` against the per-run and 24h caps BEFORE the submit, and the ledger
+   * settles with what the provider reports (or the estimate). A dry-run guard plans only.
+   * @param {{ model: string, body: object, kind: string, estUsd: number, ref?: string, what?: string,
+   *   maxPolls?: number, intervalMs?: number, windowMs?: number }} call
+   * @returns {Promise<{ dryRun: true } | { dryRun: false, buffer: Buffer, taskId?: string,
+   *   billing: { actualUsd?: number, billedSeconds?: number, costSource: string } }>}
+   */
+  async runGuarded({ model, body, kind, estUsd, ref, what = 'Guarded', maxPolls = 90, intervalMs = 2000, windowMs }) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new TypeError('runGuarded: body must be a JSON object');
+    if (!this.guard.dryRun) {
+      const credential = this._credentialFor(model);
+      if (!credential.value) {
+        throw new Error(
+          (credential.envKey ? credential.envKey + ' is not set' : 'No provider credential is declared for ' + model) +
+            ': refusing the call (no placeholder is produced). Nothing was spent.',
+        );
+      }
+    }
+    const route = this._routeFor(model);
+    const ticket = await this.guard.authorize({ kind, model, estUsd, ref });
+    if (!ticket) return { dryRun: true };
+    const track = {};
+    const buffer = await this._billed(
+      ticket,
+      () => this._runProviderJob({ route, body, what, maxPolls, intervalMs, windowMs, track }),
+      track,
+      estUsd,
+    );
+    return { dryRun: false, buffer, ...(track.taskId ? { taskId: track.taskId } : {}), billing: billingFromTrack(track) };
   }
 
   /**
@@ -460,27 +534,38 @@ export class AssetSynthesizer {
       if (this._alreadyPlanned('tts:' + sha256)) return this._skipped(sha256);
       const voiceId = this._voiceIdToSend(options);
       const route = this._routeFor(model);
+      // Validate/build the provider body and price BEFORE reserving budget/ledger (Blocker 3).
+      const body = buildTtsRequestBody({
+        text: cleanText,
+        voiceId,
+        speed: options.speed,
+        emotion: options.emotion,
+        language: options.language || (typeof options.voice === 'string' ? this._findVoiceEntry(options.voice)?.language : undefined),
+        requestMap: this._declaredModel(model)?.request_map,
+      });
+      const estUsd = estimateCallUsd('tts', model, { chars: cleanText.length }, this._catalog());
       const ticket = await this.guard.authorize({
         kind: 'tts',
         model,
-        estUsd: estimateCallUsd('tts', model, { chars: cleanText.length }),
+        estUsd,
         ref: meta.ref,
       });
       if (!ticket) return this._skipped(sha256);
-      const audioBuffer = await this._billed(ticket, () =>
-        this._runProviderJob({
-          route,
-          what: 'TTS',
-          maxPolls: 20,
-          intervalMs: 1500,
-          body: {
-            text: cleanText,
-            voice_id: voiceId,
-            speed: options.speed || 1.0,
-            language: mapTtsLanguage(options.language),
-            emotion: options.emotion || 'neutral',
-          },
-        }),
+      const ttsTrack = {};
+      const audioBuffer = await this._billed(
+        ticket,
+        () =>
+          this._runProviderJob({
+            route,
+            track: ttsTrack,
+            what: 'TTS',
+            maxPolls: 20,
+            intervalMs: 1500,
+            // The Voice's language reaches the provider under the Model's `request_map` name (PI-7).
+            body,
+          }),
+        ttsTrack,
+        estUsd,
       );
       return this._storeTts(sha256, audioBuffer);
     });
@@ -556,7 +641,7 @@ export class AssetSynthesizer {
       if (seconds > maxSeconds) {
         throw new Error('The avatar audio is ' + seconds + 's, over maxAvatarSeconds (' + maxSeconds + 's) in video-guard.json: refusing to bill it.');
       }
-      estUsd = estimateCallUsd('avatar', model, { seconds });
+      estUsd = estimateCallUsd('avatar', model, { seconds, resolution }, this._catalog());
       route = this._routeFor(model);
       ticket = await this.guard.authorize({ kind: 'avatar', model, estUsd, ref: meta.ref });
       if (!ticket) return this._skipped(sha256);
@@ -605,7 +690,9 @@ export class AssetSynthesizer {
     const clip = checkAvatarClip({ resolution, width: size?.width, height: size?.height });
     if (clip.warning) meta.warn?.(clip.warning);
     const sizeNote = clip.width ? `clip ${clip.width}x${clip.height}, declared ${resolution}` : `clip size unreadable, declared ${resolution}`;
-    settle('ok', sizeNote, estUsd > 0 ? { chargedUsd: estUsd } : {}); // only after the clip is safely in the cache
+    const billing = billingFromTrack(track);
+    const { costSource: _src, ...reported } = billing;
+    settle('ok', sizeNote, { ...(estUsd > 0 ? { chargedUsd: estUsd } : {}), ...reported }); // only after the clip is safely in the cache
     meta.pending?.onResult?.('completed');
     return {
       assetPath,
@@ -614,6 +701,7 @@ export class AssetSynthesizer {
       fileSizeBytes: fs.statSync(assetPath).size,
       ...(clip.width ? { width: clip.width, height: clip.height } : {}),
       declaredResolution: resolution,
+      billing,
     };
   }
 
@@ -690,22 +778,30 @@ export class AssetSynthesizer {
     const model = this._resolveMediaModel(options, meta);
     if (this._credentialFor(model).value) {
       const route = this._routeFor(model);
+      const body = imageRequestBody(prompt, size, route.sizeFormat);
+      const estUsd = estimateCallUsd('image', model, {}, this._catalog());
       const ticket = await this.guard.authorize({
         kind: 'image',
         model,
-        estUsd: estimateCallUsd('image', model),
+        estUsd,
         ref: meta.ref,
       });
       if (!ticket) return null;
-      return this._billed(ticket, () =>
-        this._runProviderJob({
-          route,
-          what: 'Image',
-          maxPolls: 30,
-          intervalMs: 2000,
-          // Without a resolved size the provider default applies.
-          body: imageRequestBody(prompt, size, route.sizeFormat),
-        }),
+      const imageTrack = {};
+      return this._billed(
+        ticket,
+        () =>
+          this._runProviderJob({
+            route,
+            track: imageTrack,
+            what: 'Image',
+            maxPolls: 30,
+            intervalMs: 2000,
+            // Without a resolved size the provider default applies.
+            body,
+          }),
+        imageTrack,
+        estUsd,
       );
     }
 

@@ -200,7 +200,7 @@ and runs the avatar stage itself whenever the episode declares an avatar Layer.
   and refunded from the run budget and the daily cap) or `submit-uncertain` (the request may have reached
   the provider: it may have been billed).
 - **Long jobs**: polling is bounded (default 20 min, delay growing from 5s to 30s, transient fetch errors
-  tolerated). Exit codes: 0 ok, 1 refused/failed, 3 resumable (timeout or a recoverable failure; one
+  tolerated). Exit codes: 0 ok, 1 refused/failed, 3 partial (some clips produced or cached, others failed) or resumable (timeout or a recoverable failure; one
   complete command per task is printed, using `process.execPath`, the absolute script path and every flag
   you gave). `--resume` polls the existing task, never re-submits and never charges again. Every failure of
   a batch is collected; `--dry-run` cannot be combined with `--resume`.

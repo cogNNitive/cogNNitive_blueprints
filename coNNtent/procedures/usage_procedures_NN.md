@@ -28,10 +28,11 @@ under `~/.agents/skills/nn-conntent/scripts/`. `human` is a person's decision, o
 acting in the domaiNN console section the step names.
 
 A kNNowledge document changes only through a changeset. The four setup procedures are
-conversational wizards. They ask one decision at a time, offer the default the current domaiNN
-already implies, and summarise before proposing. Each ends in a sealed `proposed` changeset
-that a person approves. Library files that are not kNNowledge documents may be written by the
-wizard. They stay inert until an applied changeset references them.
+conversational wizards. They present consolidated proposal tables with smart defaults implied by
+the current domaiNN (confirmable in 1–2 turns, with explicit USD currency on budgets), and
+summarise before proposing. Each ends in a sealed `proposed` changeset that a person approves.
+Library files that are not kNNowledge documents may be written by the wizard. They stay inert
+until an applied changeset references them.
 
 Three companion procedures state how the wizards' decisions are written, field by field.
 `create_series_procedures_NN.md` covers the Series document, the Scene Kind grammar, Chrome and

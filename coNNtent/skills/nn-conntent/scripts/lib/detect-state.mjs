@@ -102,10 +102,29 @@ function hasFrame(root, libraryFloor) {
 }
 
 /**
+ * True when the blueprint package ships a usable Video Defaults baseline (UP-11). A fresh
+ * domain relies on `defaults/video-defaults_coNNtent_NN.md`, so its absence must not be
+ * reported as `no-defaults`; only an empty package leaves that answer standing.
+ * @param {{ blueprintDefaults?: string|null }} options
+ * @returns {boolean}
+ */
+function hasBlueprintDefaults(options) {
+  if (options.blueprintDefaults === null) return false;
+  if (typeof options.blueprintDefaults === 'string') return fs.existsSync(options.blueprintDefaults);
+  try {
+    const pkg = blueprintFloor();
+    return Boolean(findDefaultsDocument(path.join(pkg, 'defaults')));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * @param {string} rootDir
- * @param {{ libraryFloor?: string|null }} [options] `libraryFloor` overrides the
- *   blueprint floor for callers that resolve it elsewhere (tests); `null` means
- *   no floor.
+ * @param {{ libraryFloor?: string|null, blueprintDefaults?: string|null }} [options] `libraryFloor`
+ *   overrides the blueprint floor for callers that resolve it elsewhere (tests); `null` means no
+ *   floor. `blueprintDefaults` overrides the package Video Defaults baseline the same way: when
+ *   omitted it resolves from the blueprint package (UP-11), `null` disables it.
  * @returns {{ procedure: string, reason: string, series?: string, episode?: string,
  *   skippable?: boolean, legacy?: Array<{ code: string, path: string, message: string }> }}
  */
@@ -123,7 +142,7 @@ export function detectState(rootDir, options = {}) {
   if (!exists(path.join(root, 'domaiNN_NN.md'))) {
     return { procedure: PROCEDURE_NAMES.setupDomain, reason: 'no-domain' };
   }
-  if (!findDefaultsDocument(root)) {
+  if (!findDefaultsDocument(root) && !findDefaultsDocument(path.join(root, 'kNNowledge')) && !hasBlueprintDefaults(options)) {
     return { procedure: PROCEDURE_NAMES.setupDomain, reason: 'no-defaults' };
   }
 

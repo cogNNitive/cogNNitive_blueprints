@@ -28,17 +28,23 @@ slug:: run-produce-to-the-script-gate
 next:: @review-the-script
 step_type:: task
 executor:: engine
-command:: ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
+command:: node ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
 exit_codes:: {"10": "waiting", "11": "waiting", "12": "failed"}
 scope:: internal
-`produce` is the only engine command this procedure runs. It applies pending human changesets,
-validates, plans, and stops at the first open gate. Exit `0` done, `10` an unsatisfied gate,
-`11` a spend stop no verdict can satisfy, `12` `failed_qa`, `1` any other named error. It
-regenerates the console data at every exit.
+`produce` is the only engine command this procedure runs (on Windows PowerShell, expand `~` via
+`$HOME` or `os.homedir()`). Run with `--dry-run` first when previewing: `--dry-run` validates
+structure, local assets, cascade, budget (USD), and persisted `plan.json`, and prints the state
+of the `script`, `budget` and `preview` gates with no synthesis, no render, and no spend (exit
+`10` when one is open). A live run applies the pending console changesets of this episode only
+(any other pending file is listed as `intake: foreign pending ...` and left untouched), reads
+every gate before it spends or renders, and stops at the first open gate. Exit `0` done, `10` an
+unsatisfied gate (or `qa-review`: an inconclusive QA check a person must look at), `11` a spend
+stop no verdict can satisfy, `12` `failed_qa`, `1` any other named error. It regenerates the
+console data at every exit, and every exit `10` prints the console deep link.
 
 An episode pinned to an older bluepriNNt stops here with `blueprint-version-mismatch`,
 `blueprint-version-missing` or `parent-spec-mismatch`. Run
-`~/.agents/skills/nn-conntent/scripts/produce.mjs {episode} --repin` (add `--dry-run` to read
+`node ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode} --repin` (add `--dry-run` to read
 the proposal first): it proposes a `repin_blueprint` changeset that moves the pin to the
 installed version and leaves `parent_spec.name: coNNtent`. Apply it, then run produce again.
 Never patch the frontmatter by hand: a hand edit is not a change and leaves no record.
@@ -50,8 +56,13 @@ step_type:: task
 executor:: human
 section:: Episode > Review
 scope:: internal
-Read every scene in order: its Kind, its narration, the estimate against `budget`, and a
-verdict control. A reason is a changeset comment on the scene, never a field.
+Always present the clickable `file:///` link `produce` printed,
+`domaiNN_console.html#conntent&episode={episode}&gate=script` (the Pipeline view, where verdicts
+are given), naming the episode and the open `script` gate (never invent console button labels
+without checking the HTML).
+Read every scene in order: its Kind, its narration, the estimate (USD) against `budget`, and a
+verdict control. A reason is a changeset comment on the scene, never a field. When the person
+attaches an exported `domaiNN_console.html`, import it via `nn-mcp.import_console`.
 
 ### NN Work: Decide the script verdicts
 slug:: decide-the-script-verdicts
@@ -62,19 +73,22 @@ decision:: `approved` or `needs-change` with a reason for every scene
 scope:: internal
 Approve a scene whose narration and Kind read as intended. Send it back with a reason when a
 change is needed. The verdict is a `review_gate` changeset carrying the scene's `reviewed_hash`.
-Approval happens in the console or by replying OK, never by an agent. A verdict signs the
-scene on disk. A scene with a pending edit in the same draft therefore offers no verdict. Apply
-the edit first, reopen the console, then approve.
+Approval happens in the console or by replying OK, never by an agent (never forge
+`author_kind: human` or `origin: console`). A verdict signs the scene on disk. A scene with a
+pending edit in the same draft therefore offers no verdict. Apply the edit first, reopen the
+console, then approve.
 
 ### NN Work: Run produce to the preview gate
 slug:: run-produce-to-the-preview-gate
 next:: @review-the-animatic
 step_type:: task
 executor:: engine
-command:: ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
+command:: node ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
 scope:: internal
 `produce` synthesizes TTS and images in parallel, aligns captions, builds the animatic, and
-stops at the `preview` gate. No avatar call is made before it.
+stops at the `preview` gate. No avatar call is made before it. The animatic is built only while
+a scene is open and changed since the last animatic: a rerun with nothing changed reuses it and
+stops in seconds, and a preview whose every scene is signed builds none.
 
 ### NN Work: Review the animatic
 slug:: review-the-animatic
@@ -83,9 +97,12 @@ step_type:: task
 executor:: human
 section:: Episode > Review
 scope:: internal
-Review the low-resolution animatic with real audio and the scene stills. A scene whose
-`reviewed_hash` no longer matches is refused with "content changed since you reviewed it;
-reopen the console".
+Always present the clickable `file:///` link `produce` printed,
+`domaiNN_console.html#conntent&episode={episode}&gate=preview`, naming the episode and the open
+`preview` gate. Review the low-resolution animatic with real audio and the
+scene stills. A scene whose `reviewed_hash` no longer matches is refused with "content changed
+since you reviewed it; reopen the console". When the person attaches an exported
+`domaiNN_console.html`, import it via `nn-mcp.import_console`.
 
 ### NN Work: Approve the avatar spend
 slug:: approve-the-avatar-spend
@@ -95,14 +112,14 @@ executor:: human
 decision:: approve the `preview` gate (each scene slice hash) or the `budget` gate (`plan_hash`) that `produce` lists
 scope:: internal
 With `preview` on, the preview approval authorizes the avatar spend and no second approval is
-asked. A `budget` gate appears only when the plan exceeds `budget`.
+asked. A `budget` gate appears only when the plan exceeds `budget` (USD).
 
 ### NN Work: Run produce to delivered
 slug:: run-produce-to-delivered
 next:: @read-the-result
 step_type:: task
 executor:: engine
-command:: ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
+command:: node ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
 scope:: internal
 `produce` synthesizes the avatars, compiles once, links assets and renders every output format
 natively. It runs `hyperframes check` and QA on each format, plus a cross-format timeline
@@ -116,15 +133,24 @@ step_type:: task
 executor:: human
 section:: Episode > Status
 scope:: internal
-Read the lifecycle position, the QA result and the delivery version. When QA fails the episode
-is `failed_qa` (exit 12) and no delivery is assembled. Fix the failing checkpoint here and run
-`produce` again. When a delivered episode changes, the first changed gate re-opens for the
-affected scenes, and `produce` stops there again.
+Read the lifecycle position, the QA result and the delivery version in
+`domaiNN_console.html#conntent-delivery`. When QA fails the episode is `failed_qa` (exit 12) and
+no delivery is assembled. When QA is only inconclusive, `produce` stops with `qa-review` (exit
+10), the frame path of each check and the link with `gate=qa`: the person looks at the frame and
+waives the check in the console or asks for a change; the agent never waives it. Fix the failing checkpoint here and run `produce` again. When a
+delivered episode changes, the first changed gate re-opens for the affected scenes, and `produce`
+stops there again.
 
 A gate absent from `review_gates` is skipped, and the stages around it still run in order.
 With `review_gates:: []` and a plan within `budget`, the run reaches `delivered` with no human step.
-Every gate approval is a `review_gate` changeset performed by a person: an agent never approves
-and never invents a hash.
+Every gate approval is a `review_gate` changeset performed by a person: an agent never approves,
+never forges `author_kind: human` / `origin: console`, and never invents a hash.
+
+The agent never writes a `review_gate` change and never says a gate passed unless `produce`
+printed `<gate> gate: approved` in this run. On an `open`, `needs-change` or `reopened` gate,
+print each scene's `cause` as `produce` printed it, give the console deep link, and stop. A
+blocked turn opens with one question that offers the unblocking options; it does not repeat
+the explanation.
 
 # NN Artifact
 

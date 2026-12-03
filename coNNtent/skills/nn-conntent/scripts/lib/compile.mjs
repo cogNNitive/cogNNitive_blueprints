@@ -42,18 +42,26 @@ import {
 } from './video-scope.mjs'
 import { resolve, resolveKeyed } from './cascade.mjs'
 import { resolveLibrary } from './library.mjs'
-import { applyCachedAvatars } from './avatar-jobs.mjs'
+import {
+  applyCachedAvatars,
+  collectAvatarJobs,
+  estimateNarrationSeconds,
+  isAvatarLayer,
+} from './avatar-jobs.mjs'
 import { buildTtsVoiceOptions } from './tts-options.mjs'
 import { buildImageOptions, imageModelsFor } from './image-options.mjs'
 import { appendTimingRow, timingRow } from './facts.mjs'
 import { assertImageSize, loadMergedCatalog } from './catalog.mjs'
-import { warnUnpricedAllowedModels } from '../asset-cost-estimator.mjs'
+import { estimateCallUsd, warnUnpricedAllowedModels } from '../asset-cost-estimator.mjs'
 import { loadFrame, emitHyperframesFrame } from './frame-tokens.mjs'
 import { groupCaptionSegments, sceneCaptionsCacheKey } from './captions.mjs'
 import { sceneAudioPath, sceneCaptionPlans } from './captions-stage.mjs'
 import { probeDuration } from './media-duration.mjs'
 import { checkMissingAsset } from './missing-asset.mjs'
 import { resolveAnimations, assertAnimationIds } from './animations.mjs'
+import { planI2vLayers } from './media-motion.mjs'
+import { checkMaxDurations } from './scene-limits.mjs'
+import { loadSeriesGrammar } from './kinds.mjs'
 import { assertSlotContract, readVariableIds, SLOT_OF } from '../overlay-blocks.mjs'
 import { probeAssetSize, AssetSizeUnknownError } from './image-size.mjs'
 import { parseArgs, CliUsageError } from './cli-args.mjs'
@@ -882,7 +890,8 @@ export async function compileVideo(options) {
   const scriptDir = path.dirname(scriptPath)
   const loaded = loadGuardWithVoices(scriptDir)
   const config = loaded.config
-  warnUnpricedAllowedModels(loaded.config)
+  // PI-11: the domain-merged catalog, so an overlay-priced allowed Model is not reported unpriced.
+  warnUnpricedAllowedModels(loaded.config, console.warn, loadMergedCatalog({ domainRoot: loaded.root }))
   // The engine project IS `<episode>/hyperframes/` (capability "Engine Project Lives In The
   // Episode Folder"). An authored folder that differs from it only by case would be clobbered
   // by the regeneration, so the collision is a named error before anything is written.
@@ -998,11 +1007,16 @@ export async function compileVideo(options) {
   // a missing project fails loudly with nothing spent, and an id that would
   // collide with a scene slug, the root composition id, a component id or another
   // animation fails naming both.
+  // HD-14: a component is checked against the aspect it declares on the primary canvas
+  // (`output_formats[0]`, or the animatic's explicit canvas).
+  const primaryCanvas = compileFormats(parsed, options)[0] || {}
   const animations = resolveAnimations({
     scenes: parsed.scenes,
     scriptDir,
     workspaceRoot: loaded.root,
     packageFloor: path.join(PACKAGE_FLOOR, 'library', 'components'),
+    width: Number(primaryCanvas.width) || undefined,
+    height: Number(primaryCanvas.height) || undefined,
   })
   assertAnimationIds({
     animations,
@@ -1051,6 +1065,31 @@ export async function compileVideo(options) {
       catalog,
     )
 
+    // HD-19 / HD-8: the scene lengths this plan is priced on. A kind's `max_duration` overrun
+    // is a warning, and an error when a per-second billed Layer makes the budget depend on it;
+    // every `motion:: i2v` Layer is priced from the catalog and registered with the plan
+    // guard, so the budget gate below sees generated video before anything is spent.
+    const plannedDurations = computeSceneDurations(parsed.scenes, {
+      wordsPerSecond: compiler.wordsPerSecond,
+      defaultSceneDuration: compiler.defaultSceneDuration,
+      audioAssets,
+      animations,
+    })
+    const overruns = checkMaxDurations({
+      scenes: parsed.scenes,
+      durations: plannedDurations,
+      grammar: loadSeriesGrammar(scriptDir),
+    })
+    for (const f of overruns.filter((o) => o.level === 'warning')) console.warn(`warning [${f.code}]: ${f.message}`)
+    const billedOverruns = overruns.filter((o) => o.level === 'error')
+    if (billedOverruns.length > 0) {
+      throw Object.assign(
+        new VideoRenderError(billedOverruns.map((o) => `[${o.code}] ${o.message}`).join('\n') + '\nNothing was spent.'),
+        { code: 'max-duration-billed' },
+      )
+    }
+    await planI2vLayers({ scenes: parsed.scenes, durations: plannedDurations, catalog, guard: planGuard })
+
     if (options.dryRun) {
       // Each scene's target duration (design D14): `measured` when narration
       // audio exists, `estimated` from the word count otherwise; an authored
@@ -1073,6 +1112,8 @@ export async function compileVideo(options) {
           dailyCapUsd: loaded.config.dailyCapUsd,
           dailySpentUsd: planGuard.dailySpentUsd,
           withinBudget: planGuard.plannedTotalUsd <= loaded.config.budgetPerRunUsd,
+          // HD-18: compile never spends on avatars; the plan says what its total leaves out.
+          avatars: avatarPlanOf({ parsed, scriptDir, cacheDir, config: loaded.config, models, bags, catalog }),
           frame: frameInfo
             ? { name: frameInfo.name, path: frameInfo.path, source: frameInfo.source }
             : null,
@@ -1516,6 +1557,33 @@ export function cliReporter(e) {
 }
 
 /**
+ * The avatar Layers this episode still needs, priced from the merged catalog at each job's
+ * resolution (HD-18). compile never synthesizes avatars (produce / synthesize-avatar does), so
+ * this is reported NEXT to the total, never inside it. Seconds come from the narration word
+ * count (the same estimate synthesize-avatar uses before measuring). Null when the episode has
+ * no avatar Layer; `{ layers, pending: null, estUsd: null }` when the jobs cannot be priced yet.
+ * @returns {{ layers: number, pending: number | null, estUsd: number | null } | null}
+ */
+function avatarPlanOf({ parsed, scriptDir, cacheDir, config, models, bags, catalog }) {
+  const layers = (parsed.scenes || []).reduce((n, sc) => n + (sc.layers || []).filter(isAvatarLayer).length, 0)
+  if (layers === 0) return null
+  try {
+    const readCache = new CacheManager({ baseDir: cacheDir, readOnly: true })
+    const { jobs, problems } = collectAvatarJobs({ parsed, scriptDir, cacheManager: readCache, config, models, bags, catalog, allowColdTts: true })
+    if (problems.length > 0) return { layers, pending: null, estUsd: null }
+    const narrationOf = new Map((parsed.scenes || []).map((sc) => [sc.id, sc.narration]))
+    const pending = jobs.filter((j) => !readCache.getSync(j.cacheKey, 'mp4', 'temp'))
+    const usd = pending.reduce((sum, j) => {
+      const seconds = j.estimatedSeconds ?? estimateNarrationSeconds(narrationOf.get(j.sceneId) || '')
+      return sum + estimateCallUsd('avatar', j.model, { seconds, resolution: j.resolution }, catalog)
+    }, 0)
+    return { layers, pending: pending.length, estUsd: Math.round(usd * 1e6) / 1e6 }
+  } catch {
+    return { layers, pending: null, estUsd: null }
+  }
+}
+
+/**
  * Prints the dry-run report: uncached billable work and the estimated total.
  * @param {{ cachedAssetsUsed: number, plan: any }} result
  */
@@ -1560,6 +1628,15 @@ function printDryRun(result) {
       (plan.withinBudget ? '' : ' - OVER BUDGET') +
       ')',
   )
+  if (plan.avatars) {
+    const a = plan.avatars
+    console.log(
+      a.estUsd === null
+        ? '   Avatars: ' + a.layers + ' layer(s) not priced here - the total excludes avatars (run synthesize-avatar.mjs --dry-run).'
+        : '   avatars (priced by produce): ' + a.pending + ' layer' + (a.pending === 1 ? '' : 's') + ', ~$' + a.estUsd.toFixed(2) +
+            ' (not in the total above; ' + (a.layers - a.pending) + ' cached)',
+    )
+  }
   console.log(
     '   Spent in the last 24h: $' +
       plan.dailySpentUsd.toFixed(4) +

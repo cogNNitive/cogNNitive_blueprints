@@ -46,6 +46,7 @@ import { parseArgs, CliUsageError } from './lib/cli-args.mjs'
 import {
   LOCKS_RELATIVE_DIR,
   SpendGuard,
+  parseCascadeUsd,
   normalizeModelId,
   resolveDefaultCacheDir,
 } from './lib/video-guard.mjs'
@@ -57,6 +58,7 @@ import {
   collectAvatarJobs,
   checkAvatarAssetAspect,
   checkAvatarUpscale,
+  estimateNarrationSeconds,
 } from './lib/avatar-jobs.mjs'
 import { probeVideoSize } from './lib/media-duration.mjs'
 import { appendPending, findOutstanding, latestPending } from './lib/pending-predictions.mjs'
@@ -65,15 +67,51 @@ import { acquireLock } from './lib/file-lock.mjs'
 export const DEFAULT_POLL_WINDOW_MS = 20 * 60 * 1000
 const SCRIPT_FILE = fileURLToPath(import.meta.url)
 
-/** One or more jobs failed. `failures` lists every one; `exitCode` is 3 when any is resumable, else 1. */
+/** Job statuses that mean the clip exists (a batch with one of these and a failure is partial). */
+const DONE_STATUSES = new Set(['synthesized', 'resumed', 'cached'])
+
+/**
+ * One or more jobs failed. `failures` lists every one and `jobs` reports EVERY job of the batch
+ * (PI-15), so a single failure never hides the successes. `exitCode` is 3 when the batch is
+ * partial (at least one clip was produced or cached) or any failure is resumable, else 1.
+ */
 export class AvatarBatchError extends Error {
-  /** @param {{ sceneIds: string[], error: Error, resumeCommand?: string }[]} failures */
-  constructor(failures) {
+  /**
+   * @param {{ sceneIds: string[], error: Error, resumeCommand?: string }[]} failures
+   * @param {{ jobs?: object[], plan?: object }} [report]
+   */
+  constructor(failures, { jobs = [], plan = null } = {}) {
     super(failures.map((f) => '[' + f.sceneIds.join(', ') + '] ' + f.error.message).join('\n'))
     this.name = 'AvatarBatchError'
     this.failures = failures
-    this.exitCode = failures.some((f) => f.resumeCommand) ? 3 : 1
+    this.jobs = jobs
+    this.plan = plan
+    const partial = jobs.some((j) => DONE_STATUSES.has(j.status))
+    this.exitCode = partial || failures.some((f) => f.resumeCommand) ? 3 : 1
   }
+}
+
+/**
+ * The per-job result table printed at the end of every run (PI-15): one row per job with
+ * its scenes, model, resolution, seconds, estimated and actual cost, status and asset or error.
+ * @param {object[]} jobs
+ * @returns {string}
+ */
+export function formatJobTable(jobs) {
+  const head = ['scene(s)', 'model', 'res', 'sec', 'est $', 'actual $', 'status', 'asset / error']
+  const rows = (jobs || []).map((j) => [
+    (j.sceneIds || []).join(','),
+    String(j.model || ''),
+    String(j.resolution || ''),
+    j.seconds === undefined ? '' : String(j.seconds) + (j.secondsSource === 'estimated' ? '~' : ''),
+    Number.isFinite(j.estUsd) ? j.estUsd.toFixed(4) : '',
+    Number.isFinite(j.actualUsd) ? j.actualUsd.toFixed(4) : '-',
+    String(j.status || ''),
+    j.error ? 'ERROR: ' + String(j.error).split('\n')[0].slice(0, 160) : String(j.assetPath || ''),
+  ])
+  const widths = head.map((h, i) => Math.max(h.length, ...rows.map((r) => Math.min(r[i].length, i === 7 ? 200 : 60))))
+  const line = (cells) => cells.map((c, i) => (i === cells.length - 1 ? c : c.padEnd(widths[i]))).join('  ')
+  return [line(head), line(widths.map((w) => '-'.repeat(w))), ...rows.map(line)].join('\n')
 }
 
 /** A previous submit for the same job is still outstanding: a new submit would double-bill. */
@@ -146,15 +184,14 @@ export async function synthesizeAvatars(o) {
   const cacheDir = o.cacheDir || resolveDefaultCacheDir(scriptDir)
   // Spending is authorized by `produce`; this guard enforces the caps and the model lists.
   const checkNow = () => ({ ok: true })
-  const dailyBudgetRaw = resolve('daily_budget', bags).value
-  const dailyBudgetUsd =
-    dailyBudgetRaw === null || dailyBudgetRaw === undefined || dailyBudgetRaw === ''
-      ? null
-      : Number(dailyBudgetRaw)
   const avatarStaleMs = windowMs + 10 * 60 * 1000
+  // PI-12: the caps come from the cascade documents (Video `budget` / `daily_budget` win),
+  // resolved once the script's own Video fields are known (below), never from guard defaults.
+  let guardConfig = loaded.config
+  let dailyBudgetUsd = null
   const makeGuard = (dryRun) =>
     new SpendGuard({
-      config: loaded.config,
+      config: guardConfig,
       root: loaded.root,
       allowModels,
       dryRun,
@@ -168,6 +205,15 @@ export async function synthesizeAvatars(o) {
     o.model || loadKnowledgeModel(scriptPath, { model: o.model, modelPath: o.modelPath })
   // The script's own Presets shadow Series and domain ones (design D3).
   const chainBags = withScriptPresets(bags, model, scriptPath)
+  const capBags = { ...chainBags, video: (model.elements?.Video || [])[0]?.fields || {} }
+  const domainDailyBags = {
+    ...(chainBags.blueprint ? { blueprint: chainBags.blueprint } : {}),
+    ...(chainBags.domain ? { domain: chainBags.domain } : {}),
+  }
+  guardConfig = SpendGuard.withCascadeCaps(loaded.config, (k) =>
+    k === 'daily_budget' ? resolve('daily_budget', domainDailyBags).value : resolve(k, capBags).value,
+  )
+  dailyBudgetUsd = parseCascadeUsd(resolve('daily_budget', domainDailyBags).value)
   const scriptGuard = compiler.checkScript(model, { ...o, bags: chainBags, scriptDir })
   if (!scriptGuard.ok) throw new ScriptValidationError(scriptGuard.errors)
   const parsed = compiler.lowerKnowledgeModel(model, { bags: chainBags, scriptDir })
@@ -224,6 +270,7 @@ export async function synthesizeAvatars(o) {
       width: size?.width,
       height: size?.height,
       label: 'Scene ' + j.sceneId + ': avatar image ' + path.basename(j.imagePath),
+      outputFormats: parsed?.outputFormats,
     })
     if (aspectWarning) warn(aspectWarning)
     const upscaleWarnings = checkAvatarUpscale({
@@ -235,6 +282,28 @@ export async function synthesizeAvatars(o) {
     for (const w of upscaleWarnings) warn(w)
     const { seconds, error: probeError } = await measure(j.audioPath)
     if (!Number.isFinite(seconds) || seconds <= 0) {
+      // UP-13: a dry run with a cold TTS cache must still produce a number. The job already
+      // carries the word-count estimate (`estimatedSeconds`, 2.5 words/s); mark it `[estimated]`
+      // so it is never confused with a measurement.
+      const estimate = Number.isFinite(j.estimatedSeconds) ? j.estimatedSeconds : estimateNarrationSeconds(j.narration)
+      if (o.dryRun && estimate > 0) {
+        warn(
+          'Scene ' +
+            j.sceneId +
+            ': audio duration estimated from the narration (' +
+            estimate +
+            's, [estimated]) because the TTS cache is cold; run compile first for a measured value.',
+        )
+        byKey.set(j.cacheKey, {
+          ...j,
+          sceneIds: [j.sceneId],
+          seconds: estimate,
+          secondsSource: 'estimated',
+          estUsd: estimateCallUsd('avatar', j.model, { seconds: estimate, resolution: j.resolution }, catalog),
+          cachedPath: readCache.getSync(j.cacheKey, 'mp4', 'temp'),
+        })
+        continue
+      }
       throw new Error(
         'Cannot measure the audio duration of ' +
           j.audioPath +
@@ -257,7 +326,7 @@ export async function synthesizeAvatars(o) {
       ...j,
       sceneIds: [j.sceneId],
       seconds,
-      estUsd: estimateCallUsd('avatar', j.model, { seconds }),
+      estUsd: estimateCallUsd('avatar', j.model, { seconds, resolution: j.resolution }, catalog),
       cachedPath: readCache.getSync(j.cacheKey, 'mp4', 'temp'),
     })
   }
@@ -267,6 +336,7 @@ export async function synthesizeAvatars(o) {
     layerName: j.layerName,
     model: j.model,
     seconds: j.seconds,
+    ...(j.secondsSource ? { secondsSource: j.secondsSource } : {}),
     resolution: j.resolution,
     estUsd: j.cachedPath ? 0 : j.estUsd,
     cacheKey: j.cacheKey,
@@ -287,10 +357,13 @@ export async function synthesizeAvatars(o) {
   const plan = () => ({
     items: planGuard.planned,
     totalUsd: planGuard.plannedTotalUsd,
-    budgetUsd: loaded.config.budgetPerRunUsd,
-    dailyCapUsd: loaded.config.dailyCapUsd,
+    budgetUsd: guardConfig.budgetPerRunUsd,
+    dailyCapUsd: planGuard.effectiveDailyCapUsd,
     dailySpentUsd: planGuard.dailySpentUsd,
-    withinBudget: planGuard.plannedTotalUsd <= loaded.config.budgetPerRunUsd,
+    withinBudget:
+      !planGuard.planned.some((p) => p.blocked) &&
+      planGuard.plannedTotalUsd <= guardConfig.budgetPerRunUsd &&
+      planGuard.dailySpentUsd + planGuard.plannedTotalUsd <= planGuard.effectiveDailyCapUsd + 1e-9,
   })
   // Nothing to synthesize. A Layer skipped for lack of narration is not a failure: it renders
   // as its still image, and the pre-compile guard already named the type that draws it.
@@ -463,6 +536,7 @@ export async function synthesizeAvatars(o) {
       return view(j, {
         status: res.fromCache ? 'cached' : o.resume ? 'resumed' : 'synthesized',
         assetPath: res.assetPath,
+        ...(res.billing || {}),
         ...(res.width ? { width: res.width, height: res.height } : {}),
       })
     } finally {
@@ -472,7 +546,7 @@ export async function synthesizeAvatars(o) {
 
   // Collect EVERY failure. A failed billed job does not stop the others (each was approved);
   // a guard refusal or any non-billing error stops further launches.
-  const results = jobs.map((j) => view(j))
+  const results = jobs.map((j) => (j.cachedPath ? view(j) : view(j, { status: 'not-run' })))
   const queue = todo.slice()
   const failures = []
   let stop = false
@@ -484,10 +558,14 @@ export async function synthesizeAvatars(o) {
       } catch (err) {
         const resumable =
           err instanceof BillingFailureError && err.taskId && (err.timedOut || err.retryable)
-        failures.push({
-          sceneIds: j.sceneIds,
-          error: err,
-          ...(resumable ? { resumeCommand: buildResumeCommand(o, j.sceneIds, err.taskId) } : {}),
+        const resumeCommand = resumable ? buildResumeCommand(o, j.sceneIds, err.taskId) : undefined
+        failures.push({ sceneIds: j.sceneIds, error: err, ...(resumeCommand ? { resumeCommand } : {}) })
+        results[jobs.indexOf(j)] = view(j, {
+          status: resumeCommand ? 'resumable' : 'failed',
+          estUsd: j.estUsd,
+          error: err.message,
+          ...(err.taskId ? { taskId: String(err.taskId) } : {}),
+          ...(resumeCommand ? { resumeCommand } : {}),
         })
         if (!(err instanceof BillingFailureError)) stop = true
       }
@@ -496,7 +574,7 @@ export async function synthesizeAvatars(o) {
   await Promise.all(
     Array.from({ length: Math.min(loaded.config.maxAvatarConcurrency, todo.length) }, worker),
   )
-  if (failures.length > 0) throw new AvatarBatchError(failures)
+  if (failures.length > 0) throw new AvatarBatchError(failures, { jobs: results, plan: plan() })
   return { dryRun: false, jobs: results, plan: plan() }
 }
 
@@ -510,16 +588,18 @@ export const USAGE = [
   '  --poll-window <minutes>  bounded polling window per job (default 20)',
   '  --allow-model <name>     unlock a blocked model (repeatable)',
   '  --cache-dir <dir>        cache dir (default <workspace>/.cognnitive/cache/video)',
+  '  --json                   print one JSON document ({ dryRun, jobs, plan, failures, exitCode }) instead of text',
   'Run compile first (it populates the TTS cache this reads; no staged audio file; an entry for older narration is not served). Needs the credential variable (env_key) of the catalog Provider of the avatar model.',
   'Billed seconds = ceil(measured audio seconds); audio over maxAvatarSeconds is refused.',
-  'Exit codes: 0 ok, 1 refused or failed, 3 resumable (timeout or recoverable failure; the exact command is printed).',
+  'Every run ends with a per-job table: scene(s), model, resolution, seconds, estimated and provider-reported $, status, asset or error.',
+  'Exit codes: 0 every job ok, 1 refused or every job failed, 3 partial (some clips produced or cached, others failed) or resumable (timeout or recoverable failure; the exact command is printed).',
 ].join('\n')
 
 async function main() {
   let parsed
   try {
     parsed = parseArgs(process.argv.slice(2), {
-      boolean: ['dry-run', 'force-resubmit'],
+      boolean: ['dry-run', 'force-resubmit', 'json'],
       value: ['resume', 'poll-window', 'cache-dir'],
       repeatable: ['scene', 'allow-model'],
     })
@@ -541,6 +621,8 @@ async function main() {
     console.error('Error: --poll-window must be a positive number of minutes.\n' + USAGE)
     process.exit(1)
   }
+  const json = Boolean(f.json)
+  const emitJson = (doc) => console.log(JSON.stringify(doc, null, 2))
   try {
     const res = await synthesizeAvatars({
       scriptPath,
@@ -551,7 +633,12 @@ async function main() {
       allowModels: f['allow-model'],
       cacheDir: f['cache-dir'],
       pollWindowMs: Math.round(windowMin * 60000),
+      ...(json ? { warn: (m) => console.error(m) } : {}),
     })
+    if (json) {
+      emitJson({ dryRun: res.dryRun, jobs: res.jobs, plan: res.plan, failures: [], exitCode: 0 })
+      return
+    }
     if (res.dryRun) {
       console.log(
         'Dry run: nothing was synthesized, spent or written. Billed seconds are ceil(measured audio seconds).',
@@ -604,10 +691,42 @@ async function main() {
           j.assetPath +
           (j.width ? ' (' + j.width + 'x' + j.height + ', declared ' + j.resolution + ')' : ''),
       )
-    if (res.jobs.length > 0)
+    if (res.jobs.length > 0) {
+      console.log('')
+      console.log(formatJobTable(res.jobs))
       console.log('Run compile again to pick the clips up (zero extra spend).')
+    }
   } catch (err) {
     if (err instanceof AvatarBatchError) {
+      if (json) {
+        emitJson({
+          dryRun: false,
+          jobs: err.jobs,
+          plan: err.plan,
+          failures: err.failures.map((fl) => ({
+            sceneIds: fl.sceneIds,
+            error: fl.error.message,
+            ...(fl.resumeCommand ? { resumeCommand: fl.resumeCommand } : {}),
+          })),
+          exitCode: err.exitCode,
+        })
+        process.exit(err.exitCode)
+      }
+      if (err.jobs.length > 0) {
+        console.log(formatJobTable(err.jobs))
+        const done = err.jobs.filter((j) => DONE_STATUSES.has(j.status)).length
+        console.log(
+          done +
+            ' of ' +
+            err.jobs.length +
+            ' job(s) produced or cached; ' +
+            err.failures.length +
+            ' failed (exit ' +
+            err.exitCode +
+            (err.exitCode === 3 ? (done > 0 ? ': partial, read the table' : ': resumable, read the table') : '') +
+            ').',
+        )
+      }
       for (const fl of err.failures) {
         console.error('Error [' + fl.sceneIds.join(', ') + ']: ' + fl.error.message)
         if (fl.resumeCommand)
@@ -618,6 +737,7 @@ async function main() {
       }
       process.exit(err.exitCode)
     }
+    if (json) emitJson({ dryRun: Boolean(f['dry-run']), jobs: [], plan: null, failures: [{ error: err.message }], exitCode: 1 })
     console.error('Error: ' + err.message)
     process.exit(1)
   }

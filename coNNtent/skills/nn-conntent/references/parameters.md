@@ -69,8 +69,9 @@ Legend: ● can be written at this scope, · cannot.
 | `enter_animation` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
 | `exit_animation` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
 | `z_index` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
+| `loop` | boolean | — | · | · | · | · | · | · | ● | · | · | · | · | · |
 | `avatar_model` | string | — | ● | ● | · | ● | ● | ● | ● | · | · | · | · | · |
-| `avatar_resolution` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
+| `avatar_resolution` | string | — | ● | ● | · | ● | ● | ● | ● | · | · | · | · | · |
 | `fit` | select (multi) | — | ● | ● | · | ● | ● | ● | ● | · | · | · | · | · |
 | `voice` | string | — | ● | ● | · | ● | ● | ● | · | · | · | · | · | · |
 | `voice_model` | string | — | ● | ● | · | ● | ● | ● | · | · | · | · | · | · |
@@ -105,6 +106,7 @@ Legend: ● can be written at this scope, · cannot.
 | `request_map` | select (multi) | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `resolutions` | select (multi) | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price` | number | — | · | · | · | · | · | · | · | · | · | · | ● | · |
+| `prices_by_resolution` | select (multi) | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price_unit` | select | `per_1k_chars`, `per_image`, `per_second` | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price_date` | string | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price_source` | select | `blueprint`, `invoice` | · | · | · | · | · | · | · | · | · | · | ● | · |
@@ -389,6 +391,12 @@ Paint order of the Layer as a numeric string (higher renders on top). Optional.
 
 Settable at: `Layer`.
 
+### `loop`
+
+For a `media` Layer whose asset is a video: when `true`, loops the video to span the scene duration instead of ending early. Optional; ignored by non-video Layers.
+
+Settable at: `Layer`.
+
 ### `avatar_model`
 
 Avatar/lip-sync model id for an `avatar` Layer, or a cascade default (e.g. `wavespeed-ai/infinitetalk-fast`). Resolves through the Universal Parameter Cascade. The console picklist offers the merged catalog's allowed avatar models by `api_id`.
@@ -397,9 +405,9 @@ Settable at: `Layer`, `Scene`, `Video`, `Preset`, `Series`, `Video Defaults`.
 
 ### `avatar_resolution`
 
-Optional output resolution label for an `avatar` clip (for example `720p`). It has no global enum: its values are the resolved avatar Model's declared `resolutions`, it requires the Model to declare the `resolution` control, and when absent the Model's first declared resolution applies. Validated before any spend. Ignored by other Layer types.
+Optional output resolution label for an `avatar` clip (for example `480p`, `720p`, `768p`). Resolves through the Universal Parameter Cascade so quality Presets and Series defaults can set it. It has no global enum: its values are the resolved avatar Model's declared `resolutions`, it requires the Model to declare the `resolution` control, and when absent the Model's first declared resolution applies. Validated before any spend. Ignored by other Layer types.
 
-Settable at: `Layer`.
+Settable at: `Layer`, `Scene`, `Video`, `Preset`, `Series`, `Video Defaults`.
 
 ### `fit`
 
@@ -589,7 +597,12 @@ Settable at: `Model`.
 
 ### `request_map`
 
-Optional keyed list that renames the engine's avatar inputs to the Model's own request fields (`[image=<field>, audio=<field>, resolution=<field>]`); only the mapped inputs are sent. A Model with no `request_map` gets the default body `{image, audio, resolution}`. An input the engine does not produce fails before any spend.
+Optional keyed list (`input=field`) that renames the engine's request inputs to the Model's own request fields.
+
+- Avatar Models (inputs `image`, `audio`, `resolution`, `prompt`): only the mapped inputs are sent. With no `request_map` the body is the default `{image, audio, resolution}`, plus `prompt` when one resolves.
+- TTS Models (inputs `text`, `voice_id`, `speed`, `language`, `emotion`; for example `[language=language_boost]`): rename only. A mapped input is sent under its new field name; every unmapped input keeps its engine name.
+
+A map that names an input the engine does not produce for that capability fails when the request is built, before the provider is called.
 
 Settable at: `Model`.
 
@@ -602,6 +615,12 @@ Settable at: `Model`.
 ### `price`
 
 Unit price in the domaiNN's single currency, in the unit named by `price_unit`. Absent or unset blocks the run for an allowed model.
+
+Settable at: `Model`.
+
+### `prices_by_resolution`
+
+Optional keyed list of per-resolution unit prices (`resolution=price`, for example `[480p=0.02, 768p=0.04]`) in the domaiNN's single currency and `price_unit`. When present, the resolved `avatar_resolution` selects its matching entry; otherwise `price` applies.
 
 Settable at: `Model`.
 

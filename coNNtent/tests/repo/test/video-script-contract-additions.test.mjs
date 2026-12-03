@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 
 /**
  * test/coNNtent-contract-additions.test.mjs
@@ -20,17 +20,19 @@ import { fileURLToPath } from 'node:url'
 import {
   SceneCompiler,
   CONDITIONAL_FIELDS,
-} from '../iNNfo/specs/bluepriNNts/coNNtent/skills/nn-conntent/scripts/scene-compiler.mjs'
+} from '../../../skills/nn-conntent/scripts/scene-compiler.mjs'
 import {
   buildTtsVoiceOptions,
   resolveRegisteredVoice,
-} from '../iNNfo/specs/bluepriNNts/coNNtent/skills/nn-conntent/scripts/lib/tts-options.mjs'
-import { loadPresetIndex } from '../iNNfo/specs/bluepriNNts/coNNtent/skills/nn-conntent/scripts/lib/presets.mjs'
-import { CacheManager } from '../iNNfo/specs/bluepriNNts/coNNtent/skills/nn-conntent/scripts/cache-manager.mjs'
+} from '../../../skills/nn-conntent/scripts/lib/tts-options.mjs'
+import { loadPresetIndex } from '../../../skills/nn-conntent/scripts/lib/presets.mjs'
+import { CacheManager } from '../../../skills/nn-conntent/scripts/cache-manager.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const BP = path.join(ROOT, 'iNNfo/specs/bluepriNNts/coNNtent')
-/** Reads a blueprint file with normalized newlines, so `^…$` assertions work on Windows too. */
+// The blueprint is this directory: the monorepo nests it under `iNNfo/specs/bluepriNNts/`,
+// while a domain hydrates the same package at `specs/bluepriNNts/`. Resolving from the file
+// keeps the paths identical in both layouts.
+const BP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+/** Reads a blueprint file with normalized newlines, so `^â€¦$` assertions work on Windows too. */
 const read = (rel) => fs.readFileSync(path.join(BP, rel), 'utf8').replace(/\r\n/g, '\n')
 const SPEC = read('spec_NN.md')
 const DEFAULTS = read('defaults/video-defaults_coNNtent_NN.md')
@@ -460,7 +462,15 @@ async function runTests() {
   console.log('\nAll contract-additions tests passed!')
 }
 
-runTests().catch((err) => {
-  console.error(err)
-  process.exit(1)
-})
+// It still runs on its own (`node video-script-contract-additions.test.mjs`), but under the
+// test runner the result is reported as a test: a bare `process.exit` would be read as a
+// cancelled file and its assertions would never reach the summary.
+if (process.env.NODE_TEST_CONTEXT) {
+  const { test } = await import('node:test')
+  test('the coNNtent contract additions hold', { timeout: 60_000 }, runTests)
+} else {
+  runTests().catch((err) => {
+    console.error(err)
+    process.exit(1)
+  })
+}

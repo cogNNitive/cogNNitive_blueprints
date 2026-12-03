@@ -23,6 +23,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { resolve as cascadeResolve } from './cascade.mjs'
 
 const require = createRequire(import.meta.url)
 const { parseKnowledge } = require('./nn-core.generated.cjs')
@@ -42,6 +43,15 @@ const KNOWN_KEYS = new Set([
   'default_background',
 ])
 
+/** Suffixes of non-pose derivative images (matte/ring/frame exports) ignored when indexing lip-sync poses (UP-16). */
+export const DERIVATIVE_POSE_SUFFIXES = ['-alpha', '-ring', '-frame']
+
+/** True when a pose basename is a derivative export (`-alpha`, `-ring`, `-frame`) rather than a lip-sync pose. */
+export function isDerivativePoseName(basename) {
+  const lower = String(basename || '').trim().toLowerCase()
+  return DERIVATIVE_POSE_SUFFIXES.some((suffix) => lower.endsWith(suffix))
+}
+
 /** @param {string} name */
 function isSafeName(name) {
   return (
@@ -49,12 +59,13 @@ function isSafeName(name) {
   )
 }
 
-function basenamesWithoutExt(dir) {
+function basenamesWithoutExt(dir, { excludeDerivatives = false } = {}) {
   if (!fs.existsSync(dir)) return []
   return fs
     .readdirSync(dir)
     .filter((f) => IMAGE_EXT.includes(path.extname(f).toLowerCase()))
     .map((f) => path.basename(f, path.extname(f)))
+    .filter((name) => (!excludeDerivatives ? true : !isDerivativePoseName(name)))
     .sort()
 }
 
@@ -125,7 +136,7 @@ export function loadCharacter(dir) {
     throw err
   }
 
-  const poses = basenamesWithoutExt(path.join(dir, 'avatars'))
+  const poses = basenamesWithoutExt(path.join(dir, 'avatars'), { excludeDerivatives: true })
   const backgrounds = basenamesWithoutExt(path.join(dir, 'backgrounds'))
   const defaultPose =
     front.default_pose === undefined || front.default_pose === null
@@ -298,4 +309,278 @@ function activeCharacterName(cascade, characterOf, position = {}) {
         ? r.value
         : null
   return name && characterOf && characterOf(String(name)) ? String(name) : null
+}
+
+/**
+ * Parses a format entry (`{ width, height }`, `'1920x1080'`, `'16:9'`, etc.) into `{ width, height }`.
+ * @param {unknown} fmt
+ * @returns {{ width: number, height: number } | null}
+ */
+function parseFormatDimensions(fmt) {
+  if (!fmt) return null
+  if (typeof fmt === 'object' && Number(fmt.width) > 0 && Number(fmt.height) > 0) {
+    return { width: Number(fmt.width), height: Number(fmt.height) }
+  }
+  const text = String(fmt).trim()
+  const dim = /^(\d+)\s*[xX:]\s*(\d+)$/.exec(text)
+  if (dim && Number(dim[1]) > 0 && Number(dim[2]) > 0) {
+    return { width: Number(dim[1]), height: Number(dim[2]) }
+  }
+  return null
+}
+
+/**
+ * Extracts the primary output format from a cascade `output_formats` / `master_resolution` value
+ * or an already-parsed `outputFormats` array.
+ * @param {unknown} outputFormats
+ * @returns {{ width: number, height: number } | null}
+ */
+function primaryFormatOf(outputFormats) {
+  if (!outputFormats) return null
+  if (Array.isArray(outputFormats)) {
+    return outputFormats.length > 0 ? parseFormatDimensions(outputFormats[0]) : null
+  }
+  if (typeof outputFormats === 'object') return parseFormatDimensions(outputFormats)
+  const text = String(outputFormats).trim().replace(/^\[|\]$/g, '')
+  const first = text.split(',').map((s) => s.trim()).filter(Boolean)[0]
+  return first ? parseFormatDimensions(first) : null
+}
+
+/**
+ * Auto-selects the Character pose matching the primary output format's aspect ratio (UP-16):
+ * - Explicit `requestedPose` wins when given.
+ * - Landscape (e.g. `16:9`, ratio > 1.2) -> `front`
+ * - Square (e.g. `1:1`, 0.85 <= ratio <= 1.2) -> `front-square`
+ * - Portrait (e.g. `9:16`, ratio < 0.85) -> `front-vertical`
+ * Falls back to `character.defaultPose` (or the first available pose) if the format-specific pose
+ * is not present in `character.poses`.
+ * @param {{ poses?: string[], defaultPose?: string|null }} character
+ * @param {{ outputFormats?: unknown, requestedPose?: string|null }} [opts]
+ * @returns {string | null}
+ */
+export function selectPoseForFormat(character, { outputFormats, requestedPose } = {}) {
+  const poses = Array.isArray(character?.poses) ? character.poses : []
+  if (requestedPose !== undefined && requestedPose !== null && String(requestedPose).trim() !== '') {
+    return String(requestedPose).trim()
+  }
+  const primary = primaryFormatOf(outputFormats)
+  if (primary) {
+    const ratio = primary.width / primary.height
+    const preferred =
+      ratio > 1.2 ? 'front' : ratio < 0.85 ? 'front-vertical' : 'front-square'
+    if (poses.includes(preferred)) return preferred
+  }
+  return character?.defaultPose ?? poses[0] ?? null
+}
+
+/**
+ * Resolves a pose name inside `<characterDir>/avatars/` to its existing image file path.
+ * @param {string} characterDir
+ * @param {string | null | undefined} poseName
+ * @returns {string | null}
+ */
+export function resolvePoseFile(characterDir, poseName) {
+  if (!characterDir || !poseName) return null
+  const avatarsDir = path.join(characterDir, 'avatars')
+  if (!fs.existsSync(avatarsDir)) return null
+  for (const ext of IMAGE_EXT) {
+    const candidate = path.join(avatarsDir, `${poseName}${ext}`)
+    if (fs.existsSync(candidate)) return candidate
+  }
+  return null
+}
+
+/**
+ * Finds a Character folder using episode > series > domain > packageFloor precedence.
+ * Returns null when not found (never throws).
+ * @param {{ name: string, scriptDir?: string|null, workspaceRoot?: string|null, seriesRoot?: string|null, packageFloor?: string|null }} opts
+ * @returns {string | null}
+ */
+export function findCharacterForEpisode({
+  name,
+  scriptDir = null,
+  workspaceRoot = null,
+  seriesRoot = null,
+  packageFloor = null,
+}) {
+  const clean = String(name || '').trim()
+  if (!clean) return null
+  const candidates = []
+  if (scriptDir) candidates.push(path.join(scriptDir, 'media', CHARACTER_DIR, clean))
+  if (seriesRoot) candidates.push(path.join(seriesRoot, 'library', CHARACTER_DIR, clean))
+  if (workspaceRoot) {
+    candidates.push(path.join(workspaceRoot, 'library', CHARACTER_DIR, clean))
+    candidates.push(path.join(workspaceRoot, 'media', CHARACTER_DIR, clean))
+  }
+  if (packageFloor) {
+    const floorDir =
+      path.basename(packageFloor) === CHARACTER_DIR
+        ? path.join(packageFloor, clean)
+        : path.join(packageFloor, 'library', CHARACTER_DIR, clean)
+    candidates.push(floorDir)
+  }
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, CHARACTER_FILENAME))) return dir
+  }
+  return null
+}
+
+/**
+ * Resolves inherited host/scene `character::` + format-matched `pose` BEFORE `checkScript` and
+ * `lowerKnowledgeModel` (UP-09 / UP-16), so `type:: avatar` layers inherit their pose image,
+ * voice, `avatar_model`, and `avatar_resolution` from the active Character without failing
+ * `missing-conditional-field`.
+ *
+ * Returns shallow-cloned `{ model, bags }` so caller inputs are never mutated.
+ * @param {{ model: object, bags?: object, scriptDir?: string|null, workspaceRoot?: string|null, seriesRoot?: string|null, packageFloor?: string|null }} opts
+ * @returns {{ model: object, bags: object }}
+ */
+export function resolveCharacterContext({
+  model,
+  bags = {},
+  scriptDir = null,
+  workspaceRoot = null,
+  seriesRoot = null,
+  packageFloor = null,
+}) {
+  if (!model || !model.elements) return { model, bags }
+  const cache = new Map()
+  const loadChar = (name) => {
+    const key = String(name || '').trim()
+    if (!key) return null
+    if (cache.has(key)) return cache.get(key)
+    const dir = findCharacterForEpisode({ name: key, scriptDir, workspaceRoot, seriesRoot, packageFloor })
+    if (!dir) {
+      cache.set(key, null)
+      return null
+    }
+    try {
+      const char = loadCharacter(dir)
+      const entry = { dir, char }
+      cache.set(key, entry)
+      return entry
+    } catch {
+      cache.set(key, null)
+      return null
+    }
+  }
+
+  const videoFields = (model.elements.Video || [])[0]?.fields || {}
+  const baseBags = { ...bags, video: videoFields }
+  const outputFormats =
+    cascadeResolve('output_formats', baseBags).value ??
+    cascadeResolve('master_resolution', baseBags).value
+  const language = String(cascadeResolve('language', baseBags).value || '').toLowerCase()
+
+  const toAssetRef = (absPath) => {
+    if (!absPath) return null
+    if (!scriptDir) return absPath
+    return path.relative(path.resolve(scriptDir), absPath).replace(/\\/g, '/')
+  }
+
+  const resolvedBags = { ...bags }
+  const hostName = cascadeResolve('character', baseBags).value
+  const hostEntry = loadChar(hostName)
+  if (hostEntry) {
+    const requestedPose = cascadeResolve('pose', baseBags).value
+    const poseName = selectPoseForFormat(hostEntry.char, { outputFormats, requestedPose })
+    const poseFile = resolvePoseFile(hostEntry.dir, poseName)
+    const defaults = {}
+    if (poseFile && !cascadeResolve('avatar', baseBags).value) {
+      defaults.avatar = toAssetRef(poseFile)
+    }
+    if (language && hostEntry.char.voices?.[language] && !cascadeResolve('voice', baseBags).value) {
+      defaults.voice = hostEntry.char.voices[language]
+    }
+    if (hostEntry.char.avatarModel && !cascadeResolve('avatar_model', baseBags).value) {
+      defaults.avatar_model = hostEntry.char.avatarModel
+    }
+    if (hostEntry.char.avatarResolution && !cascadeResolve('avatar_resolution', baseBags).value) {
+      defaults.avatar_resolution = hostEntry.char.avatarResolution
+    }
+    if (Object.keys(defaults).length > 0) {
+      // Inject under the series/domain level without overriding explicit fields anywhere.
+      if (resolvedBags.series) {
+        resolvedBags.series = { ...defaults, ...resolvedBags.series }
+      } else if (resolvedBags.domain) {
+        resolvedBags.domain = { ...defaults, ...resolvedBags.domain }
+      } else {
+        resolvedBags.series = defaults
+      }
+    }
+  }
+
+  // Per-scene character or pose overrides (e.g. guest speaker or explicit scene pose::).
+  const scenes = Array.isArray(model.elements.Scene) ? model.elements.Scene : []
+  let scenesChanged = false
+  const nextScenes = scenes.map((sc) => {
+    const sf = sc.fields || {}
+    const sceneBags = { ...resolvedBags, video: videoFields, scene: sf }
+    const scCharName = sf.character || (sf.pose ? cascadeResolve('character', sceneBags).value : null)
+    if (!scCharName) return sc
+    const entry = loadChar(scCharName)
+    if (!entry) return sc
+    const nextFields = { ...sf }
+    let changed = false
+    const poseName = selectPoseForFormat(entry.char, {
+      outputFormats,
+      requestedPose: sf.pose || null,
+    })
+    const poseFile = resolvePoseFile(entry.dir, poseName)
+    if (poseFile && !nextFields.avatar) {
+      nextFields.avatar = toAssetRef(poseFile)
+      changed = true
+    }
+    if (sf.character) {
+      const scLang = String(cascadeResolve('language', sceneBags).value || language || '').toLowerCase()
+      if (scLang && entry.char.voices?.[scLang] && !nextFields.voice) {
+        nextFields.voice = entry.char.voices[scLang]
+        changed = true
+      }
+      if (entry.char.avatarModel && !nextFields.avatar_model) {
+        nextFields.avatar_model = entry.char.avatarModel
+        changed = true
+      }
+      if (entry.char.avatarResolution && !nextFields.avatar_resolution) {
+        nextFields.avatar_resolution = entry.char.avatarResolution
+        changed = true
+      }
+    }
+    if (!changed) return sc
+    scenesChanged = true
+    return { ...sc, fields: nextFields }
+  })
+
+  // Per-layer character or pose overrides on avatar/presenter layers without an explicit asset.
+  const layers = Array.isArray(model.elements.Layer) ? model.elements.Layer : []
+  let layersChanged = false
+  const nextLayers = layers.map((layer) => {
+    const lf = layer.fields || {}
+    const t = String(lf.type || '').trim().toLowerCase()
+    if ((t !== 'avatar' && t !== 'presenter') || lf.asset || lf.prompt) return layer
+    if (!lf.character && !lf.pose) return layer
+    const charName = lf.character || cascadeResolve('character', { ...resolvedBags, video: videoFields }).value
+    const entry = loadChar(charName)
+    if (!entry) return layer
+    const poseName = selectPoseForFormat(entry.char, { outputFormats, requestedPose: lf.pose || null })
+    const poseFile = resolvePoseFile(entry.dir, poseName)
+    if (!poseFile) return layer
+    layersChanged = true
+    return { ...layer, fields: { ...lf, asset: toAssetRef(poseFile) } }
+  })
+
+  if (!scenesChanged && !layersChanged) {
+    return { model, bags: resolvedBags }
+  }
+  return {
+    model: {
+      ...model,
+      elements: {
+        ...model.elements,
+        ...(scenesChanged ? { Scene: nextScenes } : {}),
+        ...(layersChanged ? { Layer: nextLayers } : {}),
+      },
+    },
+    bags: resolvedBags,
+  }
 }

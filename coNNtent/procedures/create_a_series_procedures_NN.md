@@ -44,9 +44,12 @@ slug:: define-the-scene-kinds
 next:: @write-the-chrome-for-each-language
 step_type:: decision
 executor:: human
-decision:: one Scene Kind at a time — its role, maximum duration, narration on or off, Chrome slots, presets and direct fields
+decision:: confirm or adjust the consolidated Scene Kinds table (name, role, `max_duration`, `narration` on/off, Chrome slots, presets) in 1–2 turns
 scope:: internal
-Every episode declares a Kind per scene, or the reserved `Libre`.
+Present a single consolidated table of proposed Scene Kinds with smart defaults (rather than
+asking one kind or field per turn), including explicit `max_duration` ceilings in seconds for
+opening hook and closing outro kinds. Every episode declares a Kind per scene, or the reserved
+`Libre`.
 
 ### NN Work: Write the Chrome for each language
 slug:: write-the-chrome-for-each-language
@@ -63,20 +66,22 @@ slug:: define-the-presets
 next:: @choose-the-gates-and-the-budgets
 step_type:: decision
 executor:: human
-decision:: the ordered Preset lists for the series, each level's fields, and any scene or video override
+decision:: the ordered Preset lists for the series, each level's fields (including quality tiers such as `avatar_model` + `avatar_resolution`), and any scene or video override
 scope:: internal
 With a host character, never set `voice` or `avatar` in a Preset. Setting either raises
-`CHARACTER_OVERRIDDEN`, and the warning is shown before the proposal.
+`CHARACTER_OVERRIDDEN`, and the warning is shown before the proposal. Quality Presets MAY set
+both `avatar_model` and `avatar_resolution`.
 
 ### NN Work: Choose the gates and the budgets
 slug:: choose-the-gates-and-the-budgets
 next:: @deliver-the-series-proposal
 step_type:: decision
 executor:: human
-decision:: `review_gates` (default `[script, preview]`, `[]` for autopilot) and `budget`/`daily_budget`
+decision:: `review_gates` (default `[script, preview]`, `[]` for autopilot) and `budget` (USD) / `daily_budget` (USD)
 scope:: internal
-An unset `budget` makes the budget gate always ask. Set it when the series has a spending
-envelope.
+State currency explicitly as `(USD)` when proposing `budget` (per-episode limit in USD) and
+`daily_budget` (rolling 24h domaiNN cap in USD). An unset `budget` makes the budget gate always
+ask. Set it when the series has a spending envelope.
 
 ### NN Work: Deliver the series proposal
 slug:: deliver-the-series-proposal
@@ -105,13 +110,14 @@ step_type:: task
 executor:: agent
 produces:: the dry-run report of the test episode
 scope:: internal
-Run `~/.agents/skills/nn-conntent/scripts/produce.mjs <test-episode-dir> --dry-run` on the test
-episode the applied series proposal created. Its path is known only inside the run, so it is
-not a run parameter. Validation and the persisted plan only: no synthesis, no render, no
-spend, no ledger record. It reports every resolved value with its source trace. It also
-reports the library names and the files they resolved to. It names the Chrome and the voice
-found for the series language, and the plan estimate. A missing item fails and is named. The
-procedure does not complete while the dry run fails.
+Run `node ~/.agents/skills/nn-conntent/scripts/produce.mjs <test-episode-dir> --dry-run` on the
+test episode the applied series proposal created (expanding `~` via `$HOME` / `os.homedir()` on
+Windows). Its path is known only inside the run, so it is not a run parameter. `--dry-run` runs
+full validation (document structure, local asset existence, cascade resolution, Chrome, Voice,
+budget, and persisted `plan.json` estimate) and reports the state of both `script` and `preview`
+gates: no synthesis, no render, no spend, no ledger record. It reports every resolved value with
+its source trace and every library file path. A missing item fails and is named. The procedure
+does not complete while the dry run fails.
 
 ### NN Work: Keep or discard the test episode
 slug:: keep-or-discard-the-test-episode

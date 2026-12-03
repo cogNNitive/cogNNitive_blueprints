@@ -6,7 +6,7 @@ parent_spec:
   name: "iNNfo_V_0-7-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-7-0_NN.md"
 blueprint_name: "coNNtent"
-blueprint_version: "V_0-35-4"
+blueprint_version: "V_0-36-0"
 title: "coNNtent App"
 catalog: catalog/model-catalog_coNNtent_NN.md
 procedures:
@@ -196,6 +196,19 @@ scope:: record
 type:: string
 description:: For a translation episode, the slug of the original (`<slug>` in the same series, or `<series>/<slug>` across series). The original MUST exist, MUST NOT itself be a translation and MUST share the source; never points at itself. Video-only record field.
 
+## NN Field Definition: narration_mode
+concept:: Video
+scope:: record
+type:: select
+options:: [literal, adapted]
+description:: Whether the episode narration is the `source` text verbatim (`literal`: the words are not rewritten, shortened or completed) or written from it (`adapted`). In both modes the opening hook is an authored introduction of at most the kind's `max_duration`, and it MAY be written even in `literal` mode. Asked once when the episode is created; Video-only record field.
+
+## NN Field Definition: source
+concept:: Video
+scope:: record
+type:: string
+description:: The citable source the narration comes from: the `nn-sources` source path (with its sidecar) and, for a page that lists several entries, the entry the person confirmed (`<source path>#<entry>`). Required when `narration_mode:: literal`. Video-only record field.
+
 ## NN Field Definition: kind
 concept:: Scene
 type:: select
@@ -221,7 +234,7 @@ description:: Whether scenes of this kind carry narration. With `on`, the measur
 ## NN Field Definition: max_duration
 concept:: Scene Kind
 type:: number
-description:: Maximum duration of a scene of this kind, in seconds. Compared with the estimate before spend and with the measured duration after TTS; an overrun is a warning, never a stop.
+description:: Maximum duration of a scene of this kind, in seconds. Compared by `compile` with the estimate before spend and with the measured duration after TTS. An overrun is a warning (`max-duration-exceeded`), except when the budget depends on it: a scene over its limit that carries a per-second billed Layer (an `avatar`, or a `media` Layer with `motion:: i2v` that does not loop) is an error (`max-duration-billed`) before anything is spent.
 
 ## NN Field Definition: fixed
 concept:: Scene Kind
@@ -403,6 +416,39 @@ concept:: Layer
 type:: string
 description:: Paint order of the Layer as a numeric string (higher renders on top). Optional.
 
+## NN Field Definition: loop
+concept:: Layer
+  scope:: record
+type:: boolean
+description:: For a `media` Layer whose asset is a video: when `true`, loops the video to span the scene duration instead of ending early. With `motion:: i2v` it also fits the generated clip to the narration: one short clip (at most 5 s) is requested and looped over the scene, instead of paying for the whole scene length. Optional; ignored by non-video Layers.
+
+## NN Field Definition: camera
+concept:: Layer
+  scope:: record
+type:: select
+options:: [dolly-in, pull-back, pan-left, ken-burns]
+description:: For a `media` Layer: a camera move the engine renders over the whole scene on the Layer's still (`dolly-in` pushes in, `pull-back` pulls out, `pan-left` travels left, `ken-burns` drifts and zooms). The move is a render-time tween on the cached image, never baked into the asset, so regenerating the still from `prompt::` keeps the move and costs nothing extra. The still always covers its box. Unlike `enter_animation`/`exit_animation`, which move the Layer box, it moves the content. Any other Layer type declaring it is an error. Optional.
+
+## NN Field Definition: camera_intensity
+concept:: Layer
+  scope:: record
+type:: select
+options:: [low, medium, high]
+description:: Strength of the `camera` move: `low` is half of `medium`, `high` one and a half times it (`dolly-in` at `medium` ends at 1.15x). Default `medium`; requires `camera`. Optional.
+
+## NN Field Definition: motion
+concept:: Layer
+  scope:: record
+type:: select
+options:: [i2v]
+description:: For a `media` Layer: `i2v` animates the Layer's still (its `asset::` image, or the image its `prompt::` generates) into a video clip with `video_model`. It is a billable per-second call: `compile` prices it from the catalog (a Model with `capability:: video`) and registers it with the spend guard plan, so the budget gate counts it before anything is spent, and it is synthesized only through the guarded path (spend guard and ledger), never by a direct provider call. An unpriced `video_model` is refused. Combine with `loop:: true` to fit a short clip to the narration. Any other Layer type declaring it is an error. Optional.
+
+## NN Field Definition: video_model
+concept:: Layer
+  scope:: record
+type:: string
+description:: Catalog Model id (`api_id`) of the image-to-video Model a `motion:: i2v` Layer uses; required with `motion:: i2v` and an error without it.
+
 ## NN Field Definition: avatar_model
 concept:: [Layer, Scene, Video, Preset, Series, Video Defaults]
   scope:: render
@@ -411,10 +457,10 @@ type:: string
 description:: Avatar/lip-sync model id for an `avatar` Layer, or a cascade default (e.g. `wavespeed-ai/infinitetalk-fast`). Resolves through the Universal Parameter Cascade. The console picklist offers the merged catalog's allowed avatar models by `api_id`.
 
 ## NN Field Definition: avatar_resolution
-concept:: Layer
+concept:: [Layer, Scene, Video, Preset, Series, Video Defaults]
   scope:: render
 type:: string
-description:: Optional output resolution label for an `avatar` clip (for example `720p`). It has no global enum: its values are the resolved avatar Model's declared `resolutions`, it requires the Model to declare the `resolution` control, and when absent the Model's first declared resolution applies. Validated before any spend. Ignored by other Layer types.
+description:: Optional output resolution label for an `avatar` clip (for example `480p`, `720p`, `768p`). Resolves through the Universal Parameter Cascade so quality Presets and Series defaults can set it. It has no global enum: its values are the resolved avatar Model's declared `resolutions`, it requires the Model to declare the `resolution` control, and when absent the Model's first declared resolution applies. Validated before any spend. Ignored by other Layer types.
 
 ## NN Field Definition: fit
 concept:: [Layer, Scene, Video, Preset, Series, Video Defaults]
@@ -608,7 +654,7 @@ description:: Image sizes the Model accepts, as `<W>x<H>` entries. `image_size` 
 concept:: Model
 type:: select
 multiple:: true
-description:: Optional keyed list that renames the engine's avatar inputs to the Model's own request fields (`[image=<field>, audio=<field>, resolution=<field>]`); only the mapped inputs are sent. A Model with no `request_map` gets the default body `{image, audio, resolution}`. An input the engine does not produce fails before any spend.
+description:: Optional keyed list (`input=field`) that renames the engine's request inputs to the Model's own request fields. Avatar Models (inputs `image`, `audio`, `resolution`, `prompt`): only the mapped inputs are sent; with no `request_map` the body is the default `{image, audio, resolution}` plus `prompt` when one resolves. TTS Models (inputs `text`, `voice_id`, `speed`, `language`, `emotion`, for example `[language=language_boost]`): rename only, so a mapped input is sent under its new field name and every unmapped input keeps its engine name. A map that names an input the engine does not produce for that capability fails when the request is built, before the provider is called.
 
 ## NN Field Definition: resolutions
 concept:: Model
@@ -620,6 +666,17 @@ description:: Output resolution labels an avatar Model accepts (for example `[72
 concept:: Model
 type:: number
 description:: Unit price in the domaiNN's single currency, in the unit named by `price_unit`. Absent or unset blocks the run for an allowed model.
+
+## NN Field Definition: prices_by_resolution
+concept:: Model
+type:: select
+multiple:: true
+description:: Optional keyed list of per-resolution unit prices (`resolution=price`, for example `[480p=0.02, 768p=0.04]`) in the domaiNN's single currency and `price_unit`. When present, the resolved `avatar_resolution` selects its matching entry; otherwise `price` applies.
+
+## NN Field Definition: min_billed_seconds
+concept:: Model
+type:: number
+description:: Optional provider minimum billing for a `per_second` Model: a shorter call is billed as this many seconds. Estimates bill `max(ceil(seconds), min_billed_seconds)`. Declare it only when the provider quote or invoice shows the minimum.
 
 ## NN Field Definition: price_unit
 concept:: Model
@@ -672,7 +729,8 @@ reach the document only through changesets applied by the apply engine.
 
 - **Video** — a distributed concept: one Video instance model per episode, at
   `series/<s>/episodes/<slug>/<slug>_coNNtent_NN.md`, holding exactly one Video element.
-  Carries the episode record (`status`, `script`, `thumbnail`, `translation_of`),
+  Carries the episode record (`status`, `script`, `thumbnail`, `translation_of`, `narration_mode`,
+  `source`),
   the human `title` and the pinned `blueprint_version` in the document frontmatter.
 - **Scene** — child of Video. Order equals the order of the `# NN index` list; no `order::`
   field exists. Its free-form prose BODY is the narration, synthesized by TTS and timed by
@@ -777,12 +835,31 @@ other scene keeps its approval. A text fix therefore reopens one scene, not the 
 `review_gates:: []` on the Series or Video turns the gates off entirely (autopilot); it is
 not a draft mode, because with it nothing stops before spend except the budget gate.
 
+A verdict counts only when a named human stands behind it. A `console` verdict is the
+human's own save. A `chat` verdict is a delegated approval the agent records on the human's
+behalf: it is not cryptographic proof of who approved, so it is bounded instead — its
+reviewer must name the human as `chat:<name>`, and it must carry the `reviewed_hash` the
+human actually saw, because an approval with no reviewed content approves nothing. In both
+origins `author_kind: human` is required, so an agent can never approve its own work.
+
 ## Animatic and Avatars
 
 The animatic built before the `preview` gate shows each `avatar` Layer as its static source
 image, on purpose. Talking avatars are the costliest call, so they are synthesized only after
 the `preview` gate is approved; the animatic exists to review narration, timing and visuals
 before that spend. A static avatar in the animatic is expected, not a defect.
+
+## Character Poses
+
+A Character's `avatars/` folder holds one pose per canvas shape: `front` for a landscape
+primary format (width/height above 1.2), `front-square` for a square one (0.85 to 1.2) and
+`front-vertical` for a portrait one (below 0.85). When a scene states no `pose::`, the engine
+picks the pose that matches the primary output format (`output_formats[0]`), falling back to
+the Character's `default_pose`. There is no square master: every format renders natively, so
+a still chosen for the primary format is correct as it is, and the avatar stage never warns
+about it. It warns only when the still's aspect differs from the primary format's, because the
+full-frame avatar is drawn with `cover` and part of the frame is cropped. An explicit
+`pose::` always wins.
 
 ## Conditional Fields
 
@@ -846,8 +923,10 @@ record and the script.
 
 One `## NN Video: <name>` element models one episode. Its `slug::` is the stable identity the
 engine uses to name the output. The record fields — `description`, `status`, `script`,
-`thumbnail` and `translation_of` — make the same document both the
-episode's catalogue entry and its script. The document frontmatter pins the installed
+`thumbnail`, `translation_of`, `narration_mode` and `source` — make the same document both the
+episode's catalogue entry and its script. `narration_mode:: literal` keeps the `source` text
+verbatim in the Scene bodies; `adapted` writes from it. The opening hook is an authored
+introduction in either mode. The document frontmatter pins the installed
 `blueprint_version`; `produce` refuses any other pin. Move an old pin with `produce --repin`:
 it writes a `repin_blueprint` changeset, the only supported way to repoint a model. Patching
 the frontmatter by hand is not a change and leaves no record. A second Video element in the
@@ -913,7 +992,7 @@ syntactic ownership, setting `parentSlug` to the parent Scene slug. Separate top
 
 The required `type::` selects `avatar`, `media`, `text` or `animation`; any other value is
 rejected with the four accepted types named and no alias. The fields a Layer accepts are
-conditional on `type::`. A `media` Layer declares `placement::` and `timing::`. A `text`
+conditional on `type::`. A `media` Layer declares `placement::` and `timing::`, and may add a `camera::` move on its still or `motion:: i2v` with a `video_model::` to animate it. A `text`
 Layer declares `style::` and exactly one of `text::` or `text_from:: narration`. An `animation`
 Layer carries an `asset::` pointing at an authored HyperFrames project, or `asset::
 component:<name>` naming a library component, and may pass it data with `inputs::`. A Layer
@@ -945,7 +1024,7 @@ A named bundle of cascade parameters, defined in a scope document or in the docu
 ### Description
 
 One `## NN Preset: <name>` element carries only cascade parameters — `voice`, `voice_model`,
-`voice_speed`, `voice_emotion`, `avatar`, `avatar_model`, `intro`, `image_model`,
+`voice_speed`, `voice_emotion`, `avatar`, `avatar_model`, `avatar_resolution`, `intro`, `image_model`,
 `image_size`, `background_audio`, `background_audio_volume`, `transition`, `frame`, `fit`,
 `components` and `sounds` — plus the global `tags` and its reserved `slug`. A Preset has no
 fields of its own; the Layer elements nested under it are contributed to every scene that uses
@@ -1132,8 +1211,9 @@ One callable model: capability, declared controls with their values, request sha
 
 One `## NN Model: <slug>` element declares `provider`, `api_id`, `capability`
 (`tts`/`image`/`avatar`/`video`), `controls`, the values of those controls (`sizes` for
-image models, `resolutions` for avatar models), `request_map` (avatar models whose request
-fields differ from the default body), `price`, `price_unit`, `price_date` and `status`. The
+image models, `resolutions` for avatar models), `request_map` (avatar or TTS models whose
+request fields differ from the engine's input names), `price`, optional `prices_by_resolution` (keyed
+`resolution=price` list when unit cost varies by resolution), `price_unit`, `price_date` and `status`. The
 catalog is the only place a Model's controls and their values are declared: there is no
 per-model adapter file and no engine table keyed by vendor, so adding a model of an existing
 Provider is a catalog edit. The domaiNN overlay declares the same element with `allowed`, an

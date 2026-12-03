@@ -1,9 +1,14 @@
 {
   "versions": [
     {
-      "version": "V_0-35-4",
-      "file": "conntent_V_0-35-4.zip",
-      "digest": "sha256:6b7073a1a49f542ccffc9c243555b2f857dda37e8241cbddf7c1f93b485410c0"
+      "version": "V_0-35-5",
+      "file": "conntent_V_0-35-5.zip",
+      "digest": "sha256:073241879472e6a497a8d13ba88b306e7bd4b838394517716625b4b9c45f1a25"
+    },
+    {
+      "version": "V_0-36-0",
+      "file": "conntent_V_0-36-0.zip",
+      "digest": "sha256:7c2b0c7f83ede2040fc844928b431ef731bc2efbd1f1dd60a42a7aba530c27c0"
     }
   ]
 }

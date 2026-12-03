@@ -1,14 +1,15 @@
 <template>
   <style>
-    /* Safe area of the canvas this component is rendered on (spec S6): every format
-       project root declares --safe-top/right/bottom/left in pixels for its own canvas,
-       so the component lays out inside that rectangle and its percentages are relative
-       to it. The fallbacks are the title-safe 10%. The render driver stamps the root's
+    /* Safe area of the canvas this component is rendered on (spec S6): the format project
+       root declares --safe-top/right/bottom/left in pixels for its own canvas and
+       HyperFrames mirrors them here, so this rule consumes them once. The fallback is 0,
+       never a percentage: a percentage would compound with the emitted pixel inset and
+       shift the component off center (UP-18c). The render driver stamps the root's
        data-width/data-height with the canvas of the project it is staged into. */
     #root {
       position: absolute; overflow: visible;
-      top: var(--safe-top, 10%); right: var(--safe-right, 10%);
-      bottom: var(--safe-bottom, 10%); left: var(--safe-left, 10%);
+      top: var(--safe-top, 0); right: var(--safe-right, 0);
+      bottom: var(--safe-bottom, 0); left: var(--safe-left, 0);
     }
     .nn-lower-third {
       position: absolute; left: 5%; bottom: 12%; max-width: 70%;

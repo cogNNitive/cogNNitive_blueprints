@@ -5,7 +5,8 @@
  *
  * Every allowed model without a catalog price emits exactly one warning at the start of a
  * run and the run continues (cognnitive-video-engine "Allowed Models Must Be Priced",
- * Slice 0 interim). `infinitetalk` stays allowed and priced, so it is silent.
+ * Slice 0 interim). The fast `infinitetalk-fast` stays allowed and priced, so it is silent;
+ * the slow `infinitetalk` is `status:: blocked` by default, so it is never on an allowlist.
  */
 
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { loadMergedCatalog } from '../scripts/lib/catalog.mjs';
 
 import {
   estimateScriptCost,
@@ -43,8 +45,9 @@ test('each unpriced allowed model warns once and the list is deduplicated', () =
 });
 
 test('the shipped avatar model is priced in the catalog, so the allowlist is silent', () => {
-  const entry = findCatalogEntry('avatar', 'wavespeed-ai/infinitetalk-fast');
-  assert.ok(entry, 'infinitetalk stays an allowed, priced avatar model');
+  // Pricing requires an explicit catalog (PI-11): here the reference one, on purpose.
+  const entry = findCatalogEntry('avatar', 'wavespeed-ai/infinitetalk-fast', loadMergedCatalog({ overlay: null }));
+  assert.ok(entry, 'infinitetalk-fast stays an allowed, priced avatar model');
   assert.equal(entry.unitPricePerSecond, 0.015);
 });
 

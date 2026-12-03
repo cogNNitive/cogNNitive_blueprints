@@ -20,9 +20,12 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isKnowledgeModel, slugify } from './lib/knowledge-model.mjs';
 import { resolve, resolveFit } from './lib/cascade.mjs';
-import { chromeFieldsFor, kindBagOf, kindLayersOf, loadSeriesGrammar, validateLanguage, validateSceneKinds } from './lib/kinds.mjs';
+import { chromeFieldsFor, kindBagOf, kindLayersOf, loadSeriesGrammar, resolveKindName, validateLanguage, validateSceneKinds } from './lib/kinds.mjs';
 import { bagsToChain } from './lib/video-scope.mjs';
 import { lookupPreset } from './lib/presets.mjs';
+import { catalogForScriptDir, validateModelIds } from './lib/model-ids.mjs';
+import { parseCamera } from './lib/camera.mjs';
+import { parseMediaMotion } from './lib/media-motion.mjs';
 
 /**
  * @typedef {Object} LowerThirdProps
@@ -637,6 +640,9 @@ export class SceneCompiler {
         });
       }
     }
+    // Every catalog-backed model id, at every level, names a merged-catalog Model (HD-10).
+    const catalog = options.catalog ?? (options.scriptDir ? catalogForScriptDir(options.scriptDir) : null);
+    if (catalog) errors.push(...validateModelIds({ model, bags: options.bags || {}, catalog }));
     return { ok: errors.length === 0, errors };
   }
 
@@ -747,7 +753,7 @@ export class SceneCompiler {
         id: sceneId,
         name: sc.name,
         slug,
-        kind: fields.kind ? String(fields.kind) : null,
+        kind: fields.kind ? String(resolveKindName(grammar, fields.kind) || fields.kind) : null,
         narration: String(sc.description || '').trim(),
         transition: transition || null,
         frame: { value: frame.value, source: frame.source },
@@ -864,6 +870,10 @@ export class SceneCompiler {
     // (design D7); every other Layer type uses `asset` only.
     const cascadedAvatar =
       (declared === 'presenter' || declared === 'avatar') && !fields.asset ? resolve('avatar', { ...bags, layer: fields }).value : null;
+    // HD-9 / HD-8: a camera move on the cached still, and a guarded i2v clip. Both are
+    // checked here, before anything is spent; absent, neither enters the lowered model.
+    const camera = parseCamera(fields, `Layer "${layer.name}"`);
+    const motion = parseMediaMotion(fields, `Layer "${layer.name}"`);
     const properties = {
       layer_type: internalLayerType(effectiveType, fields.asset),
       layer_asset_source: fields.asset || cascadedAvatar || undefined,
@@ -877,7 +887,14 @@ export class SceneCompiler {
       // Only `inset` changes the projection (spec S6); `full` is the default and stays out
       // of the lowered model, so it never moves the script-gate hash.
       layer_placement: fields.placement === 'inset' ? 'inset' : undefined,
+      // UP-18e: a video `media` Layer may loop to span the scene. A string `"true"` is
+      // accepted because a script field can arrive quoted; anything else is "no loop".
+      layer_loop: fields.loop === true || fields.loop === 'true' ? true : undefined,
       layer_inputs: inputs,
+      layer_camera: camera?.preset,
+      layer_camera_intensity: camera && fields.camera_intensity !== undefined ? camera.intensity : undefined,
+      layer_motion: motion?.motion,
+      layer_video_model: motion?.videoModel,
     };
     for (const key of Object.keys(properties)) {
       if (properties[key] === undefined) delete properties[key];

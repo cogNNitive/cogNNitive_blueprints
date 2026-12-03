@@ -22,6 +22,43 @@ export function mapTtsLanguage(lang) {
   return LANGUAGE_MAP[l] || 'auto';
 }
 
+/** The engine's TTS request inputs; a Model's `request_map` may rename any of them (PI-7). */
+export const TTS_REQUEST_INPUTS = ['text', 'voice_id', 'speed', 'language', 'emotion'];
+
+/**
+ * Builds the TTS request body. The Voice's language goes out mapped to the provider's value
+ * (`es` -> `Spanish`). A catalog Model's `request_map` (`[language=language_boost]`) renames an
+ * input to the provider's field; unmapped inputs keep their engine names. An input the engine
+ * does not produce fails before any spend.
+ * @param {{ text: string, voiceId: string, speed?: number, emotion?: string, language?: string,
+ *   requestMap?: string[]|string|null }} o
+ * @returns {Record<string, unknown>}
+ */
+export function buildTtsRequestBody({ text, voiceId, speed, emotion, language, requestMap = null }) {
+  const body = {
+    text,
+    voice_id: voiceId,
+    speed: speed || 1.0,
+    language: mapTtsLanguage(language),
+    emotion: emotion || 'neutral',
+  };
+  if (requestMap === null || requestMap === undefined || requestMap === '') return body;
+  const raw = Array.isArray(requestMap) ? requestMap : String(requestMap).replace(/^\[|\]$/g, '').split(',');
+  const out = { ...body };
+  for (const item of raw) {
+    const [input, field] = String(item).split('=').map((s) => s.trim());
+    if (!input) continue;
+    if (!TTS_REQUEST_INPUTS.includes(input) || !field) {
+      throw new Error(
+        `request_map names "${item}", which is not a TTS input=field pair (inputs: ${TTS_REQUEST_INPUTS.join(', ')}). Nothing was spent.`,
+      );
+    }
+    delete out[input];
+    out[field] = body[input];
+  }
+  return out;
+}
+
 /**
  * @param {{ properties?: Record<string, any> }} sc Lowered scene
  * @param {{ tts?: string }} [models] Explicitly chosen models (a chosen TTS model changes the output, so it joins the key)

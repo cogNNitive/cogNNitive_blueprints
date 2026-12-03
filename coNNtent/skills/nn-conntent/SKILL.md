@@ -118,6 +118,90 @@ Rules that follow from that table:
   `~/.agents/` are overwritten by the next `install --blueprint coNNtent`, so a local patch is
   lost. When a workaround needs one, tell the person, and record it as an upstream report
   (what failed, the patch, the file) so it can be fixed in the bluepriNNt itself.
+- **Resolve every script from `<SKILL_DIR>`, never from a bare relative path.** A bare
+  `scripts/produce.mjs` is relative to the agent's current directory, which is the domaiNN, not
+  the skill: it fails or runs the wrong file. `<SKILL_DIR>` is where this `SKILL.md` lives — the
+  installed `~/.agents/skills/nn-conntent` (or, on a Windows profile, the same path written
+  `"$HOME/.agents/skills/nn-conntent"`, quotes included, so a path with spaces survives). Every
+  command in this document is that path plus the script.
+- **A review or approval request always carries the console link.** When asking a person to
+  review, approve or confirm anything, include the clickable
+  `domaiNN_console.html#conntent&episode=<series>/<slug>&gate=<gate>` link (the Pipeline view,
+  where the verdicts are given) **and** the section that holds the decision. `produce` prints
+  that link on every exit `10`; copy it, do not rebuild it. `#conntent-delivery` is the
+  read-only Delivery view: use it only to read a result. Never name a button, tab or field you
+  have not read in the console HTML: a UI name that does not exist sends the person hunting for
+  something that is not there. If the console HTML does not say it, describe the action instead
+  of inventing a label.
+- **An attached `domaiNN_console.html` is imported, never retyped.** When the person attaches
+  or hands over an exported console file, call `nn-mcp.import_console` with its path. The
+  import turns their choices into the changeset; never transcribe a console by hand.
+- **Provenance is never forged, and another session's changeset is never applied.**
+  `author_kind: human` and `origin: console` are what the console records when a person acts:
+  never write them into a changeset you author. A changeset you did not write is applied only
+  after an OK that names that file (its `changes/<name>_changes_NN.md`); a general "go on", or a
+  frustrated message, is not that OK. `produce` itself applies only this episode's console
+  changesets and lists every other pending file as `intake: foreign pending ...`: leave those
+  alone. A change under `~/.agents/` is never made silently (see the rule above).
+- **The agent never resolves a human gate.** The agent never writes a `review_gate` change, in
+  any form (`apply_change`, `propose_changeset`, a hand-written file, a script). When `produce`
+  reports a gate `open`, `needs-change` or `reopened`, print each scene's `cause` as `produce`
+  printed it, give the console deep link, and stop; the person decides in the console. A scene
+  you edited after its approval is `reopened` by design: say that you edited it, never
+  re-approve it. Never say a gate passed, or that a run "now passes", unless `produce` printed
+  `<gate> gate: approved` in this run. If a verdict was recorded wrongly, tell the person
+  which file and what it claims; fixing it is their decision.
+- **A blocked step opens with one question.** When the next step waits on a human decision
+  (a gate, a spend, a file to apply), the turn opens with one question that offers the
+  unblocking options (with the cost of each when there is one), asked with the question tool
+  when there is one. The explanation follows it once; a later turn repeats the question, not
+  the explanation.
+- **Read `produce` output as it is.** `apply_change` answers `"applied": 0` for a changeset
+  that only holds `review_gate` verdicts: it counts model edits, and the verdicts are recorded
+  anyway (an upstream fix will report them). Stage warnings print once per run on stdout as
+  `warning[<CODE>] <message>`; a warning is not a failure and never changes the exit code. In
+  PowerShell 5.1 a line on stderr turns into a `NativeCommandError`: run
+  `node "<SKILL_DIR>/scripts/produce.mjs" <episode> 2>&1` and read the exit code
+  (`$LASTEXITCODE`), not the colour of the text.
+- **Series and library locations.** A Series is a folder `series/<s>/` with its anchor
+  `series/<s>/<s>_coNNtent_NN.md` (the Series instance model); a folder without it is invisible
+  to the engine and the console. The series library is `series/<s>/library/`; a top-level
+  `series/library/` is never read. Never record a `specs/` file in a domaiNN changeset: `specs/`
+  holds the installed bluepriNNt, not domaiNN content.
+- **Characters are sampled, not guessed.** A talking avatar is a Layer with `type:: avatar`.
+  Price the candidates first with
+  `node "<SKILL_DIR>/scripts/sample-character.mjs" <slug> --models all --dry-run`; a blocked
+  model is skipped and listed with the exact `--allow-model <api_id>` that unlocks it, which
+  only the person decides to pass.
+- **Movement, cheapest first.** Put `camera::` on a `media` Layer first (a render-time move
+  on the still, no spend). `camera::` is not a separate renderer: it emits a GSAP tween inside
+  the HyperFrames render pass, so it never competes with HyperFrames. Use an `animation` Layer
+  for richer authored movement. Generated
+  video is only `motion:: i2v` with `video_model::` and `loop:: true` on a `media` Layer:
+  `compile` prices it from the catalog and the spend guard and ledger cover it. Never call a
+  provider's `run_model` (or any billable provider tool) directly: a call outside the engine
+  has no estimate, no guard and no ledger row.
+- **QA that needs eyes stops for a person.** When QA can only say `inconclusive` (an overlay
+  it cannot confirm), `produce` exits `10` with `qa-review`, the extracted frame path and the
+  console link with `gate=qa`. Show the person the frame; a waiver is their `qa` verdict, never
+  yours.
+- **One slug per thing, across the whole model.** Slugs are unique domain-wide, so a second
+  background or title is `fondo-02`, `rotulo-02`, not a repeated `fondo-01`. A duplicate slug
+  overwrites the first element instead of adding a second.
+- **A 16:9 title is `type:: text` + `style:: title`.** Titles, lower thirds, captions and
+  watermarks are behaviour types with a style, not a 1:1 component named `title`: a
+  `component:title` shape does not fit a 16:9 canvas. A component is an HTML slot the engine
+  mounts, at `library/components/<name>/index.html` (one folder per component, so its assets
+  and its `index.html` travel together).
+- **Two retries on a generative image defect, then a decision.** A malformed still (wrong
+  subject, broken hands, text baked into the plate) gets at most two regenerations. After the
+  second, stop and ask: pick another prompt, another model or a crop. Never loop a paid
+  generation hoping for luck.
+- **Windows and PowerShell hygiene.** Write files with the file tools, not a shell heredoc
+  (PowerShell mangles quotes and non-ASCII). Pass local paths to a browser or a tool as
+  `file:///D:/...`, never a bare Windows path. Read and write UTF-8 explicitly: a cp1252 round
+  trip turns an em dash into mojibake. Prefer `node "<script>"` with a quoted absolute path over
+  relying on `~`, which PowerShell does not always expand.
 
 ## 1. Engine Architecture & HyperFrames Pipeline
 
@@ -207,7 +291,7 @@ change and leaves no record.
    node scripts/synthesize-avatar.mjs <script_NN.md> [--scene <id>]... [--dry-run] [--resume <task-id>] [--force-resubmit] [--poll-window <min>] [--allow-model <name>] [--cache-dir <dir>]
    node scripts/lib/compile.mjs compile <script_NN.md>   # picks the clips up, zero extra spend
    ```
-   *Needs the narration audio the first `compile` cached (it reads `<domain>/.cognnitive/cache/video/tts` directly: there is no `audio/` copy) and `WAVESPEED_API_KEY`. The price is per second of that audio (measured first; unmeasurable audio is refused), the default model is `wavespeed-ai/infinitetalk-fast` (the merged catalog decides what is allowed, and `Model allowed:: false` blocks it), and the whole batch is refused before the first charge. A job takes minutes: the task id is journaled in `.cognnitive/pending-predictions.jsonl` before polling, and a re-run is REFUSED while the journal shows an outstanding job for the same scene (use the printed `--resume` command; `--force-resubmit` costs money). On a timeout or recoverable failure the script exits 3 with one complete resume command per task (resume never re-submits). Avatar images must be real files (prompt-only avatar layers need the image generated first by compile); a scene whose narration, voice or model changed has no cache entry and is refused (re-run compile first). Billing is ceil(seconds), capped by `maxAvatarSeconds`. The second `compile` rewrites each cached avatar layer to a muted `video` layer.*
+   *Needs the narration audio the first `compile` cached (it reads `<domain>/.cognnitive/cache/video/tts` directly: there is no `audio/` copy) and `WAVESPEED_API_KEY`. The price is per second of that audio (measured first; unmeasurable audio is refused), the default model is `wavespeed-ai/infinitetalk-fast` (the merged catalog decides what is allowed, and `Model allowed:: false` blocks it), and the whole batch is refused before the first charge. A job takes minutes: the task id is journaled in `.cognnitive/pending-predictions.jsonl` before polling, and a re-run is REFUSED while the journal shows an outstanding job for the same scene (use the printed `--resume` command; `--force-resubmit` costs money). On partial completion (some clips produced/cached and others failed) or a timeout/recoverable failure the script exits 3 (and prints one complete resume command per resumable task, which never re-submits). Avatar images must be real files (prompt-only avatar layers need the image generated first by compile); a scene whose narration, voice or model changed has no cache entry and is refused (re-run compile first). Billing is ceil(seconds), capped by `maxAvatarSeconds`. The second `compile` rewrites each cached avatar layer to a muted `video` layer.*
    *`avatar_resolution::` is sent to the provider and is ADVISORY, not enforced: measured on `wavespeed-ai/infinitetalk-fast` with 720p declared, a 1920x1920 still returned 480x480 and a 2848x1600 still returned 640x352. The provider keeps the input aspect ratio and holds the pixel budget near 0.23 Mpx. The stage therefore ffprobes the clip it cached and warns when the short side is under the declared label (the size is recorded on the job and in the ledger line); it never re-requests it. A non-square avatar still also warns: a square master draws the layer with `cover`, so a 16:9 still keeps only about 56% of its frame. Compose the still square; the stage never changes the composition for you.*
 
 6. **Render the outputs (one native file per output format)**:

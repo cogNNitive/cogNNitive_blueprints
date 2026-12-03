@@ -76,17 +76,34 @@ test('an unreadable clip size warns instead of silently trusting the label', () 
   assert.match(res.warning, /advisory/);
 });
 
-test('a square avatar asset passes the aspect check', () => {
-  assert.equal(checkAvatarAssetAspect({ width: 1024, height: 1024 }), null);
-  assert.equal(checkAvatarAssetAspect({ width: 1000, height: 1010 }), null, 'inside the 2% tolerance');
+test('an avatar asset matching the primary output format passes the aspect check (HD-17)', () => {
+  const landscape = [{ width: 1920, height: 1080, size: '1920x1080' }, { width: 1080, height: 1920, size: '1080x1920' }];
+  assert.equal(
+    checkAvatarAssetAspect({ width: 1920, height: 1080, outputFormats: landscape }),
+    null,
+    'front.png chosen for a 16:9 primary format is not a defect',
+  );
+  assert.equal(checkAvatarAssetAspect({ width: 1080, height: 1920, outputFormats: ['1080x1920'] }), null);
+  assert.equal(checkAvatarAssetAspect({ width: 1024, height: 1024, outputFormats: ['1080x1080'] }), null);
+  assert.equal(checkAvatarAssetAspect({ width: 1000, height: 1010, outputFormats: ['1080x1080'] }), null, 'inside the 2% tolerance');
 });
 
-test('a 16:9 avatar asset warns about the frame the square master crops', () => {
-  const warning = checkAvatarAssetAspect({ width: 1920, height: 1080, label: 'Scene s1: avatar image a.png' });
-  assert.ok(warning, 'a non-square avatar still warns');
+test('no square-master warning when the primary format is unknown (HD-17)', () => {
+  assert.equal(checkAvatarAssetAspect({ width: 1920, height: 1080, label: 'Scene s1: avatar image front.png' }), null);
+});
+
+test('an avatar asset whose aspect differs from the primary format warns about the cover crop', () => {
+  const warning = checkAvatarAssetAspect({
+    width: 1920,
+    height: 1080,
+    outputFormats: [{ width: 1080, height: 1080, size: '1080x1080' }],
+    label: 'Scene s1: avatar image a.png',
+  });
+  assert.ok(warning, 'a 16:9 still on a 1:1 primary format still warns');
   assert.match(warning, /1920x1080/);
-  assert.match(warning, /not square/);
+  assert.match(warning, /primary output format 1080x1080/);
   assert.match(warning, /56%/, '1080/1920 of the frame survives the square crop');
+  assert.doesNotMatch(warning, /square master/);
   assert.doesNotMatch(warning, /throw|refus/i);
 });
 

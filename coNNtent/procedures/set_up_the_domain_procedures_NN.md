@@ -54,24 +54,29 @@ slug:: choose-the-domainn-defaults
 next:: @check-the-provider-credentials
 step_type:: decision
 executor:: human
-decision:: the `language`, `budget`, `daily_budget`, `review_gates`, models and `output_formats` of the domaiNN, answered one at a time
+decision:: confirm or adjust the consolidated domaiNN defaults proposal (`language`, `budget` (USD), `daily_budget` (USD), `review_gates`, models, `output_formats`) in 1–2 turns
 scope:: internal
-For each item, the default the current domaiNN state implies is offered, one item at a time.
-The answer is awaited before the next question. An existing `video-defaults_coNNtent_NN.md` (or
-a legacy `video-defaults_NN.md`) that sets `language: es` makes `es` the offered default. The
-answers reach the domaiNN through a recorded change: the field on the document that owns it
-(a created Series or Video), or the console's `Domain > Config` edit when a domain override is
-created. No answer is written by copying or editing a file outside a changeset.
+Present a single consolidated proposal table with smart defaults implied by the current domaiNN
+state (instead of interrogating one item per turn), confirmable or editable in 1–2 turns. State
+currency explicitly as `(USD)` on `budget` (per-episode limit in USD) and `daily_budget` (rolling
+24h ceiling in USD). An existing `video-defaults_coNNtent_NN.md` (or legacy `video-defaults_NN.md`)
+that sets `language: es` makes `es` the offered default in the table. The answers reach the domaiNN
+through a recorded change: the field on the document that owns it (a created Series or Video), or
+the console's `Domain > Config` edit when a domain override is created. No answer is written by
+copying or editing a file outside a changeset.
 
 ### NN Work: Check the provider credentials
 slug:: check-the-provider-credentials
 next:: @review-the-catalog-and-its-prices
 step_type:: task
 executor:: engine
-command:: ~/.agents/skills/nn-conntent/scripts/ensure-hyperframes.mjs --check
+command:: node "$HOME/.agents/skills/nn-conntent/scripts/ensure-hyperframes.mjs" --check
 scope:: internal
-Running it verifies the pinned HyperFrames CLI and GSAP and reports the provider keys the
-bluepriNNt declares. A missing key is named. Nothing is installed and nothing is spent.
+Run through `node`. The double-quoted `"$HOME/..."` form is the one that works on both shells:
+PowerShell expands `$HOME`, bash expands it, and the quotes survive spaces in a Windows profile
+path. A bare `~` is never expanded by `node`, so it is not used. Running it verifies the pinned
+HyperFrames CLI and GSAP and reports the provider keys the bluepriNNt declares. A missing key is
+named. Nothing is installed and nothing is spent.
 
 ### NN Work: Review the catalog and its prices
 slug:: review-the-catalog-and-its-prices
@@ -102,23 +107,26 @@ step_type:: task
 executor:: agent
 produces:: one catalog Voice per voice the person chose to clone
 scope:: internal
-Run `~/.agents/skills/nn-conntent/scripts/voice-clone.mjs <name> <sample-audio> --language <code>`
-once per voice chosen for cloning. Pass that voice's name, its sample and its language. The
-name, the sample and the language come from Register a voice per language, so they are never
-run parameters. Each clone writes a catalog Voice carrying its `language`. A re-clone of an
-existing name needs the explicit force flag, which is never assumed. The script refuses a name
-or a sample already cloned and ledgers every attempt, so a repeated call never pays twice.
+Run `node ~/.agents/skills/nn-conntent/scripts/voice-clone.mjs <name> <sample-audio> --language <code>`
+once per voice chosen for cloning (expanding `~` via `$HOME` / `os.homedir()` on Windows). Pass
+that voice's name, its sample and its language. The name, the sample and the language come from
+Register a voice per language, so they are never run parameters. Each clone writes a catalog Voice
+carrying its `language`. A re-clone of an existing name needs the explicit force flag, which is
+never assumed. The script refuses a name or a sample already cloned and ledgers every attempt, so
+a repeated call never pays twice.
 
 ### NN Work: Check whisper.cpp
 slug:: check-whispercpp
 next:: @decide-on-the-whisper-install
 step_type:: task
 executor:: engine
-command:: ~/.agents/skills/nn-conntent/scripts/ensure-hyperframes.mjs --check
+command:: node "$HOME/.agents/skills/nn-conntent/scripts/check-whispercpp.mjs" --check
 scope:: internal
-Running it reports whisper as present or missing; whisper is an optional prerequisite. When
-whisper is missing and the chosen `captions` is not `off`, the install offer is raised before
-the proposal.
+Run through `node` with the same double-quoted `"$HOME/..."` form (see Check the provider credentials). Running it checks for
+`whisper-cli` (`NN_WHISPER_CLI`, `PATH`, and standard install paths including
+`D:\whisper.cpp\Release\whisper-cli.exe` and `C:\whisper.cpp\...`) and installed `ggml-*.bin`
+models; whisper is an optional prerequisite. When whisper or its models are missing and the chosen
+`captions` is not `off`, the install offer is raised before the proposal.
 
 ### NN Work: Decide on the whisper install
 slug:: decide-on-the-whisper-install
@@ -138,8 +146,10 @@ step_type:: task
 executor:: agent
 produces:: `library/` with its six kind folders (`music/`, `sounds/`, `frames/`, `components/`, `characters/`, `media/`) and the managed `.gitignore` block
 scope:: internal
-Append the managed block: `.cognnitive/cache/`, `.cognnitive/video/`, `hyperframes/` and the
-animatic. Verify that `library/` is not ignored.
+Pre-check disk before proposing or creating anything: inspect which folders under `library/` and
+which entries in `.gitignore` already exist, report them, and create or append only what is
+missing. Append the managed block when absent: `.cognnitive/cache/`, `.cognnitive/video/`,
+`hyperframes/` and the animatic. Verify that `library/` is not ignored.
 
 ### NN Work: Summarise and deliver the setup proposal
 slug:: summarise-and-deliver-the-setup-proposal

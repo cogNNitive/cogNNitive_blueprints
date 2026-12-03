@@ -19,6 +19,27 @@ import { nestedLayers } from './presets.mjs';
 
 export const LIBRE = 'Libre';
 
+const kindKey = (value) => String(value ?? '').trim().toLowerCase().replace(/[s_]+/g, '-');
+
+/**
+ * The declared Scene Kind a `kind::` value names, matched case-insensitively by name or slug
+ * (PI-33): `cierre`, `CIERRE` and `Cierre` all name `Cierre`. Returns `Libre` for the
+ * reserved kind, '' for no kind and null for a kind the Series does not declare.
+ * @returns {string|null}
+ */
+export function resolveKindName(grammar, kindName) {
+  const raw = String(kindName ?? '').trim();
+  if (!raw) return '';
+  const kinds = grammar?.kinds || {};
+  if (Object.hasOwn(kinds, raw)) return raw;
+  const key = kindKey(raw);
+  if (key === kindKey(LIBRE)) return LIBRE;
+  for (const [name, kind] of Object.entries(kinds)) {
+    if (kindKey(name) === key || (kind?.slug && kindKey(kind.slug) === key)) return name;
+  }
+  return null;
+}
+
 /** Frontmatter `scope: true`, recognised by the marker and never by file name. */
 function isScopeDoc(file) {
   if (!file.endsWith('_NN.md')) return false;
@@ -82,14 +103,14 @@ export function loadSeriesGrammar(scriptDir) {
 
 /** The Layer elements a kind contributes to each of its scenes. `Libre` contributes none. */
 export function kindLayersOf(grammar, kindName) {
-  const name = String(kindName ?? '').trim();
+  const name = resolveKindName(grammar, kindName);
   if (!name || name === LIBRE) return [];
   return (grammar?.kinds || {})[name]?.layers || [];
 }
 
 /** A kind's only cascade contribution: its expanded `presets` list. `Libre` contributes nothing. */
 export function kindBagOf(grammar, kindName) {
-  const name = String(kindName ?? '').trim();
+  const name = resolveKindName(grammar, kindName);
   if (!name || name === LIBRE) return null;
   const kind = (grammar?.kinds || {})[name];
   if (!kind) return null;
@@ -98,7 +119,7 @@ export function kindBagOf(grammar, kindName) {
 
 /** The chrome items a kind lists, in declaration order. */
 export function chromeItemsOf(grammar, kindName) {
-  const kind = (grammar?.kinds || {})[String(kindName ?? '').trim()];
+  const kind = (grammar?.kinds || {})[resolveKindName(grammar, kindName) || ''];
   const list = kind?.fields?.chrome;
   if (!list) return [];
   return Array.isArray(list) ? list.map(String) : [String(list)];
@@ -135,18 +156,19 @@ export function validateSceneKinds(model, grammar) {
   const names = Object.keys(grammar?.kinds || {}).sort();
   for (const scene of model?.elements?.Scene || []) {
     const fields = scene.fields || {};
-    const kind = String(fields.kind ?? '').trim();
-    if (!kind) {
+    const stated = String(fields.kind ?? '').trim();
+    const kind = resolveKindName(grammar, stated);
+    if (!stated) {
       if (requiresKind) {
         errors.push({ code: 'missing-kind', message: `Scene "${scene.name}" states no kind::; declare one of ${[...names, LIBRE].join(', ')}.` });
       }
       continue;
     }
     if (kind === LIBRE) continue;
-    if (!names.includes(kind)) {
+    if (kind === null) {
       errors.push({
         code: 'unknown-kind',
-        message: `Scene "${scene.name}" states kind:: ${kind}, which the Series does not declare (available: ${[...names, LIBRE].join(', ')}).`,
+        message: `Scene "${scene.name}" states kind:: ${stated}, which the Series does not declare (available: ${[...names, LIBRE].join(', ')}).`,
       });
       continue;
     }
