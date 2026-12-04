@@ -1,6 +1,6 @@
 {
   "blueprint": "coNNtent",
-  "blueprint_version": "V_0-36-0",
+  "blueprint_version": "V_0-37-0",
   "generated_from": "spec_NN.md",
   "fields": {
     "allowed": {
@@ -1006,6 +1006,27 @@
       "multiple": true,
       "cascade": true,
       "description": "The gates that stop the run before spend, in order. Defaults to `[script, preview]`. Replaces the retired single script-review flag."
+    },
+    "review_origins": {
+      "concepts": [
+        "Video",
+        "Series",
+        "Video Defaults"
+      ],
+      "scope": "video",
+      "levels": [
+        "domain",
+        "series",
+        "video"
+      ],
+      "type": "select",
+      "options": [
+        "console",
+        "chat"
+      ],
+      "multiple": true,
+      "cascade": true,
+      "description": "The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console]`: only a sealed console export opens a gate. Adding `chat` lets the user confirm a gate in the conversation; the agent then writes the verdict with `author_kind: human`, `origin: chat` and `reviewer: chat:<name>`, carrying the `reviewed_hash` the user reviewed. A chat verdict carries no console seal, so it rests on the user's word."
     },
     "role": {
       "concepts": [

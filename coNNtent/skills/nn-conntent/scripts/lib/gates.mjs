@@ -24,22 +24,35 @@ export const GATE_ORDER = ['script', 'budget', 'preview'];
 export const DEFAULT_REVIEWER = 'reviewer';
 
 /**
- * Only `console` may carry a `review_gate` verdict (strict sealed-console governance):
- * `review_gate` approvals never originate from `chat`. One-off daily budget exceptions
- * confirmed in chat are handled separately on the spend-guard path without writing `review_gate`.
+ * Which origins may carry a `review_gate` verdict is the domaiNN's `review_origins` policy
+ * (default `[console]`), and the engine's `apply_change` enforces it when it applies the
+ * verdict: a console verdict must carry a valid console seal, any other origin must be
+ * listed and signed `<origin>:<name>`. This skill only reads verdicts that were applied,
+ * so it checks the shape the engine guarantees instead of a hard-coded origin list.
  */
-export const VERDICT_ORIGINS = ['console'];
+
+/** The human name behind a reviewer: `chat:Ana` → `Ana`, `Ana` (console) → `Ana`. */
+function reviewerName(origin, reviewer) {
+  const prefix = `${origin}:`;
+  if (origin !== 'console') {
+    if (!reviewer.toLowerCase().startsWith(prefix.toLowerCase())) return '';
+    return reviewer.slice(prefix.length).trim();
+  }
+  return reviewer;
+}
 
 /**
- * True only for an applied console verdict a named human stands behind.
+ * True only for an applied human verdict a named person stands behind.
  */
 export function countsAsVerdict(verdict) {
   if (!verdict) return false;
   if (verdict.authorKind !== 'human') return false;
-  if (!VERDICT_ORIGINS.includes(verdict.origin)) return false;
+  const origin = typeof verdict.origin === 'string' ? verdict.origin.trim().toLowerCase() : '';
+  if (origin === '') return false;
   const reviewer = typeof verdict.reviewer === 'string' ? verdict.reviewer.trim() : '';
-  if (reviewer === '') return false;
-  if (reviewer.toLowerCase() === DEFAULT_REVIEWER) return false;
+  const name = reviewerName(origin, reviewer);
+  if (name === '') return false;
+  if (name.toLowerCase() === DEFAULT_REVIEWER) return false;
   return true;
 }
 

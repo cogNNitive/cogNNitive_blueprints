@@ -139,11 +139,12 @@ provider:: wavespeed
 api_id:: wavespeed-ai/z-image/turbo
 capability:: image
 controls:: [size]
-sizes:: [1024x1024, 1920x1080, 1344x768, 1280x720]
+sizes:: [1024x1024, 1344x768, 1280x720]
 price:: 0.005
 price_unit:: per_image
 price_date:: 2026-12-02
 status:: active
+WaveSpeed accepts each side between 256 and 1536 px, so a 1920x1080 primary format derives `1280x720`.
 
 ## NN Model: flux-schnell
 slug:: flux-schnell
@@ -151,7 +152,7 @@ provider:: replicate
 api_id:: black-forest-labs/flux-schnell
 capability:: image
 controls:: [size]
-sizes:: [1024x1024, 1920x1080, 1344x768, 1280x720]
+sizes:: [1024x1024, 1344x768, 1280x720]
 price:: 0.003
 price_unit:: per_image
 price_date:: 2026-12-02
@@ -163,7 +164,7 @@ provider:: wavespeed
 api_id:: luma/uni-v1/text-to-image
 capability:: image
 controls:: [size]
-sizes:: [1024x1024, 1920x1080, 1344x768, 1280x720]
+sizes:: [1024x1024, 1344x768, 1280x720]
 price:: 0.043
 price_unit:: per_image
 price_date:: 2026-12-02
@@ -175,7 +176,7 @@ provider:: wavespeed
 api_id:: black-forest-labs/flux-3/text-to-image
 capability:: image
 controls:: [size]
-sizes:: [1024x1024, 1920x1080, 1344x768, 1280x720]
+sizes:: [1024x1024, 1344x768, 1280x720]
 price:: 0.05
 price_unit:: per_image
 price_date:: 2026-12-02
@@ -187,7 +188,7 @@ provider:: wavespeed
 api_id:: wavespeed-ai/minimax-h3/image-edit
 capability:: image
 controls:: [size]
-sizes:: [1024x1024, 1920x1080, 1344x768, 1280x720]
+sizes:: [1024x1024, 1344x768, 1280x720]
 price:: 0.035
 price_unit:: per_image
 price_date:: 2026-12-02

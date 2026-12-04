@@ -27,6 +27,7 @@ import { EXIT_DONE, EXIT_REVIEW, ProduceStop, produce } from '../scripts/lib/pip
 import { evaluateGate, readAppliedVerdicts } from '../scripts/lib/gates.mjs'
 import { applyPendingHumanChangesets } from '../scripts/lib/changes.mjs'
 import { readEpisode } from '../scripts/lib/episode.mjs'
+import { sealChangesetText, writeSealedChangeset } from './helpers/console-seal.mjs'
 
 for (const k of ['WAVESPEED_API_KEY', 'REPLICATE_API_TOKEN', 'TTS_PROVIDER', 'MEDIA_PROVIDER']) delete process.env[k]
 
@@ -130,7 +131,7 @@ verdict:: approved
 reviewed_hash:: ${hash}${plan ? `\nplan_hash:: ${plan}` : ''}${extra}
 `
 
-const write = (root, name, text) => fs.writeFileSync(path.join(root, 'changes', name), text, 'utf8')
+const write = (root, name, text) => writeSealedChangeset(root, path.join(root, 'changes', name), text)
 
 const scriptState = (root, currentHash) =>
   evaluateGate({ gate: 'script', scene: 'one', currentHash, verdicts: readAppliedVerdicts(root, 's/e') })
@@ -209,11 +210,11 @@ test('HD-6: intake applies only this episode and leaves a foreign pending change
       status: 'proposed',
       changes: '## NN Change: c-01\nop:: update_field\ntarget:: s/e@e&title\nto:: Mine\nevidence:: decision\n',
     }))
-    const foreign = changeset({
+    const foreign = sealChangesetText(changeset({
       status: 'proposed',
       author: 'Bea',
       changes: '## NN Change: c-01\nop:: update_field\ntarget:: other/x@x&title\nto:: Theirs\nevidence:: decision\n',
-    })
+    }))
     write(ws.root, foreignName, foreign)
 
     const outcomes = await applyPendingHumanChangesets(ws.root, { modelId: 's/e' })
@@ -536,7 +537,7 @@ test('Blocker 1 + Important #4/#5: numeric appliedAt order, invalid/missing appl
 })
 
 test('Important #6: reusableAnimatic invalidates when a scene is deleted or local asset bytes change', async () => {
-  const twoScenes = episodeDoc({ review: '[preview]' }) + `\n## NN Scene: Two\nslug:: two\nkind:: Libre\n\nsecond scene narration\n\n# NN Layer\n\n## NN Layer: Still\ntype:: media\nasset:: assets/still.png\n`
+  const twoScenes = episodeDoc({ review: '[preview]' }) + `\n## NN Scene: Two\nslug:: two\nkind:: Libre\n\nsecond scene narration\n\n### NN Layer: Still\ntype:: media\nasset:: assets/still.png\n`
   const ws = workspace(twoScenes)
   const assetDir = path.join(path.dirname(ws.scriptPath), 'assets')
   fs.mkdirSync(assetDir, { recursive: true })

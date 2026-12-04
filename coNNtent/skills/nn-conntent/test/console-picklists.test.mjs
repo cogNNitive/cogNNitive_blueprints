@@ -16,7 +16,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { writeConsole } from '../../../../../../../scripts/export-console.mjs';
+import { loadWriteConsole, MISSING_CONSOLE } from './helpers/console-assets.mjs';
+
+const writeConsole = await loadWriteConsole();
+const skip = writeConsole ? false : MISSING_CONSOLE;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BLUEPRINT = path.resolve(HERE, '..', '..', '..');
@@ -179,7 +182,7 @@ const fieldOf = (schema, name) => {
   return fields.filter((f) => String(f && f.name) === name);
 };
 
-test('model picklists carry the catalog api_id, filtered by the capability the field consumes', async () => {
+test('model picklists carry the catalog api_id, filtered by the capability the field consumes', { skip }, async () => {
   const ws = workspace();
   try {
     const result = await writeConsole({ rootDir: ws.root, open: false });
@@ -200,7 +203,7 @@ test('model picklists carry the catalog api_id, filtered by the capability the f
   }
 });
 
-test('the voice picklist is the catalog voices that have a provider id, by slug', async () => {
+test('the voice picklist is the catalog voices that have a provider id, by slug', { skip }, async () => {
   const ws = workspace();
   try {
     const result = await writeConsole({ rootDir: ws.root, open: false });
@@ -214,7 +217,7 @@ test('the voice picklist is the catalog voices that have a provider id, by slug'
   }
 });
 
-test('no catalog leaves every picklist field a free-text box', async () => {
+test('no catalog leaves every picklist field a free-text box', { skip }, async () => {
   const ws = workspace({ catalog: null });
   try {
     const result = await writeConsole({ rootDir: ws.root, open: false });
@@ -257,7 +260,7 @@ slug:: minimax-speech-hd
 allowed:: true
 `;
 
-test('picklists merge blueprint reference catalog with domain overlay declaring only allowed slugs', async () => {
+test('picklists merge blueprint reference catalog with domain overlay declaring only allowed slugs', { skip }, async () => {
   const ws = workspace({ catalog: ALLOWLIST_CATALOG });
   try {
     const result = await writeConsole({ rootDir: ws.root, open: false });

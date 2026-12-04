@@ -777,8 +777,9 @@ export class AssetSynthesizer {
     const size = parseImageSize(options.size);
     const model = this._resolveMediaModel(options, meta);
     if (this._credentialFor(model).value) {
+      // A dry run has no route (`_routeFor` returns null) and authorize returns no
+      // ticket, so the request body is built only once the call is authorized.
       const route = this._routeFor(model);
-      const body = imageRequestBody(prompt, size, route.sizeFormat);
       const estUsd = estimateCallUsd('image', model, {}, this._catalog());
       const ticket = await this.guard.authorize({
         kind: 'image',
@@ -786,7 +787,8 @@ export class AssetSynthesizer {
         estUsd,
         ref: meta.ref,
       });
-      if (!ticket) return null;
+      if (!ticket || !route) return null;
+      const body = imageRequestBody(prompt, size, route.sizeFormat);
       const imageTrack = {};
       return this._billed(
         ticket,

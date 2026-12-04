@@ -14,6 +14,11 @@ import path from 'node:path'
 
 import { canonicalJson } from './canonical.mjs'
 import { LINK_FALLBACK_CODES } from './link-fallback.mjs'
+import { createRequire } from 'node:module'
+import { pathToFileURL } from 'node:url'
+
+// The console writer belongs to the installed cogNNitive bundle; locate it like the pipeline does.
+const { resolveConsoleModulePath } = createRequire(import.meta.url)('./nn-core.generated.cjs')
 
 export const DELIVERIES_DIR = 'deliveries'
 export const DELIVERY_META = 'delivery.json'
@@ -221,7 +226,8 @@ export async function deliver(input) {
     let writeConsoleFn = typeof customWriteConsole === 'function' ? customWriteConsole : null
     if (!writeConsoleFn && domainRoot) {
       try {
-        const mod = await import('../../../../../../../scripts/export-console.mjs')
+        const modulePath = resolveConsoleModulePath()
+        const mod = modulePath ? await import(pathToFileURL(modulePath).href) : {}
         if (typeof mod.writeConsole === 'function') writeConsoleFn = mod.writeConsole
       } catch {}
     }

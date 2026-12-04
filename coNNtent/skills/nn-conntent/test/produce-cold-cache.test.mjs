@@ -25,6 +25,7 @@ import { readEpisode } from '../scripts/lib/episode.mjs'
 import { loadCascadeBags, withScriptPresets } from '../scripts/lib/video-scope.mjs'
 import { lowerEpisode, scriptSubjectsFromScenes } from '../scripts/lib/review-subject.mjs'
 import { computePreviewEntries } from '../scripts/lib/preview-subject.mjs'
+import { writeSealedChangeset } from './helpers/console-seal.mjs'
 
 for (const k of ['WAVESPEED_API_KEY', 'REPLICATE_API_TOKEN', 'TTS_PROVIDER', 'MEDIA_PROVIDER']) {
   delete process.env[k]
@@ -86,9 +87,7 @@ kind:: Libre
 
 Opening narration for scene one.
 
-# NN Layer
-
-## NN Layer: Presenter One
+### NN Layer: Presenter One
 type:: avatar
 asset:: media/face1.png
 
@@ -100,9 +99,7 @@ kind:: Libre
 
 ${scene2Narration}
 
-# NN Layer
-
-## NN Layer: Presenter Two
+### NN Layer: Presenter Two
 type:: avatar
 asset:: media/face2.png
 `
@@ -334,7 +331,7 @@ reviewer: TestReviewer
 
 ${changeBlocks}
 `
-  fs.writeFileSync(path.join(ws.root, 'changes', filename), content, 'utf8')
+  writeSealedChangeset(ws.root, path.join(ws.root, 'changes', filename), content)
 }
 
 test('3b-2.8 cold-cache E2E: script gate -> preview gate (0 avatars) -> delivery v1 -> rerun no-op -> scene 2 reopen', async () => {
@@ -381,7 +378,7 @@ test('3b-2.8 cold-cache E2E: script gate -> preview gate (0 avatars) -> delivery
         deps: baseDeps,
       }),
       (err) => {
-        assert.ok(err instanceof ProduceStop)
+        assert.ok(err instanceof ProduceStop, String(err?.stack || err))
         assert.equal(err.exitCode, EXIT_REVIEW)
         assert.equal(err.code, 'review-required')
         return true
@@ -407,7 +404,7 @@ test('3b-2.8 cold-cache E2E: script gate -> preview gate (0 avatars) -> delivery
         deps: baseDeps,
       }),
       (err) => {
-        assert.ok(err instanceof ProduceStop)
+        assert.ok(err instanceof ProduceStop, String(err?.stack || err))
         assert.equal(err.exitCode, EXIT_REVIEW)
         assert.equal(err.code, 'preview-required')
         return true
@@ -505,7 +502,7 @@ test('3b-2.8 cold-cache E2E: script gate -> preview gate (0 avatars) -> delivery
         deps: baseDeps,
       }),
       (err) => {
-        assert.ok(err instanceof ProduceStop)
+        assert.ok(err instanceof ProduceStop, String(err?.stack || err))
         assert.equal(err.exitCode, EXIT_REVIEW)
         assert.equal(err.code, 'review-required')
         // Pending list must contain scene two, but NOT scene one

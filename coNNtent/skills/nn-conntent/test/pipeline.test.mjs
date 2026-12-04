@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { EXIT_BUDGET, EXIT_DONE, EXIT_QA, EXIT_REVIEW, ProduceStop, produce } from '../scripts/lib/pipeline.mjs';
 import { readEpisode } from '../scripts/lib/episode.mjs';
+import { writeSealedChangeset } from './helpers/console-seal.mjs';
 
 for (const k of ['WAVESPEED_API_KEY', 'REPLICATE_API_TOKEN', 'TTS_PROVIDER', 'MEDIA_PROVIDER']) delete process.env[k];
 
@@ -284,7 +285,8 @@ test('the regeneration reflects the human changeset applied on start', async () 
   const ws = workspace(episodeDoc());
   const { calls, writeConsole } = recorder(ws.scriptPath);
   try {
-    fs.writeFileSync(
+    writeSealedChangeset(
+      ws.root,
       path.join(ws.root, 'changes', 'ws_ana_1_changes_NN.md'),
       `---
 spec_version: "V_0-4-0"
@@ -312,7 +314,6 @@ target:: s/e@e&title
 to:: Console title
 evidence:: decision
 `,
-      'utf8',
     );
     const result = await produce({
       episodePath: ws.scriptPath,

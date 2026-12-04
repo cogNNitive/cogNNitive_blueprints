@@ -100,14 +100,17 @@ test('a verdict from an agent, an engine, another origin or the default name is 
   assert.equal(countsAsVerdict(verdict({ authorKind: 'agent' })), false);
 });
 
-test('a chat-origin review_gate verdict is rejected under strict sealed-console governance', () => {
+test('an applied chat verdict counts when its reviewer is signed <origin>:<name>', () => {
+  // The engine applied it only because the domaiNN's review_origins lists chat.
   const chat = (overrides = {}) =>
     verdict({ origin: 'chat', reviewer: 'chat:Ana', reviewedHash: H1, ...overrides });
 
-  assert.equal(countsAsVerdict(chat()), false, 'chat origin never counts as a review_gate verdict');
-  const state = evaluate(chat());
-  assert.equal(state.state, 'open');
-  assert.equal(state.ignored.length, 1);
+  assert.equal(countsAsVerdict(chat()), true);
+  assert.equal(evaluate(chat()).state, 'approved');
+  assert.equal(countsAsVerdict(chat({ reviewer: 'Ana' })), false, 'a chat reviewer must carry the chat: prefix');
+  assert.equal(countsAsVerdict(chat({ reviewer: 'chat:' })), false, 'the prefix alone names nobody');
+  assert.equal(countsAsVerdict(chat({ reviewer: 'chat:reviewer' })), false, 'the console placeholder never counts');
+  assert.equal(countsAsVerdict(verdict({ reviewer: 'reviewer' })), false, 'nor does it as a console reviewer');
 });
 
 test('preview needs a plan hash and a current slice hash to approve', () => {
