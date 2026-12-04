@@ -2,6 +2,13 @@
   "name": "nn-conntent",
   "private": true,
   "description": "cogNNitive coNNtent skill runtime dependencies. The pinned HyperFrames CLI and its render toolchain live here; agents resolve the CLI from this package's node_modules/.bin, never via npx.",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "test:repo": "node --test \"../../tests/repo/test/*.test.mjs\" \"../../tests/repo/scripts/**/*.test.mjs\"",
+    "test:all": "npm test && npm run test:repo",
+    "build:core-mirror": "node scripts/build-core-mirror.mjs",
+    "check:mirror": "node scripts/build-core-mirror.mjs --check"
+  },
   "dependencies": {
     "gsap": "3.14.2",
     "hyperframes": "0.8.192"

@@ -18,8 +18,9 @@ import { fileURLToPath } from 'node:url'
 import { seriesValues } from './lib/series-values.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const REPO = join(HERE, '..', '..')
-const CORE_DIST = join(REPO, 'iNNfo', 'packages', 'nn-core', 'dist', 'index.js')
+// tests/repo/scripts/dev -> blueprint root; nn-core comes from the skill's own generated mirror.
+const BLUEPRINT = join(HERE, '..', '..', '..', '..')
+const CORE_MIRROR = join(BLUEPRINT, 'skills', 'nn-conntent', 'scripts', 'lib', 'nn-core.generated.cjs')
 
 const targetDir = process.argv.slice(2).find((a) => !a.startsWith('--'))
 const isJson = process.argv.includes('--json')
@@ -117,7 +118,7 @@ if (existsSync(seriesBase) && statSync(seriesBase).isDirectory()) {
 // Say so instead of printing an empty "checked" report; the real report comes
 // from `scripts/dev/scope-drift.mjs` once the plan is applied.
 /** @type {{ status: string, rows: any[], reason: string }} */
-const driftSummary = existsSync(CORE_DIST)
+const driftSummary = existsSync(CORE_MIRROR)
   ? {
       status: 'deferred',
       rows: [],
@@ -126,7 +127,7 @@ const driftSummary = existsSync(CORE_DIST)
   : {
       status: 'unavailable',
       rows: [],
-      reason: 'nn-core is not built (npm --workspace=@cognnitive/nn-core run build)',
+      reason: 'the nn-core mirror is missing (node skills/nn-conntent/scripts/build-core-mirror.mjs)',
     }
 
 const plan = {

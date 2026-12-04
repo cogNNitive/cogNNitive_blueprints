@@ -14,11 +14,26 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { diffBlueprintTree, blueprintVerdict } from '../scripts/lib/blueprint-provenance.js'
+import test from 'node:test'
+import { pathToFileURL } from 'node:url'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(__dirname, '..')
+import { BLUEPRINT, ENGINE_DIR, engineSkip } from './helpers/toolchain.mjs'
+
+// The blueprint under test is this package; the provenance library (blueprintVerdict,
+// diffBlueprintTree) is the engine's, so the test is skipped without NN_ENGINE_DIR.
+const provenance = () =>
+  import(pathToFileURL(path.join(ENGINE_DIR, 'scripts', 'lib', 'blueprint-provenance.js')).href)
+const copyBlueprint = (dest) =>
+  fs.cpSync(BLUEPRINT, dest, {
+    recursive: true,
+    filter: (src) => {
+      const parts = path.relative(BLUEPRINT, src).split(path.sep)
+      return !parts.includes('node_modules') && parts[0] !== 'tests'
+    },
+  })
+
+async function run() {
+  const { diffBlueprintTree, blueprintVerdict } = await provenance()
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex')
@@ -69,11 +84,10 @@ blueprints_dir:: specs/bluepriNNts/
 
   const blueprintsDir = path.join(domainDir, 'specs', 'bluepriNNts')
   const blueprintDest = path.join(blueprintsDir, 'coNNtent')
-  const blueprintSrc = path.join(repoRoot, 'iNNfo', 'specs', 'bluepriNNts', 'coNNtent')
-
+  
   // 2. Initial installation of coNNtent blueprint
   fs.mkdirSync(blueprintsDir, { recursive: true })
-  fs.cpSync(blueprintSrc, blueprintDest, { recursive: true })
+  copyBlueprint(blueprintDest)
 
   // 3. Compute baseline file hashes and digests map
   const baselineHashes = collectFileHashes(blueprintDest)
@@ -139,7 +153,7 @@ blueprints_dir:: specs/bluepriNNts/
   console.log('Local blueprint deleted completely from domain.')
 
   // 7. Re-install step from distribution source
-  fs.cpSync(blueprintSrc, blueprintDest, { recursive: true })
+  copyBlueprint(blueprintDest)
   assert.ok(fs.existsSync(blueprintDest), 'Blueprint directory must exist after re-install')
   console.log('Blueprint re-installed into clean domain.')
 
@@ -175,3 +189,6 @@ blueprints_dir:: specs/bluepriNNts/
 } finally {
   fs.rmSync(domainDir, { recursive: true, force: true })
 }
+}
+
+test('p7 clean-room extraction reproduces the domain byte for byte', { skip: engineSkip }, run)

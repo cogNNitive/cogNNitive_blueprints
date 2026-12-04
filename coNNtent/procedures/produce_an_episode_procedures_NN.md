@@ -4,7 +4,7 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
-blueprint_version: "V_0-37-0"
+blueprint_version: "V_0-37-1"
 slots:
   - { name: episode, kind: value, required: false, type: string, label: Episode, description: "The episode Produce an Episode runs on, for example series/<s>/episodes/<slug>." }
 title: "Produce an Episode"

@@ -11,8 +11,8 @@
  * Local only, never run by CI (CI covers the reduced fixture, nn-core
  * `src/scope/golden.spec.ts`). The directory is COPIED to a temp folder; markers,
  * values documents and a slotted procedure are added to the COPY only, and the source
- * tree is hashed before and after to prove it was not touched. Needs nn-core built
- * (`npm --workspace=@cognnitive/nn-core run build`).
+ * tree is hashed before and after to prove it was not touched. Uses the skill's own nn-core mirror
+ * (skills/nn-conntent/scripts/lib/nn-core.generated.cjs).
  *
  * Exit code 0 when every assertion holds; findings (differences between the fold and
  * the data as it is today) are reported, not failed.
@@ -31,20 +31,13 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
 import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { seriesValues } from './lib/series-values.mjs'
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const CORE_DIST = join(REPO, 'iNNfo', 'packages', 'nn-core', 'dist', 'index.js')
-const FLOOR_DOC = join(
-  REPO,
-  'iNNfo',
-  'specs',
-  'bluepriNNts',
-  'video-script',
-  'defaults',
-  'video-defaults_NN.md',
-)
+// tests/repo/scripts/dev -> blueprint root; nn-core comes from the skill's own generated mirror.
+const BLUEPRINT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
+const CORE_MIRROR = join(BLUEPRINT, 'skills', 'nn-conntent', 'scripts', 'lib', 'nn-core.generated.cjs')
+const FLOOR_DOC = join(BLUEPRINT, 'defaults', 'video-defaults_coNNtent_NN.md')
 const SERIES = ['innteresante', 'villabotijos-today']
 /** Expected music today, from the maintainer brief and checked against the data below. */
 const EXPECTED_MUSIC = { innteresante: 'jazz.mp3', 'villabotijos-today': 'pasodoble-loop.m4a' }
@@ -73,15 +66,15 @@ if (programasDir && !existsSync(join(programasDir, 'kNNowledge', 'LC_programas_T
   )
   process.exit(2)
 }
-if (!existsSync(CORE_DIST)) {
-  console.error('nn-core is not built: run `npm --workspace=@cognnitive/nn-core run build` first.')
+if (!existsSync(CORE_MIRROR)) {
+  console.error(
+    'the nn-core mirror is missing: run `node skills/nn-conntent/scripts/build-core-mirror.mjs` first.',
+  )
   process.exit(2)
 }
-const core = await import(pathToFileURL(CORE_DIST).href)
-/** The naming contract's predicate (the one definition of what a `_NN.md` name is). */
-const { isNNName } = createRequire(import.meta.url)(
-  join(REPO, 'skills', 'nn-preflight', 'scripts', 'lib', 'naming-contract.generated.cjs'),
-)
+const core = createRequire(import.meta.url)(CORE_MIRROR)
+/** What a `_NN.md` document name is (the naming contract's one-line predicate). */
+const isNNName = (name) => /_NN[.]md$/.test(name)
 
 const results = []
 const findings = []

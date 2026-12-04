@@ -596,6 +596,9 @@ export function defaultSampleOverlayPresence({
  * (HD-5). Compression noise between two encodes of the same frame stays near 0.005; a title
  * or a bar of text over any background moves the tile mean well past 0.02.
  */
+/** Control-tile edge density above which an edge delta alone is not trusted as presence. */
+export const QA_DENSE_BACKGROUND_EDGE = 0.05
+
 export const QA_REFERENCE_DIFF_MIN = 0.02
 
 function tileMeanAbsDiff(a, b, cropWidth, offsetX, offsetY, tileWidth, tileHeight) {
@@ -1140,6 +1143,43 @@ async function qaOneOutput({
       canvasHeight: probed.height,
     })
 
+    // Overlay-free reference evidence (HD-5), resolved once and only when a check needs it.
+    let resolved = null
+    const resolveReference = () => {
+      if (resolved) return resolved
+      const scene = scenes.find((sc) => item.sceneId && (sc.id === item.sceneId || sc.slug === item.sceneId))
+        || scenes.find((sc) => {
+          const from = (Number(sc.fromFrame) || 0) / fps
+          return item.start >= from && item.start < from + (Number(sc.durationInFrames) || 0) / fps
+        })
+      let sameSceneRef = null
+      if (!referenceOutputPath && scene) {
+        const from = (Number(scene.fromFrame) || 0) / fps
+        const to = from + (Number(scene.durationInFrames) || 0) / fps
+        const clean = []
+        for (let t = from + 0.1; t <= to - 0.1; t += 0.25) {
+          const at = Number(t.toFixed(3))
+          if (inItem(at) || anyActive(at)) continue
+          clean.push(at)
+        }
+        clean.sort((a, b) => Math.abs(a - tMid) - Math.abs(b - tMid))
+        sameSceneRef = clean.length > 0 ? clean[0] : null
+      }
+      const sampleReferenceDiff = deps.sampleReferenceDiff || defaultSampleReferenceDiff
+      const ref = referenceOutputPath || sameSceneRef !== null
+        ? sampleReferenceDiff({
+            videoPath: outputPath,
+            time: tMid,
+            referencePath: referenceOutputPath || null,
+            refTime: referenceOutputPath ? null : sameSceneRef,
+            crop,
+            controlCrop,
+          })
+        : null
+      resolved = { ref, sameSceneRef }
+      return resolved
+    }
+
     const edgeDiff = sampleEdgeDensity({
       videoPath: outputPath,
       time: tMid,
@@ -1148,7 +1188,30 @@ async function qaOneOutput({
       controlCrop,
     })
 
-    if (edgeDiff >= QA_TEXT_EDGE_MIN) {
+    // On a very dense background the strongest tile differs from its control by chance alone, so
+    // an edge, luminance or contrast delta there proves nothing. When an overlay-free reference
+    // shows the box did not change, the overlay is absent whatever those deltas say.
+    let vetoMemo = null
+    const absentByReference = () => {
+      if (vetoMemo !== null) return vetoMemo
+      vetoMemo = false
+      if (deps.sampleEdgeDensity && !deps.sampleReferenceDiff) return vetoMemo
+      const controlEdge = (deps.measureEdgeDensity || defaultMeasureFrameEdgeDensity)({
+        videoPath: outputPath,
+        timeSeconds: tMid,
+        crop: controlCrop,
+      })
+      if (controlEdge < QA_DENSE_BACKGROUND_EDGE) return vetoMemo
+      const { ref: densityRef } = resolveReference()
+      vetoMemo = Boolean(
+        densityRef &&
+          (Number(densityRef.boxDiff) || 0) < QA_REFERENCE_DIFF_MIN &&
+          (Number(densityRef.controlDiff) || 0) < QA_REFERENCE_DIFF_MIN,
+      )
+      return vetoMemo
+    }
+
+    if (edgeDiff >= QA_TEXT_EDGE_MIN && !absentByReference()) {
       checks.push({
         id: 'overlay-present',
         checkpoint: 'output',
@@ -1176,7 +1239,7 @@ async function qaOneOutput({
           })
         : null
 
-    if (presence?.present) {
+    if (presence?.present && !absentByReference()) {
       checks.push({
         id: 'overlay-present',
         checkpoint: 'output',
@@ -1219,35 +1282,7 @@ async function qaOneOutput({
     // spans its whole scene. Compare the overlay box against an overlay-free reference: a
     // reference render (conclusive both ways), or a clean frame of the same scene (conclusive
     // only when the box did not change at all, or changed clearly more than the background).
-    const scene = scenes.find((sc) => item.sceneId && (sc.id === item.sceneId || sc.slug === item.sceneId))
-      || scenes.find((sc) => {
-        const from = (Number(sc.fromFrame) || 0) / fps
-        return item.start >= from && item.start < from + (Number(sc.durationInFrames) || 0) / fps
-      })
-    let sameSceneRef = null
-    if (!referenceOutputPath && scene) {
-      const from = (Number(scene.fromFrame) || 0) / fps
-      const to = from + (Number(scene.durationInFrames) || 0) / fps
-      const clean = []
-      for (let t = from + 0.1; t <= to - 0.1; t += 0.25) {
-        const at = Number(t.toFixed(3))
-        if (inItem(at) || anyActive(at)) continue
-        clean.push(at)
-      }
-      clean.sort((a, b) => Math.abs(a - tMid) - Math.abs(b - tMid))
-      sameSceneRef = clean.length > 0 ? clean[0] : null
-    }
-    const sampleReferenceDiff = deps.sampleReferenceDiff || defaultSampleReferenceDiff
-    const ref = referenceOutputPath || sameSceneRef !== null
-      ? sampleReferenceDiff({
-          videoPath: outputPath,
-          time: tMid,
-          referencePath: referenceOutputPath || null,
-          refTime: referenceOutputPath ? null : sameSceneRef,
-          crop,
-          controlCrop,
-        })
-      : null
+    const { ref, sameSceneRef } = resolveReference()
     if (ref) {
       const boxDiff = Number(ref.boxDiff) || 0
       const controlDiff = Number(ref.controlDiff) || 0

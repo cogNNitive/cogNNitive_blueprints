@@ -12,10 +12,25 @@ import assert from 'node:assert'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+import { pathToFileURL } from 'node:url'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(__dirname, '..')
+import { BLUEPRINT, ENGINE_DIR, engineSkip } from './helpers/toolchain.mjs'
+
+// The blueprint under test is this package; the provenance library (blueprintVerdict,
+// diffBlueprintTree) is the engine's, so the test is skipped without NN_ENGINE_DIR.
+const provenance = () =>
+  import(pathToFileURL(path.join(ENGINE_DIR, 'scripts', 'lib', 'blueprint-provenance.js')).href)
+const copyBlueprint = (dest) =>
+  fs.cpSync(BLUEPRINT, dest, {
+    recursive: true,
+    filter: (src) => {
+      const parts = path.relative(BLUEPRINT, src).split(path.sep)
+      return !parts.includes('node_modules') && parts[0] !== 'tests'
+    },
+  })
+
+async function run() {
 
 const domainDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p6-cleanroom-'))
 
@@ -41,10 +56,9 @@ blueprints_dir:: specs/bluepriNNts/
   )
 
   // 2. Install blueprint package into domain
-  const blueprintSrc = path.join(repoRoot, 'iNNfo', 'specs', 'bluepriNNts', 'coNNtent')
-  const blueprintDest = path.join(domainDir, 'specs', 'bluepriNNts', 'coNNtent')
+    const blueprintDest = path.join(domainDir, 'specs', 'bluepriNNts', 'coNNtent')
   fs.mkdirSync(path.dirname(blueprintDest), { recursive: true })
-  fs.cpSync(blueprintSrc, blueprintDest, { recursive: true })
+  copyBlueprint(blueprintDest)
 
   // 3. Record provenance lock
   const lock = {
@@ -242,10 +256,7 @@ position:: bottom-left
   )
 
   // 6. Verify status reports blueprint as current
-  const { blueprintVerdict } = await import(
-    'file:///' +
-      path.join(repoRoot, 'scripts', 'lib', 'blueprint-provenance.js').replace(/\\/g, '/')
-  )
+  const { blueprintVerdict } = await provenance()
 
   const verdict = await blueprintVerdict(
     {
@@ -289,3 +300,6 @@ position:: bottom-left
     // ignore
   }
 }
+}
+
+test('p6 clean-room re-authoring produces one episode and status is current', { skip: engineSkip }, run)

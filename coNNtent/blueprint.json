@@ -1,6 +1,6 @@
 {
   "name": "coNNtent",
-  "version": "V_0-37-0",
+  "version": "V_0-37-1",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent",
   "public": {
@@ -13,7 +13,7 @@
   "contents": [
     {
       "path": "README.md",
-      "sha256": "2df09695b8272fa44f39f7e0d59c4215c5700c405277b6b7a5682489d6a5b325"
+      "sha256": "eb8f601e8385f1e49de4fe4843425ce74c10c77266e7aaba3f6bf54f525cf259"
     },
     {
       "path": "assets/console-view-conntent.css",
@@ -33,7 +33,7 @@
     },
     {
       "path": "defaults/video-defaults_coNNtent_NN.md",
-      "sha256": "7e648da69df3fa7f2fd2ac945b1dc0ddcb5690d69a2543135ebb60bb3fd2b724"
+      "sha256": "b5b60b63ad19780ba46943fe3f57c8e2a6abfc7e75cd67502a94d2ea49dcac93"
     },
     {
       "path": "library/components/b-roll/COMPONENT.md",
@@ -125,51 +125,51 @@
     },
     {
       "path": "procedures/configure_cascade_procedures_NN.md",
-      "sha256": "d6c6bf4103ef1b6d62f15078639a4a76fb9894995ab0ef568422a2d0b499dee3"
+      "sha256": "67f6402e891782e9a16db486c42ba47ce0580dbb47b20a51f74ffd7d559e6d96"
     },
     {
       "path": "procedures/create_a_series_procedures_NN.md",
-      "sha256": "5a6754b92b7e58de9f9912bcc659b054f15a3edbbc2deec2d69539e73905200e"
+      "sha256": "4f3abd25842696a1e4886e7e8b54d253308adeefda78bc842b5e6ff946c5754a"
     },
     {
       "path": "procedures/create_character_procedures_NN.md",
-      "sha256": "b7a217f0d056b7c1a98c5b9166f7adab78fc89c20d75e00eb3b393bad1e40b14"
+      "sha256": "82132049fa08d00a1ac660cda4fdb0333d535a1edfb1d552dc23233af0cbe726"
     },
     {
       "path": "procedures/create_series_procedures_NN.md",
-      "sha256": "675424b24e274f5d7bd4a431cde7d5b3d4667b7503600598c5365b934286c124"
+      "sha256": "4c531374489b3f49af25b95cfd64417e2c13b9c21364d79f21d6d2928e9ca93d"
     },
     {
       "path": "procedures/define_a_character_procedures_NN.md",
-      "sha256": "0f49ca4f6925ad1720f5fe11d91252fbb89a2f30eae27fc9e8b754e748ef0bad"
+      "sha256": "264ff95d94a3655a5d3a87b667d621cce8e563eba497b4eb5be144b5db522a69"
     },
     {
       "path": "procedures/define_a_frame_procedures_NN.md",
-      "sha256": "86b64077d46906ddc2621d6b0b1f1847d967f5bc2e02fae686993ed688b54130"
+      "sha256": "14ba60ae4c8a82c050650e63dd11248ffbf58eb07f22daf89c5c9d96bf958a1f"
     },
     {
       "path": "procedures/draft_scene_visuals_procedures_NN.md",
-      "sha256": "22bfb736d48dbc03b9365d6bca0da208fbd002d98fc5ea890470a26b16b4b70a"
+      "sha256": "f5c5a04ae87503cf82a87924cfc5930e610c5677c9e0634c2aeafa0f7d6059a4"
     },
     {
       "path": "procedures/plan_an_episode_procedures_NN.md",
-      "sha256": "32b4ab14eb80abb9d19ac4079490981dc09ce13cf976df109f4addefe19a2435"
+      "sha256": "dd890c26e8f3475a2ef097cbd6b907b6cbc24a2679ff9473d4f9dea688a81243"
     },
     {
       "path": "procedures/produce_an_episode_procedures_NN.md",
-      "sha256": "611f88367bdfad4aa910423e43c2ee377545d81dc4ef04b7c37e68ab3d309328"
+      "sha256": "26f9572fd1f5a500f8f90dc6704bbda386427d6d2a23636eed98040d7dcbbffe"
     },
     {
       "path": "procedures/produce_video_procedures_NN.md",
-      "sha256": "969500bc06081307ee6cc85356ef43bf426545286938e40e5da233a099148a27"
+      "sha256": "9c988e2f26392be42359f3b503acba0ff16862a5b5e0380140ae20b721b4738a"
     },
     {
       "path": "procedures/set_up_the_domain_procedures_NN.md",
-      "sha256": "8935b6c4ab5ecca4a0844123416d4ef4df5f04c637de6a95df5ab038dfa91a70"
+      "sha256": "e96cb62e6c9899f3ab4120dfccbaaf7225f81ce419129af0f04a8eaf0743aca3"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "3856b35ecbffa0a7d13055e648a4751f1e665fbff3530d1ea290039421792f76"
+      "sha256": "4e9e213f7103192871e285256f13e17da1cea81d025787e2df54f47619793877"
     },
     {
       "path": "samples/sample-chrome_NN.md",
@@ -209,7 +209,11 @@
     },
     {
       "path": "skills/nn-conntent/SKILL.md",
-      "sha256": "28adf66222b4509985f993f3f523485024a26e5558bc7eb7cfe47eee6db4d97e"
+      "sha256": "07f0b268e0d2791a177bdb316e63969613972ba4a83746837ca52c88357d3e87"
+    },
+    {
+      "path": "skills/nn-conntent/core-mirror.lock.json",
+      "sha256": "5c086b98526842e4b7d5051191b5c0f55953ea5e959e37f9f9e29b86337bdaa5"
     },
     {
       "path": "skills/nn-conntent/package-lock.json",
@@ -217,7 +221,11 @@
     },
     {
       "path": "skills/nn-conntent/package.json",
-      "sha256": "e13bafbc1b164ca6cf358efb9208e8f24756a1fccb391e29b676cc6cf9dcb6be"
+      "sha256": "fc006ccd40bdd82870561c63a77bfa5e22a6e5c3f66c635ac64ad59169530ce2"
+    },
+    {
+      "path": "skills/nn-conntent/references/core-mirror-and-tests.md",
+      "sha256": "6a8fed8739bad6a6666ea8627729d18b26925806d336d73e3666bf2e78d56307"
     },
     {
       "path": "skills/nn-conntent/references/cost-guardrails.md",
@@ -256,6 +264,10 @@
       "sha256": "c8a73b71a11b97d2da9f034754405c09e5f05620e863f542063769eafa811ffd"
     },
     {
+      "path": "skills/nn-conntent/scripts/build-core-mirror.mjs",
+      "sha256": "0183edf1b8b9a1167b9976cd8f6edb8eeee2a17d47b5a3b3adc89c864e4cab23"
+    },
+    {
       "path": "skills/nn-conntent/scripts/build-field-registry.mjs",
       "sha256": "53a69329525e885c1bfb393d1399991267db7daf1d0282a1d761c4c9a67d5e39"
     },
@@ -266,6 +278,10 @@
     {
       "path": "skills/nn-conntent/scripts/check-whispercpp.mjs",
       "sha256": "e1686145d9c8a66ad78c08ec991b536dc383d2248305273f7f551450234ea686"
+    },
+    {
+      "path": "skills/nn-conntent/scripts/core-mirror/coNNtent.entry.ts",
+      "sha256": "c5c67ca09911a30ab7ede4b2abe3182586bc219121bca7243a159463e31d7a73"
     },
     {
       "path": "skills/nn-conntent/scripts/detect-state.mjs",
@@ -381,7 +397,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/field-registry.generated.json",
-      "sha256": "28203db597577dd2f64441db73264f302fb546349b806661d5beaab3c86be13d"
+      "sha256": "8ddf7ddf209bc505c87576dbfe39e4c641492f9c033345f3757a69061121a690"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/file-lock.mjs",
@@ -477,7 +493,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/qa.mjs",
-      "sha256": "e206ff741852c3b71b509dad02941990ef3aa5f5bcd3ef01bc8755c9c07eb174"
+      "sha256": "d3e8f84145045d032fd5d84f027a01efd5263838ce71f3054811745b4957bc40"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/render.mjs",
@@ -832,6 +848,10 @@
       "sha256": "c2b9dea91b34c6a26bf54827ebba1b73a22a8ab0b4165748cb2af6deb1fd4807"
     },
     {
+      "path": "skills/nn-conntent/test/core-mirror-builder.test.mjs",
+      "sha256": "350aa3a758e6bc442cc44c3ceb2dfc0144b567e7f480e2980d88a3ddb6a21a11"
+    },
+    {
       "path": "skills/nn-conntent/test/defaults-document.test.mjs",
       "sha256": "cb907e6bd2edda6a3910d38b404ab9614c6fac87ada37ec28fabc81bea20c994"
     },
@@ -934,6 +954,10 @@
     {
       "path": "skills/nn-conntent/test/gates-scene-reopen.test.mjs",
       "sha256": "5cdf4c0c265b5a9670b1ade708120fbe65becf768b1fd7e5935dd4669a636e6e"
+    },
+    {
+      "path": "skills/nn-conntent/test/gates-script-preview-isolation.test.mjs",
+      "sha256": "41080ea41d832dc0dc1b1ffb9133958f7a71897b08a62288867d9202f38a82b1"
     },
     {
       "path": "skills/nn-conntent/test/gates.test.mjs",
@@ -1212,6 +1236,10 @@
       "sha256": "dd9a65dab8930289e10524a987708b9d99b5739d4bf45ec3e958bdf500abff85"
     },
     {
+      "path": "skills/nn-conntent/test/qa-overlay-dense-real.test.mjs",
+      "sha256": "01e456accfc7619159b4f940295983ddd3a2689106ef1814c180799fcb7c4e19"
+    },
+    {
       "path": "skills/nn-conntent/test/qa-overlay-inconclusive.test.mjs",
       "sha256": "8e3cf6f6abc5f9e222f3fac4982d4560aa840b5d8f766bfd241882df58c05e65"
     },
@@ -1405,7 +1433,7 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "2780ca36f7cd3f623c09f904e632b0d7b9c9694987327373823f26a7984b0998"
+      "sha256": "4e7695db3b23d48bc6cdc4d8d86b658bf11b4de4200fc163197172f0df34b06a"
     },
     {
       "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md",
@@ -1444,12 +1472,8 @@
       "sha256": "ad5f2fc527a6bd1eff143f07ecd5b385b7ab5dc5f41f769bf339d8135c3a88a2"
     },
     {
-      "path": "tests/repo/scripts/core-mirrors/coNNtent.ts",
-      "sha256": "c5c67ca09911a30ab7ede4b2abe3182586bc219121bca7243a159463e31d7a73"
-    },
-    {
       "path": "tests/repo/scripts/dev/adopt-video-plan.mjs",
-      "sha256": "0d56ffffd914851eda38d5325f189ab130f8de1a7cf50fc2177b1f2b160120b6"
+      "sha256": "f655f42d1c4e62a4a8b71b22a304f14aa1c6c92400946dd6a7e370f934458aee"
     },
     {
       "path": "tests/repo/scripts/dev/adopt-video-plan.test.mjs",
@@ -1465,11 +1489,11 @@
     },
     {
       "path": "tests/repo/scripts/dev/validate-scope-golden.mjs",
-      "sha256": "808cf7a884c7e57a8238155f2e99af0826ba8e59837a2d413965f8f88147998a"
+      "sha256": "a04e07807c739d9cb459d2bfe5a6679fdd71ee43d4b9df30eefe3552d4111e06"
     },
     {
       "path": "tests/repo/scripts/generate-video-parameters-doc.mjs",
-      "sha256": "b0256df833bdfef71ce7ab94f5c62da85bcabba9353a1c36ec5ca9ee60d58cc8"
+      "sha256": "c24fa4be61514381e1c968e717522b189183dda73ae41f304f9ac725d953cbbe"
     },
     {
       "path": "tests/repo/scripts/generate-video-parameters-doc.test.mjs",
@@ -1477,7 +1501,7 @@
     },
     {
       "path": "tests/repo/test/blueprint-rename.test.mjs",
-      "sha256": "00114c180913574b010572366b1ea0b3d97a85b2b395782b6c02c876fa25b28e"
+      "sha256": "e55ff46ec20927753a58bf14b2508cd2c61ae15e1e4553f0475081b49fe366af"
     },
     {
       "path": "tests/repo/test/conntent-usage-procedure.test.mjs",
@@ -1485,7 +1509,7 @@
     },
     {
       "path": "tests/repo/test/console-conntent-view.test.mjs",
-      "sha256": "54953739b196b7dded95694c6cdc6e871ee12148fed2871616b1a87c2ea5aff1"
+      "sha256": "f5a556940c48ac5a3ac17e96e82672b7f27ec1541c5b96c1fdab356ea705636b"
     },
     {
       "path": "tests/repo/test/console-import-preview-gate.test.mjs",
@@ -1493,27 +1517,31 @@
     },
     {
       "path": "tests/repo/test/core-mirror-video-script.test.mjs",
-      "sha256": "03d87569a4e5f95a55979ec8f03c72bea81a42633be63ca5521538e4807b3d36"
+      "sha256": "b19b6cb174467adbb986de30e853d57c3064324632be5f0724ceff59e694838b"
     },
     {
       "path": "tests/repo/test/export-console-episodes.test.mjs",
-      "sha256": "a7693c6ba7af9a2cb62569266340ff984a93af7bd143fa8c4b1a9156d19b1f6d"
+      "sha256": "867dc826cf2578c7ef31db2be6d13cb09d4797d243bd49ba1601fa673f3190b3"
     },
     {
       "path": "tests/repo/test/export-console-hierarchical-ids.test.mjs",
-      "sha256": "cd539840ef20cdd78bd65782d9e9bca75a916284215b66554b563e08b3584772"
+      "sha256": "bea33004ef7291b0e775403128783a531e1f00dcf961a43865b99acef910a192"
     },
     {
       "path": "tests/repo/test/helpers/nn-mcp-session.mjs",
       "sha256": "34b2e3b7d1bf1c571103c32141762a0fbe596b1cac541742ec5900a543446b10"
     },
     {
+      "path": "tests/repo/test/helpers/toolchain.mjs",
+      "sha256": "0f863d0fa0574d8f09453efe7def822053180422c3989c0f69bf9d425cc7fe9d"
+    },
+    {
       "path": "tests/repo/test/p6-cleanroom-reauthoring.test.mjs",
-      "sha256": "422f041d65afc7d7bc3c8fcb5ba29a949ddc09a4a0bc875a51b8f281ece23fb7"
+      "sha256": "2c40c70d68f22e5f436f7d85e7b691f86fffc115248bd43b8a7f7fdc6389613a"
     },
     {
       "path": "tests/repo/test/p7-cleanroom-extraction.test.mjs",
-      "sha256": "d2b14a1257b087c7198ca397be5dca8a73667f459f056558328d812d1237828e"
+      "sha256": "29f2f61960aeb258e0ca89f366c215edcf192a44d349deb65c57635d8733ad67"
     },
     {
       "path": "tests/repo/test/video-script-contract-additions.test.mjs",
@@ -1521,7 +1549,7 @@
     },
     {
       "path": "tests/repo/test/video-script-no-retired-vocabulary.test.mjs",
-      "sha256": "77f2d8802ab06e1014f4de8f58dfb27ab0cc5934d3fd9192953ed1ae77dbd93c"
+      "sha256": "4937232dcf0944c02a3be464bce52d0167cd8214584cdc2abaaa5e28b31f236d"
     }
   ]
 }

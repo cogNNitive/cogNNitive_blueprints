@@ -1,4 +1,4 @@
-# coNNtent V_0-37-0
+# coNNtent V_0-37-1
 
 Plan, script and render video series as governed kNNowledge, from idea to delivered episode.
 
@@ -14,7 +14,7 @@ coNNtent models a series as kNNowledge: Series, Videos, Scenes and Layers with c
 
 Install the archive into a domaiNN with the cogNNitive skills manager:
 ```
-node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-37-0.zip
+node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-37-1.zip
 ```
 
 ## Usage
@@ -73,8 +73,10 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `samples/sample-voices_NN.md`
 - `samples/video-defaults_NN.md`
 - `skills/nn-conntent/SKILL.md`
+- `skills/nn-conntent/core-mirror.lock.json`
 - `skills/nn-conntent/package-lock.json`
 - `skills/nn-conntent/package.json`
+- `skills/nn-conntent/references/core-mirror-and-tests.md`
 - `skills/nn-conntent/references/cost-guardrails.md`
 - `skills/nn-conntent/references/folder-contract.md`
 - `skills/nn-conntent/references/motion-strategy.md`
@@ -84,9 +86,11 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `skills/nn-conntent/references/thumbnail-and-asset-pipeline.md`
 - `skills/nn-conntent/scripts/asset-cost-estimator.mjs`
 - `skills/nn-conntent/scripts/asset-synthesizer.mjs`
+- `skills/nn-conntent/scripts/build-core-mirror.mjs`
 - `skills/nn-conntent/scripts/build-field-registry.mjs`
 - `skills/nn-conntent/scripts/cache-manager.mjs`
 - `skills/nn-conntent/scripts/check-whispercpp.mjs`
+- `skills/nn-conntent/scripts/core-mirror/coNNtent.entry.ts`
 - `skills/nn-conntent/scripts/detect-state.mjs`
 - `skills/nn-conntent/scripts/ensure-hyperframes.mjs`
 - `skills/nn-conntent/scripts/hyperframes-render.mjs`
@@ -228,6 +232,7 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `skills/nn-conntent/test/console-picklists.test.mjs`
 - `skills/nn-conntent/test/console-preview-plan-hash.test.mjs`
 - `skills/nn-conntent/test/console-regen-shared-writer.test.mjs`
+- `skills/nn-conntent/test/core-mirror-builder.test.mjs`
 - `skills/nn-conntent/test/defaults-document.test.mjs`
 - `skills/nn-conntent/test/delivery.test.mjs`
 - `skills/nn-conntent/test/description.test.mjs`
@@ -254,6 +259,7 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `skills/nn-conntent/test/gate-snapshots.test.mjs`
 - `skills/nn-conntent/test/gates-governance.test.mjs`
 - `skills/nn-conntent/test/gates-scene-reopen.test.mjs`
+- `skills/nn-conntent/test/gates-script-preview-isolation.test.mjs`
 - `skills/nn-conntent/test/gates.test.mjs`
 - `skills/nn-conntent/test/governance-rules-doc.test.mjs`
 - `skills/nn-conntent/test/guard-hardening.test.mjs`
@@ -323,6 +329,7 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `skills/nn-conntent/test/provider-credential-refusal.test.mjs`
 - `skills/nn-conntent/test/provider-routing.test.mjs`
 - `skills/nn-conntent/test/prune-duplicates.test.mjs`
+- `skills/nn-conntent/test/qa-overlay-dense-real.test.mjs`
 - `skills/nn-conntent/test/qa-overlay-inconclusive.test.mjs`
 - `skills/nn-conntent/test/qa-overlay-presence.test.mjs`
 - `skills/nn-conntent/test/qa-overlay-watermark.test.mjs`
@@ -381,7 +388,6 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/innteresante/innteresante_coNNtent_NN.md`
 - `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/villabotijos-today/assets/boa-constrictor-suelta/boa-constrictor-suelta_coNNtent_NN.md`
 - `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/villabotijos-today/villabotijos-today_coNNtent_NN.md`
-- `tests/repo/scripts/core-mirrors/coNNtent.ts`
 - `tests/repo/scripts/dev/adopt-video-plan.mjs`
 - `tests/repo/scripts/dev/adopt-video-plan.test.mjs`
 - `tests/repo/scripts/dev/lib/series-values.mjs`
@@ -397,6 +403,7 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `tests/repo/test/export-console-episodes.test.mjs`
 - `tests/repo/test/export-console-hierarchical-ids.test.mjs`
 - `tests/repo/test/helpers/nn-mcp-session.mjs`
+- `tests/repo/test/helpers/toolchain.mjs`
 - `tests/repo/test/p6-cleanroom-reauthoring.test.mjs`
 - `tests/repo/test/p7-cleanroom-extraction.test.mjs`
 - `tests/repo/test/video-script-contract-additions.test.mjs`
