@@ -1,16 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { JSDOM } from 'jsdom'
+// jsdom is a dev dependency of the cogNNitive checkout, not of this bluepriNNt.
+const { JSDOM } = await import('jsdom').catch(() => ({}))
+import { uiKitPath, MISSING_CONSOLE } from './helpers/console-assets.mjs'
 import registry from '../scripts/lib/field-registry.generated.json' with { type: 'json' }
 
+const UI_KIT = uiKitPath()
+const skip = !UI_KIT ? MISSING_CONSOLE : !JSDOM ? 'jsdom is not installed' : false
 const source = readFileSync(new URL('../../../assets/console-view-conntent.js', import.meta.url), 'utf8')
 
 function fixture({ emptyEpisode = false, outputs = null } = {}) {
   const dom = new JSDOM('<div id="view"></div>', { runScripts: 'outside-only' })
   const { window } = dom
   window.HTMLMediaElement.prototype.pause = function () {}
-  window.eval(readFileSync(new URL('../../../../console/ui-kit.js', import.meta.url), 'utf8'))
+  window.eval(readFileSync(UI_KIT, 'utf8'))
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); this.dispatchEvent(new window.Event('close')) }
   const views = []
@@ -63,7 +67,7 @@ function openEpisodeTwo(container) {
   return container.querySelectorAll('[data-nn-episode-config]')
 }
 
-test('dashboard selects an episode, filters the list and exposes scene media', () => {
+test('dashboard selects an episode, filters the list and exposes scene media', { skip }, () => {
   const { container, dom } = fixture()
   assert.match(container.textContent, /Your production at a glance/)
   assert.equal(container.querySelector('[data-nn-section="episode"]').hidden, true)
@@ -91,7 +95,7 @@ test('dashboard selects an episode, filters the list and exposes scene media', (
   dom.window.close()
 })
 
-test('a review proposal updates only its episode and appears in shared Changes', () => {
+test('a review proposal updates only its episode and appears in shared Changes', { skip }, () => {
   const { container, drafts, listeners, mounted, dom } = fixture()
   click(container, 'Episodes')
   const rows = container.querySelectorAll('.nn-pipeline-workspace > section .nn-pipeline-row')
@@ -111,7 +115,7 @@ test('a review proposal updates only its episode and appears in shared Changes',
   dom.window.close()
 })
 
-test('lightbox plays the scene video even when a still exists', () => {
+test('lightbox plays the scene video even when a still exists', { skip }, () => {
   const { container, dom } = fixture()
   container.querySelector('[data-nn-media-open]').click()
   const lightbox = dom.window.document.querySelector('.nn-lightbox')
@@ -122,7 +126,7 @@ test('lightbox plays the scene video even when a still exists', () => {
   dom.window.close()
 })
 
-test('every declared scene, layer and episode field is reachable, including unset fields', () => {
+test('every declared scene, layer and episode field is reachable, including unset fields', { skip }, () => {
   const { container, dom } = fixture()
   for (const concept of ['Scene', 'Layer', 'Video']) {
     const settings = container.querySelector('[data-nn-settings="' + concept + '"]')
@@ -146,7 +150,7 @@ test('every declared scene, layer and episode field is reachable, including unse
   dom.window.close()
 })
 
-test('scalar, list and layer edits target their own elements in the shared store', () => {
+test('scalar, list and layer edits target their own elements in the shared store', { skip }, () => {
   const { container, dom, drafts } = fixture()
   const episode = container.querySelector('[data-nn-settings="Video"]')
   const scene = container.querySelector('[data-nn-settings="Scene"]')
@@ -179,7 +183,7 @@ test('scalar, list and layer edits target their own elements in the shared store
   dom.window.close()
 })
 
-test('declared list editors preserve arrays, allow clearing, and reject new invalid options', () => {
+test('declared list editors preserve arrays, allow clearing, and reject new invalid options', { skip }, () => {
   const { container, dom, drafts } = fixture()
   const settings = container.querySelector('[data-nn-settings="Video"]')
   click(settings, 'Edit review_gates')
@@ -196,7 +200,7 @@ test('declared list editors preserve arrays, allow clearing, and reject new inva
   dom.window.close()
 })
 
-test('an episode without scenes still exposes its own configuration', () => {
+test('an episode without scenes still exposes its own configuration', { skip }, () => {
   const { container, dom } = fixture({ emptyEpisode: true })
   const card = container.querySelector('[data-nn-episode-config="one"]')
   const config = card.querySelector('[data-nn-subsection="config"]')
@@ -207,7 +211,7 @@ test('an episode without scenes still exposes its own configuration', () => {
 })
 
 
-test('hierarchy nests the same editable episode cards under series and preserves layout state', () => {
+test('hierarchy nests the same editable episode cards under series and preserves layout state', { skip }, () => {
   const { container, dom } = fixture()
   const cards = [...container.querySelectorAll('[data-nn-episode-config]')]
   click(container, 'Hierarchy')
@@ -234,7 +238,7 @@ test('hierarchy nests the same editable episode cards under series and preserves
   dom.window.close()
 })
 
-test('the episode lists every output format, primary first, with its own QA verdict', () => {
+test('the episode lists every output format, primary first, with its own QA verdict', { skip }, () => {
   const { container } = fixture({ outputs: [
     { format: '1920x1080', file: 'one_1920x1080.mp4', path: 'series/s/episodes/one/one_1920x1080.mp4', qa: 'passed' },
     { format: '1080x1920', file: 'one_1080x1920.mp4', path: null, qa: 'failed' },
@@ -251,7 +255,7 @@ test('the episode lists every output format, primary first, with its own QA verd
 // A verdict authorises the content that will exist once the changeset is applied, and the
 // hash the payload published describes the scene on disk. Editing a scene and approving it
 // in one draft therefore signed the pre-edit hash and produce refused the episode.
-test('a scene edited in the same draft gets no verdict: the published hash predates the edit', () => {
+test('a scene edited in the same draft gets no verdict: the published hash predates the edit', { skip }, () => {
   const { container, drafts, dom } = fixture()
   const cards = openEpisodeTwo(container)
   const narration = cards[1].querySelector('[data-nn-scene-narration]')
@@ -266,7 +270,7 @@ test('a scene edited in the same draft gets no verdict: the published hash preda
   dom.window.close()
 })
 
-test('a layer or episode edit blocks the verdict; another scene edit does not', () => {
+test('a layer or episode edit blocks the verdict; another scene edit does not', { skip }, () => {
   const seeded = (draft) => {
     const view = fixture()
     view.drafts.push(draft)

@@ -12,7 +12,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { VERDICT_ORIGINS } from './gates.mjs';
 
 const require = createRequire(import.meta.url);
 const { parseChangeset, writeProposedChangeset, executeChangesetApply } = require('./nn-core.generated.cjs');
@@ -114,8 +113,8 @@ export async function applyPendingHumanChangesets(rootDir, { modelId = null } = 
     }
     if (doc.frontmatter?.status !== 'proposed') continue;
     if (doc.frontmatter.author_kind !== 'human') continue;
-    // A delegated chat approval is applied on the human's behalf; a console save is applied too.
-    if (!VERDICT_ORIGINS.includes(doc.frontmatter.origin)) continue;
+    // Any human origin is handed to the engine, which applies it only when the domaiNN's
+    // `review_origins` lists it (and a console changeset only with a valid seal).
     if (modelId) {
       const models = targetModelsOf(doc);
       const own = String(modelId).toLowerCase();

@@ -26,8 +26,8 @@
     },
     {
       "name": "coNNtent",
-      "version": "V_0-36-0",
-      "digest": "sha256:7c2b0c7f83ede2040fc844928b431ef731bc2efbd1f1dd60a42a7aba530c27c0",
+      "version": "V_0-37-0",
+      "digest": "sha256:ccdeffe0776ee93edd807605be411f2abf6ba9d7b71d24feaead7b7b79787650",
       "description": "coNNtent App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent/versions.json"

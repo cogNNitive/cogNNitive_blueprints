@@ -21,6 +21,7 @@ import { readEpisode } from '../scripts/lib/episode.mjs'
 import { isAvatarLayer } from '../scripts/lib/avatar-jobs.mjs'
 import { loadCascadeBags, withScriptPresets } from '../scripts/lib/video-scope.mjs'
 import { scriptSubjectsForEpisode } from '../scripts/lib/review-subject.mjs'
+import { writeSealedChangeset } from './helpers/console-seal.mjs'
 
 for (const k of ['WAVESPEED_API_KEY', 'REPLICATE_API_TOKEN', 'TTS_PROVIDER', 'MEDIA_PROVIDER'])
   delete process.env[k]
@@ -212,7 +213,7 @@ gate:: ${gate}
 verdict:: ${verdict}
 reviewed_hash:: ${hash}${planHash ? `\nplan_hash:: ${planHash}` : ''}${notes ? `\nnotes:: ${notes}` : ''}
 `
-  fs.writeFileSync(path.join(ws.root, 'changes', 'ws_ana_1_changes_NN.md'), doc, 'utf8')
+  writeSealedChangeset(ws.root, path.join(ws.root, 'changes', 'ws_ana_1_changes_NN.md'), doc)
   return hash
 }
 
@@ -413,7 +414,8 @@ test('produce writes the e_description.md chapter block and never overwrites an 
 test('produce applies a pending human console changeset before it reads the episode', async () => {
   const ws = workspace(episodeDoc({ status: 'draft', review: 'skip' }))
   try {
-    fs.writeFileSync(
+    writeSealedChangeset(
+      ws.root,
       path.join(ws.root, 'changes', 'ws_ana_1_changes_NN.md'),
       `---
 spec_version: "V_0-4-0"
@@ -441,7 +443,6 @@ target:: s/e@e&title
 to:: Console title
 evidence:: decision
 `,
-      'utf8',
     )
     const result = await produce({
       episodePath: ws.scriptPath,

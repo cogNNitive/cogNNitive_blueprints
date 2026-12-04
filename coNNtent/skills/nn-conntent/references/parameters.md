@@ -33,6 +33,8 @@ Legend: ● can be written at this scope, · cannot.
 | `delivered_version` | string | — | · | · | · | · | ● | · | · | · | · | · | · | · |
 | `thumbnail` | image | — | · | · | · | · | ● | · | · | · | · | · | · | · |
 | `translation_of` | string | — | · | · | · | · | ● | · | · | · | · | · | · | · |
+| `narration_mode` | select | `literal`, `adapted` | · | · | · | · | ● | · | · | · | · | · | · | · |
+| `source` | string | — | · | · | · | · | ● | · | · | · | · | · | · | · |
 | `kind` | select | — | · | · | · | · | · | ● | · | · | · | · | · | · |
 | `review` | select | `approved`, `needs-change` | · | · | · | · | · | ● | · | · | · | · | · | · |
 | `role` | string | — | · | · | ● | · | · | · | · | · | · | · | · | · |
@@ -70,6 +72,10 @@ Legend: ● can be written at this scope, · cannot.
 | `exit_animation` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
 | `z_index` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
 | `loop` | boolean | — | · | · | · | · | · | · | ● | · | · | · | · | · |
+| `camera` | select | `dolly-in`, `pull-back`, `pan-left`, `ken-burns` | · | · | · | · | · | · | ● | · | · | · | · | · |
+| `camera_intensity` | select | `low`, `medium`, `high` | · | · | · | · | · | · | ● | · | · | · | · | · |
+| `motion` | select | `i2v` | · | · | · | · | · | · | ● | · | · | · | · | · |
+| `video_model` | string | — | · | · | · | · | · | · | ● | · | · | · | · | · |
 | `avatar_model` | string | — | ● | ● | · | ● | ● | ● | ● | · | · | · | · | · |
 | `avatar_resolution` | string | — | ● | ● | · | ● | ● | ● | ● | · | · | · | · | · |
 | `fit` | select (multi) | — | ● | ● | · | ● | ● | ● | ● | · | · | · | · | · |
@@ -84,6 +90,7 @@ Legend: ● can be written at this scope, · cannot.
 | `daily_budget` | number | — | ● | · | · | · | · | · | · | · | · | · | · | · |
 | `output_formats` | select (multi) | — | ● | ● | · | · | ● | · | · | · | · | · | · | · |
 | `review_gates` | select (multi) | `script`, `preview` | ● | ● | · | · | ● | · | · | · | · | · | · | · |
+| `review_origins` | select (multi) | `console`, `chat` | ● | ● | · | · | ● | · | · | · | · | · | · | · |
 | `captions` | select | `off`, `words`, `lines` | ● | ● | · | · | ● | · | · | · | · | · | · | · |
 | `caption_model` | string | — | ● | ● | · | · | ● | · | · | · | · | · | · | · |
 | `thumbnail_formats` | select (multi) | — | ● | ● | · | · | ● | · | · | · | · | · | · | · |
@@ -107,6 +114,7 @@ Legend: ● can be written at this scope, · cannot.
 | `resolutions` | select (multi) | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price` | number | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `prices_by_resolution` | select (multi) | — | · | · | · | · | · | · | · | · | · | · | ● | · |
+| `min_billed_seconds` | number | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price_unit` | select | `per_1k_chars`, `per_image`, `per_second` | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price_date` | string | — | · | · | · | · | · | · | · | · | · | · | ● | · |
 | `price_source` | select | `blueprint`, `invoice` | · | · | · | · | · | · | · | · | · | · | ● | · |
@@ -175,6 +183,18 @@ For a translation episode, the slug of the original (`<slug>` in the same series
 
 Settable at: `Video`.
 
+### `narration_mode`
+
+Whether the episode narration is the `source` text verbatim (`literal`: the words are not rewritten, shortened or completed) or written from it (`adapted`). In both modes the opening hook is an authored introduction of at most the kind's `max_duration`, and it MAY be written even in `literal` mode. Asked once when the episode is created; Video-only record field.
+
+Settable at: `Video`.
+
+### `source`
+
+The citable source the narration comes from: the `nn-sources` source path (with its sidecar) and, for a page that lists several entries, the entry the person confirmed (`<source path>#<entry>`). Required when `narration_mode:: literal`. Video-only record field.
+
+Settable at: `Video`.
+
 ### `kind`
 
 Name of a Scene Kind declared by the Series, or the reserved value `Libre`. Required on every V_0-15-0 Scene; the engine validates it against the Series and offers no static options. A `Libre` scene takes no kind rules, presets or chrome, so it renders with no watermark, CTA, bumper or music.
@@ -201,7 +221,7 @@ Settable at: `Scene Kind`.
 
 ### `max_duration`
 
-Maximum duration of a scene of this kind, in seconds. Compared with the estimate before spend and with the measured duration after TTS; an overrun is a warning, never a stop.
+Maximum duration of a scene of this kind, in seconds. Compared by `compile` with the estimate before spend and with the measured duration after TTS. An overrun is a warning (`max-duration-exceeded`), except when the budget depends on it: a scene over its limit that carries a per-second billed Layer (an `avatar`, or a `media` Layer with `motion:: i2v` that does not loop) is an error (`max-duration-billed`) before anything is spent.
 
 Settable at: `Scene Kind`.
 
@@ -393,7 +413,31 @@ Settable at: `Layer`.
 
 ### `loop`
 
-For a `media` Layer whose asset is a video: when `true`, loops the video to span the scene duration instead of ending early. Optional; ignored by non-video Layers.
+For a `media` Layer whose asset is a video: when `true`, loops the video to span the scene duration instead of ending early. With `motion:: i2v` it also fits the generated clip to the narration: one short clip (at most 5 s) is requested and looped over the scene, instead of paying for the whole scene length. Optional; ignored by non-video Layers.
+
+Settable at: `Layer`.
+
+### `camera`
+
+For a `media` Layer: a camera move the engine renders over the whole scene on the Layer's still (`dolly-in` pushes in, `pull-back` pulls out, `pan-left` travels left, `ken-burns` drifts and zooms). The move is a render-time tween on the cached image, never baked into the asset, so regenerating the still from `prompt::` keeps the move and costs nothing extra. The still always covers its box. Unlike `enter_animation`/`exit_animation`, which move the Layer box, it moves the content. Any other Layer type declaring it is an error. Optional.
+
+Settable at: `Layer`.
+
+### `camera_intensity`
+
+Strength of the `camera` move: `low` is half of `medium`, `high` one and a half times it (`dolly-in` at `medium` ends at 1.15x). Default `medium`; requires `camera`. Optional.
+
+Settable at: `Layer`.
+
+### `motion`
+
+For a `media` Layer: `i2v` animates the Layer's still (its `asset::` image, or the image its `prompt::` generates) into a video clip with `video_model`. It is a billable per-second call: `compile` prices it from the catalog (a Model with `capability:: video`) and registers it with the spend guard plan, so the budget gate counts it before anything is spent, and it is synthesized only through the guarded path (spend guard and ledger), never by a direct provider call. An unpriced `video_model` is refused. Combine with `loop:: true` to fit a short clip to the narration. Any other Layer type declaring it is an error. Optional.
+
+Settable at: `Layer`.
+
+### `video_model`
+
+Catalog Model id (`api_id`) of the image-to-video Model a `motion:: i2v` Layer uses; required with `motion:: i2v` and an error without it.
 
 Settable at: `Layer`.
 
@@ -478,6 +522,12 @@ Settable at: `Video`, `Series`, `Video Defaults`.
 ### `review_gates`
 
 The gates that stop the run before spend, in order. Defaults to `[script, preview]`. Replaces the retired single script-review flag.
+
+Settable at: `Video`, `Series`, `Video Defaults`.
+
+### `review_origins`
+
+The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console]`: only a sealed console export opens a gate. Adding `chat` lets the user confirm a gate in the conversation; the agent then writes the verdict with `author_kind: human`, `origin: chat` and `reviewer: chat:<name>`, carrying the `reviewed_hash` the user reviewed. A chat verdict carries no console seal, so it rests on the user's word.
 
 Settable at: `Video`, `Series`, `Video Defaults`.
 
@@ -597,12 +647,7 @@ Settable at: `Model`.
 
 ### `request_map`
 
-Optional keyed list (`input=field`) that renames the engine's request inputs to the Model's own request fields.
-
-- Avatar Models (inputs `image`, `audio`, `resolution`, `prompt`): only the mapped inputs are sent. With no `request_map` the body is the default `{image, audio, resolution}`, plus `prompt` when one resolves.
-- TTS Models (inputs `text`, `voice_id`, `speed`, `language`, `emotion`; for example `[language=language_boost]`): rename only. A mapped input is sent under its new field name; every unmapped input keeps its engine name.
-
-A map that names an input the engine does not produce for that capability fails when the request is built, before the provider is called.
+Optional keyed list (`input=field`) that renames the engine's request inputs to the Model's own request fields. Avatar Models (inputs `image`, `audio`, `resolution`, `prompt`): only the mapped inputs are sent; with no `request_map` the body is the default `{image, audio, resolution}` plus `prompt` when one resolves. TTS Models (inputs `text`, `voice_id`, `speed`, `language`, `emotion`, for example `[language=language_boost]`): rename only, so a mapped input is sent under its new field name and every unmapped input keeps its engine name. A map that names an input the engine does not produce for that capability fails when the request is built, before the provider is called.
 
 Settable at: `Model`.
 
@@ -621,6 +666,12 @@ Settable at: `Model`.
 ### `prices_by_resolution`
 
 Optional keyed list of per-resolution unit prices (`resolution=price`, for example `[480p=0.02, 768p=0.04]`) in the domaiNN's single currency and `price_unit`. When present, the resolved `avatar_resolution` selects its matching entry; otherwise `price` applies.
+
+Settable at: `Model`.
+
+### `min_billed_seconds`
+
+Optional provider minimum billing for a `per_second` Model: a shorter call is billed as this many seconds. Estimates bill `max(ceil(seconds), min_billed_seconds)`. Declare it only when the provider quote or invoice shows the minimum.
 
 Settable at: `Model`.
 

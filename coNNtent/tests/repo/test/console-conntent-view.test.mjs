@@ -228,6 +228,54 @@ test('a scene card shows its still, audio, layers and field origins', () => {
   assert.ok(scene.querySelector('[data-nn-edit-setting="kind"]'), 'local fields are editable too')
 })
 
+test('scene cards use a clear single-open accordion and expose settings and layers in tabs', () => {
+  const { document } = bootConntent()
+  const scene = document.querySelector('[data-nn-scene="one"]')
+  const toggle = scene.querySelector('[data-nn-scene-toggle]')
+  const body = scene.querySelector('.nn-scene-body')
+
+  assert.equal(toggle.tagName, 'BUTTON')
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+  assert.equal(body.hidden, true, 'scene details start collapsed')
+  const compactThumb = toggle.querySelector('[data-nn-scene-thumb]')
+  assert.ok(compactThumb, 'the collapsed scene shows its media thumbnail')
+  assert.equal(toggle.firstElementChild, compactThumb, 'the thumbnail precedes the scene name')
+  assert.equal(
+    compactThumb.querySelector('img').getAttribute('src'),
+    'series/s/episodes/e/media/one.png',
+    'the collapsed thumbnail uses the scene still',
+  )
+  assert.equal(
+    body.querySelector('[data-nn-media-open] img').getAttribute('src'),
+    compactThumb.querySelector('img').getAttribute('src'),
+    'the expanded scene keeps the same media',
+  )
+
+  toggle.click()
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true')
+  assert.equal(body.hidden, false, 'the selected scene details open')
+
+  const tabs = Array.from(scene.querySelectorAll('[role="tab"]'))
+  assert.deepEqual(tabs.map((tab) => tab.textContent), ['Content', 'Y', 'Layers'])
+  assert.ok(scene.querySelector('[data-nn-tab-panel="settings"] [data-nn-settings="Scene"]'))
+  assert.ok(scene.querySelector('[data-nn-tab-panel="layers"] [data-nn-layer="one-bg"]'))
+})
+
+test('a scene video also appears as a compact thumbnail while collapsed', () => {
+  const viewData = JSON.parse(JSON.stringify(VIEW_DATA))
+  const sceneData = viewData.tree.series[0].episodes[0].scenes[0]
+  sceneData.still = null
+  sceneData.video = 'series/s/episodes/e/media/one.mp4'
+  const { document } = bootConntent({ viewData })
+  const scene = document.querySelector('[data-nn-scene="one"]')
+  const toggle = scene.querySelector('[data-nn-scene-toggle]')
+  const thumbnail = toggle.querySelector('[data-nn-scene-thumb] video')
+
+  assert.ok(thumbnail, 'a video scene shows a video thumbnail')
+  assert.equal(thumbnail.getAttribute('src'), sceneData.video)
+  assert.equal(thumbnail.hasAttribute('controls'), false, 'the compact video stays non-interactive')
+})
+
 test('approving a scene writes a review_gate verdict with the payload hash', () => {
   const booted = bootConntent()
   const scene = booted.document.querySelector('[data-nn-scene="one"]')

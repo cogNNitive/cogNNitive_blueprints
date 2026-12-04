@@ -369,6 +369,84 @@
 .nn-scene-script .nn-scene-header {
   cursor: default;
 }
+.nn-pipeline-dashboard .nn-scene-card {
+  margin: 16px 16px 20px;
+  border: 1px solid var(--nn-border, rgba(148, 163, 184, 0.4));
+  border-left: 3px solid var(--nn-accent, #2563eb);
+  border-radius: 10px;
+  background: var(--nn-surface, #fff);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.nn-pipeline-dashboard .nn-scene-header {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.nn-pipeline-dashboard .nn-scene-thumb {
+  display: block;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--nn-border, rgba(148, 163, 184, 0.4));
+  border-radius: 6px;
+  background: var(--nn-surface-muted, #f1f5f9);
+}
+.nn-pipeline-dashboard .nn-scene-thumb img,
+.nn-pipeline-dashboard .nn-scene-thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nn-pipeline-dashboard .nn-scene-header .nn-chevron {
+  display: inline-block;
+  transition: transform 120ms ease;
+  transform: rotate(-90deg);
+}
+.nn-pipeline-dashboard .nn-scene-header[aria-expanded='true'] .nn-chevron {
+  transform: rotate(0);
+}
+.nn-pipeline-dashboard .nn-scene-header:focus-visible,
+.nn-pipeline-dashboard .nn-scene-tab:focus-visible {
+  outline: 2px solid var(--nn-accent, #2563eb);
+  outline-offset: -2px;
+}
+.nn-pipeline-dashboard .nn-scene-body {
+  display: block;
+  padding: 0 12px 12px;
+}
+.nn-pipeline-dashboard .nn-scene-body[hidden],
+.nn-pipeline-dashboard .nn-scene-panel[hidden] {
+  display: none !important;
+}
+.nn-scene-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--nn-border, rgba(148, 163, 184, 0.35));
+}
+.nn-scene-tab {
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted, #64748b);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.nn-scene-tab[aria-selected='true'] {
+  border-bottom-color: var(--nn-accent, #2563eb);
+  color: var(--nn-accent, #2563eb);
+  font-weight: 700;
+}
+.nn-scene-panel {
+  min-width: 0;
+  padding-top: 2px;
+}
+.nn-scene-panel > .nn-form-section:first-child {
+  margin-top: 4px;
+}
 .nn-scene-narration {
   white-space: pre-wrap;
 }

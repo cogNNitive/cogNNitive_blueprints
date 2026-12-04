@@ -14,7 +14,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { collect } from '../../../assets/console-view-conntent.data.mjs';
-import { writeConsole } from '../../../../../../../scripts/export-console.mjs';
+import { loadWriteConsole, MISSING_CONSOLE } from './helpers/console-assets.mjs';
+
+const writeConsole = await loadWriteConsole();
+const skip = writeConsole ? false : MISSING_CONSOLE;
 
 const EPISODES = 50;
 const SCENES = 4;
@@ -108,7 +111,7 @@ function workspace() {
   return { root, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
 }
 
-test('a 50-episode domaiNN exports a console under 5.5 MB, with no media bytes in it', async () => {
+test('a 50-episode domaiNN exports a console under 5.5 MB, with no media bytes in it', { skip }, async () => {
   const ws = workspace();
   try {
     const data = await collect({ rootDir: ws.root });

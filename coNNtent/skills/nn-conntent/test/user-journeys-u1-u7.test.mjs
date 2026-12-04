@@ -33,6 +33,7 @@ import { normalizeModelId } from '../scripts/lib/video-guard.mjs'
 import { loadGuardWithVoices } from '../scripts/lib/guard-config.mjs'
 import { resolve as cascadeResolve } from '../scripts/lib/cascade.mjs'
 import { computePlanHash } from '../scripts/lib/plan.mjs'
+import { writeSealedChangeset } from './helpers/console-seal.mjs'
 
 for (const k of ['WAVESPEED_API_KEY', 'REPLICATE_API_TOKEN', 'TTS_PROVIDER', 'MEDIA_PROVIDER']) {
   delete process.env[k]
@@ -257,7 +258,7 @@ reviewer: TestReviewer
 
 ${changeBlocks}
 `
-  fs.writeFileSync(path.join(root, 'changes', filename), content, 'utf8')
+  writeSealedChangeset(root, path.join(root, 'changes', filename), content)
 }
 
 function buildEpisodeContent({
@@ -294,9 +295,7 @@ kind:: Libre
 
 Hello and welcome to user journey demonstration scene one.
 
-# NN Layer
-
-## NN Layer: Presenter One
+### NN Layer: Presenter One
 type:: avatar
 asset:: media/face1.png
 
@@ -308,9 +307,7 @@ kind:: Libre
 
 ${scene2Narration}
 
-# NN Layer
-
-## NN Layer: Presenter Two
+### NN Layer: Presenter Two
 type:: avatar
 asset:: media/face2.png
 `
@@ -823,9 +820,7 @@ kind:: Libre
 
 Autopilot scene one without manual review gates.
 
-# NN Layer
-
-## NN Layer: Presenter One
+### NN Layer: Presenter One
 type:: avatar
 asset:: media/face1.png
 
@@ -837,9 +832,7 @@ kind:: Libre
 
 Autopilot scene two ending without stops.
 
-# NN Layer
-
-## NN Layer: Presenter Two
+### NN Layer: Presenter Two
 type:: avatar
 asset:: media/face2.png
 `

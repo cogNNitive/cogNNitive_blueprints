@@ -24,3 +24,10 @@ export {
   resolveConsoleModulePath,
 } from '../../iNNfo/packages/nn-core/src/console/locate-writer.js'
 export { writeProposedChangeset } from '../../iNNfo/packages/nn-mcp/src/tools/propose-changeset.js'
+// Console provenance: the engine refuses an unsealed human console changeset, so the
+// skill's tests seal their fixtures with the same primitives the console uses.
+export {
+  CONSOLE_SECRET_FILE,
+  computeConsoleChangesetSeal,
+  deriveConsoleNonce,
+} from '../../iNNfo/packages/nn-core/src/console/provenance.js'

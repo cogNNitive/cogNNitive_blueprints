@@ -232,3 +232,23 @@ test('the estimate discloses the derived image size and the nearest-size fallbac
   assert.match(md, /derived from the primary format 1920x1080/);
   if (est.imageSizing.nearest) assert.match(md, /nearest supported size/);
 });
+
+test('a dry-run of a billable uncached image skips it without building a provider request', async () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'img-size-dry-')));
+  const calls = [];
+  const fetch = async (url) => {
+    calls.push(String(url));
+    throw new Error('a dry run must not call the provider');
+  };
+  const guard = new SpendGuard({ config: structuredClone(DEFAULT_GUARD), root, dryRun: true, approval: () => ({ ok: true }) });
+  const cacheManager = new CacheManager({ baseDir: path.join(root, 'cache') });
+  const s = new AssetSynthesizer({ cacheManager, guard, env: { WAVESPEED_API_KEY: 'k' }, fetch, sleep: async () => {} });
+  try {
+    const r = await s.resolveMedia('a barn', { model: 'wavespeed-ai/z-image/turbo', size: '1344x768' }, { model: 'wavespeed-ai/z-image/turbo' });
+    assert.equal(r.assetPath, null);
+    assert.equal(r.dryRun, true);
+    assert.deepEqual(calls, []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -6,7 +6,7 @@ parent_spec:
   name: "iNNfo_V_0-7-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-7-0_NN.md"
 blueprint_name: "coNNtent"
-blueprint_version: "V_0-36-0"
+blueprint_version: "V_0-37-0"
 title: "coNNtent App"
 catalog: catalog/model-catalog_coNNtent_NN.md
 procedures:
@@ -540,6 +540,14 @@ type:: select
 multiple:: true
 options:: [script, preview]
 description:: The gates that stop the run before spend, in order. Defaults to `[script, preview]`. Replaces the retired single script-review flag.
+
+## NN Field Definition: review_origins
+concept:: [Video, Series, Video Defaults]
+scope:: video
+type:: select
+multiple:: true
+options:: [console, chat]
+description:: The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console]`: only a sealed console export opens a gate. Adding `chat` lets the user confirm a gate in the conversation; the agent then writes the verdict with `author_kind: human`, `origin: chat` and `reviewer: chat:<name>`, carrying the `reviewed_hash` the user reviewed. A chat verdict carries no console seal, so it rests on the user's word.
 
 ## NN Field Definition: captions
 concept:: [Video, Series, Video Defaults]

@@ -122,6 +122,7 @@ export const PLANNED_CONSUMERS = {
 /** Fields that are annotation by design: never engine input, so never a phantom. */
 export const IGNORED_BY_DESIGN = {
   tags: 'classification label read by the console and the docs, never by the engine',
+  review_origins: "verdict policy read by the cogNNitive engine's apply_change when it applies a review_gate verdict, never by this skill",
   narration_mode: 'episode authoring record (literal | adapted) read by the Plan an Episode procedure, never by the engine',
   source: 'episode authoring record naming the nn-sources source the narration comes from, read by Plan an Episode, never by the engine',
 };

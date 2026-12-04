@@ -1,4 +1,25 @@
-# coNNtent V_0-36-0
+# coNNtent V_0-37-0
+
+Plan, script and render video series as governed kNNowledge, from idea to delivered episode.
+
+## What it solves
+
+Producing a video series with AI tools scatters decisions across prompts, folders and one-off renders: voices, frames, presets and scene choices drift from episode to episode, costs are hard to predict, and nobody can tell which version was approved or why.
+
+## What it adds
+
+coNNtent models a series as kNNowledge: Series, Videos, Scenes and Layers with cascading defaults, Presets, Scene Kinds, Chrome, Characters and a Provider/Model/Voice catalog. Its embedded nn-conntent skill compiles an episode into a deterministic Composition Manifest, renders it headlessly with HyperFrames, estimates and guards provider costs, and runs QA gates. Every change reaches the domaiNN as a reviewed changeset, and the console adds a Pipeline view to follow each episode from idea to delivery.
+
+## Install
+
+Install the archive into a domaiNN with the cogNNitive skills manager:
+```
+node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-37-0.zip
+```
+
+## Usage
+
+Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, create a series, define its characters and frame, then plan and produce episodes. Each step ends in a proposed changeset that a person approves in the domaiNN console. The samples/ folder shows a small fictional series that exercises every concept and option of the specification.
 
 ## Contents
 
@@ -42,6 +63,14 @@
 - `procedures/produce_video_procedures_NN.md`
 - `procedures/set_up_the_domain_procedures_NN.md`
 - `procedures/usage_procedures_NN.md`
+- `samples/sample-chrome_NN.md`
+- `samples/sample-layers_NN.md`
+- `samples/sample-models_NN.md`
+- `samples/sample-presets_NN.md`
+- `samples/sample-providers_NN.md`
+- `samples/sample-scene-kinds_NN.md`
+- `samples/sample-scenes_NN.md`
+- `samples/sample-voices_NN.md`
 - `samples/video-defaults_NN.md`
 - `skills/nn-conntent/SKILL.md`
 - `skills/nn-conntent/package-lock.json`
@@ -230,6 +259,8 @@
 - `skills/nn-conntent/test/guard-hardening.test.mjs`
 - `skills/nn-conntent/test/guard-voices.test.mjs`
 - `skills/nn-conntent/test/helpers/blueprint-version.mjs`
+- `skills/nn-conntent/test/helpers/console-assets.mjs`
+- `skills/nn-conntent/test/helpers/console-seal.mjs`
 - `skills/nn-conntent/test/hyperframes-render.test.mjs`
 - `skills/nn-conntent/test/hyperframes-wrapper.test.mjs`
 - `skills/nn-conntent/test/image-cache-key.test.mjs`

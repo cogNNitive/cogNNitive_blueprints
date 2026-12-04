@@ -684,8 +684,31 @@ registerView({
           })[0]
           var gateState = gate ? gate.state : displayGate ? (currentGate ? 'open' : 'approved') : 'autopilot'
 
-          var sceneHead = el('div', 'nn-scene-header')
-          var titleGroup = el('div', 'nn-scene-title-group')
+          var sceneHead = el('button', 'nn-scene-header')
+          sceneHead.type = 'button'
+          sceneHead.setAttribute('data-nn-scene-toggle', '')
+          sceneHead.setAttribute('aria-expanded', 'false')
+          if (scene.still || scene.video) {
+            var sceneThumb = el('span', 'nn-scene-thumb')
+            sceneThumb.setAttribute('data-nn-scene-thumb', '')
+            sceneThumb.setAttribute('aria-hidden', 'true')
+            if (scene.still) {
+              var sceneThumbImage = doc.createElement('img')
+              sceneThumbImage.src = scene.still
+              sceneThumbImage.alt = ''
+              sceneThumbImage.loading = 'lazy'
+              sceneThumb.appendChild(sceneThumbImage)
+            } else {
+              var sceneThumbVideo = doc.createElement('video')
+              sceneThumbVideo.src = scene.video
+              sceneThumbVideo.muted = true
+              sceneThumbVideo.preload = 'metadata'
+              sceneThumbVideo.setAttribute('playsinline', '')
+              sceneThumb.appendChild(sceneThumbVideo)
+            }
+            sceneHead.appendChild(sceneThumb)
+          }
+          var titleGroup = el('span', 'nn-scene-title-group')
           titleGroup.appendChild(el('span', 'nn-scene-title', scene.slug + (scene.name ? ' · ' + scene.name : '')))
           var summary = scene.narration ? String(scene.narration).slice(0, 90) : 'No narration'
           titleGroup.appendChild(el('span', 'nn-scene-summary', summary))
@@ -700,10 +723,61 @@ registerView({
           sceneHead.appendChild(pill)
           if (scene.scriptHash) sceneHead.appendChild(badge('script ' + scene.scriptHash.slice(0, 8), 'nn-src-badge'))
           if (scene.previewHash) sceneHead.appendChild(badge('preview ' + scene.previewHash.slice(0, 8), 'nn-src-badge'))
+          sceneHead.appendChild(el('span', 'nn-chevron', '⌄'))
           sceneCard.appendChild(sceneHead)
 
-          var sceneBody = el('div', 'nn-scene-body is-open')
+          var sceneBody = el('div', 'nn-scene-body')
+          sceneBody.hidden = true
           sceneCard.appendChild(sceneBody)
+
+          var tabList = el('div', 'nn-scene-tabs')
+          tabList.setAttribute('role', 'tablist')
+          tabList.setAttribute('aria-label', 'Scene details for ' + (scene.name || scene.slug))
+          var scenePanels = {}
+          var sceneTabs = {}
+          ;[
+            { key: 'content', label: 'Content' },
+            { key: 'settings', label: 'Y' },
+            { key: 'layers', label: 'Layers' },
+          ].forEach(function (tab, index) {
+            var panel = el('section', 'nn-scene-panel')
+            panel.setAttribute('role', 'tabpanel')
+            panel.setAttribute('data-nn-tab-panel', tab.key)
+            panel.setAttribute('tabindex', '0')
+            panel.hidden = index !== 0
+            scenePanels[tab.key] = panel
+
+            var tabButton = el('button', 'nn-scene-tab', tab.label)
+            tabButton.type = 'button'
+            tabButton.setAttribute('role', 'tab')
+            tabButton.setAttribute('aria-selected', index === 0 ? 'true' : 'false')
+            tabButton.setAttribute('aria-controls', 'nn-scene-' + scene.slug + '-' + tab.key)
+            panel.id = 'nn-scene-' + scene.slug + '-' + tab.key
+            sceneTabs[tab.key] = tabButton
+            tabButton.addEventListener('click', function () {
+              Object.keys(scenePanels).forEach(function (key) {
+                var selected = key === tab.key
+                scenePanels[key].hidden = !selected
+                sceneTabs[key].setAttribute('aria-selected', selected ? 'true' : 'false')
+              })
+            })
+            tabList.appendChild(tabButton)
+          })
+          sceneBody.appendChild(tabList)
+          Object.keys(scenePanels).forEach(function (key) {
+            sceneBody.appendChild(scenePanels[key])
+          })
+
+          sceneHead.addEventListener('click', function () {
+            var shouldOpen = sceneBody.hidden
+            Array.prototype.forEach.call(scriptBox.querySelectorAll('[data-nn-scene-toggle]'), function (toggle) {
+              var otherCard = toggle.closest('[data-nn-scene]')
+              var otherBody = otherCard && otherCard.querySelector('.nn-scene-body')
+              var isSelected = otherCard === sceneCard
+              if (otherBody) otherBody.hidden = isSelected ? !shouldOpen : true
+              toggle.setAttribute('aria-expanded', isSelected && shouldOpen ? 'true' : 'false')
+            })
+          })
 
           // Media: a thumbnail that opens the console lightbox with the full image or a
           // playable video. Reuses nn-visual-card/nn-visual-thumb/nn-visual-details and
@@ -748,7 +822,7 @@ registerView({
             audio.setAttribute('data-nn-narration-audio', '')
             media.appendChild(audio)
           }
-          sceneBody.appendChild(media)
+          scenePanels.content.appendChild(media)
           thumb.addEventListener('click', function () {
             openLightbox(scene)
           })
@@ -764,7 +838,7 @@ registerView({
             if (scene.elementId) propose({ kind: 'correction', elementId: scene.elementId, field: 'description', proposed: narration.value })
           })
           nSection.appendChild(narration)
-          sceneBody.appendChild(nSection)
+          scenePanels.content.appendChild(nSection)
 
           // Layers as pills, and the values inherited from above the scene.
           if ((scene.layers || []).length > 0) {
@@ -782,12 +856,14 @@ registerView({
               lSection.appendChild(layerSettings)
             })
             lSection.appendChild(pills)
-            sceneBody.appendChild(lSection)
+            scenePanels.layers.appendChild(lSection)
+          } else {
+            scenePanels.layers.appendChild(el('p', 'empty-state', 'No layers in this scene.'))
           }
           var sceneSettings = labelled('Scene settings')
           sceneSettings.appendChild(renderSettings(scene, 'Scene', episode))
           if (scene.editable === false) sceneSettings.appendChild(el('p', 'text-xs text-base-content/60', 'Generated scene. Change its Scene Kind in the series configuration.'))
-          sceneBody.appendChild(sceneSettings)
+          scenePanels.settings.appendChild(sceneSettings)
 
           // Verdict: only for the current gate, and only while it is not approved.
           var verdictBox = el('div', 'nn-form-section nn-verdict-box')
@@ -836,7 +912,7 @@ registerView({
             verdictBox.appendChild(line2)
             if (gate && gate.notes) verdictBox.appendChild(el('p', 'nn-gate-notes', gate.notes))
           }
-          sceneBody.appendChild(verdictBox)
+          scenePanels.content.appendChild(verdictBox)
 
           scriptBox.appendChild(sceneCard)
         })
