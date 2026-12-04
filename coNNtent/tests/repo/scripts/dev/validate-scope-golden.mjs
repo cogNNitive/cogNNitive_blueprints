@@ -8,7 +8,11 @@
  *
  *   node scripts/dev/validate-scope-golden.mjs --elements [<video-domain-dir>] [--programas=<LC_programas-dir>]
  *
- * Local only, never run by CI (CI covers the reduced fixture, nn-core
+
+ * Two shapes are accepted: a legacy domain (two per-series procedure copies, adapted in the COPY) and an
+ * already-adopted domain such as tests/fixtures/video-golden (validated as is).
+ *
+ * Run as a test on the vendored fixture (validate-scope-golden.test.mjs); on a real domain it is local only (nn-core
  * `src/scope/golden.spec.ts`). The directory is COPIED to a temp folder; markers,
  * values documents and a slotted procedure are added to the COPY only, and the source
  * tree is hashed before and after to prove it was not touched. Uses the skill's own nn-core mirror
@@ -478,6 +482,11 @@ function stripNoise(text, names = false) {
 /** Naming-noise normalization used by every comparison below. */
 const normalize = (text) => stripNoise(text, true)
 
+// An already-adopted domain (the vendored reduced fixture, tests/fixtures/video-golden) carries the
+// single slotted procedure, the series markers and the expected composed text: validate it as is.
+const ADOPTED_PROC = 'procedures/draft-scene-visuals_procedures_NN.md'
+if (existsSync(join(work, ADOPTED_PROC))) validateAdopted()
+
 /** Longest-common-subsequence line diff -> alternating common lines and change hunks. */
 function diffLines(a, b) {
   const n = a.length
@@ -853,3 +862,104 @@ console.log(
   `\n${results.length - failed.length}/${results.length} assertions passed, ${findings.length} findings`,
 )
 process.exit(failed.length === 0 ? 0 : 1)
+
+// ---------------------------------------------------------------- adopted fixture
+
+/** Validates an already-adopted domain in the working copy, reports, cleans up and exits. */
+function validateAdopted() {
+  const floorDoc = { label: 'video-script', path: FLOOR_DOC }
+  const marker = (series) => `series/${series}/${series}_coNNtent_NN.md`
+  const episodes = (series) => {
+    const assets = join(work, 'series', series, 'assets')
+    return readdirSync(assets, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && existsSync(join(assets, e.name, `${e.name}_coNNtent_NN.md`)))
+      .map((e) => ({ slug: e.name, doc: `series/${series}/assets/${e.name}/${e.name}_coNNtent_NN.md` }))
+  }
+  const load = (path) => {
+    const found = core.findScopeChain(path)
+    if (!found.ok) throw new Error(`no chain for ${path}: ${found.code}`)
+    const base = core.loadChain(found.chain, { floorDoc })
+    if (!base.ok) throw new Error(`${base.code}: ${base.detail}`)
+    const { loaded, diagnostics } = core.loadScopeProcedures(found.chain, base.loaded)
+    return { chain: found.chain, loaded, diagnostics }
+  }
+  const one = (loaded, key, strategy = 'override') => {
+    const r = core.resolve(loaded, key, strategy)
+    if (!r.ok) throw new Error(`${key}: ${r.code}`)
+    return r
+  }
+  const sameJson = (x, y) => JSON.stringify(x) === JSON.stringify(y)
+  const compose = (body, bindings) =>
+    body.replace(/\{\{slot:([a-z_0-9]+)\}\}/g, (_, n) => {
+      const b = bindings[n]
+      if (!b || typeof b.value !== 'string') throw new Error(`slot ${n} not bound to text`)
+      return b.value
+    })
+  const expectedMusic = { innteresante: 'jazz.mp3', 'villabotijos-today': 'pasodoble-loop.m4a' }
+  const expectedVolume = { innteresante: 0.4, 'villabotijos-today': 0.06 }
+  const expectedVoice = { innteresante: 'LucasCervera02', 'villabotijos-today': 'Villabotijos01' }
+  const resolutions = []
+  for (const series of SERIES) {
+    const marked = read(work, marker(series))
+    check(`${series}: the series marker declares scope: true`, /^scope: true$/m.test(marked))
+    const eps = episodes(series)
+    check(`${series}: has at least one episode document`, eps.length > 0, `${eps.length} episodes`)
+    for (const ep of eps) {
+      const { chain, loaded, diagnostics } = load(join(work, ep.doc))
+      check(
+        `${series}/${ep.slug}: chain is [root, series] (the episode declares no scope marker)`,
+        sameJson(chain.links.map((l) => l.dir), ['', `series/${series}`]),
+      )
+      check(
+        `${series}/${ep.slug}: chain is not cut and the root is the working copy`,
+        chain.cutAt === null && chain.root === work,
+      )
+      check(`${series}/${ep.slug}: loaders raise no diagnostic`, diagnostics.length === 0, JSON.stringify(diagnostics))
+    }
+    const { loaded } = load(join(work, eps[0].doc))
+    const music = one(loaded, 'music')
+    const volume = one(loaded, 'music_volume')
+    const voice = one(loaded, 'voice_id')
+    const transition = one(loaded, 'transition')
+    resolutions.push(music, volume, voice, transition, one(loaded, 'absent_key'), one(loaded, 'components', 'union'))
+    check(`${series}: music resolves to ${expectedMusic[series]}`, baseName(music.value) === expectedMusic[series], `got ${music.value}`)
+    check(`${series}: music is supplied by the series marker`, music.explain.winner?.scope === `series/${series}`, JSON.stringify(music.explain.winner))
+    check(`${series}: music_volume resolves to ${expectedVolume[series]}`, Number(volume.value) === expectedVolume[series], `got ${volume.value}`)
+    check(`${series}: voice_id resolves to ${expectedVoice[series]}`, voice.value === expectedVoice[series], `got ${voice.value}`)
+    check(`${series}: transition resolves (${transition.value}) from ${transition.explain.winner?.scope || 'root'}`, transition.present)
+
+    // the single slotted procedure composes to the expected text
+    const res = core.resolveProcedures(loaded)
+    const p = res.procedures.find((x) => x.def.id === 'draft-scene-visuals')
+    check(
+      `${series}: draft-scene-visuals is selected from the single root definition`,
+      !!p && p.def.scope === '' && p.def.doc === ADOPTED_PROC,
+    )
+    check(`${series}: composition raises no procedure diagnostic`, res.diagnostics.length === 0, JSON.stringify(res.diagnostics.slice(0, 3)))
+    check(
+      `${series}: every slot is bound by the series marker`,
+      !!p && Object.values(p.bindings).length > 0 && Object.values(p.bindings).every((b) => b.from.scope === `series/${series}`),
+    )
+    if (p) {
+      const body = read(work, p.def.doc).replace(/^---\n[\s\S]*?\n---\n/, '')
+      const expected = read(work, `_expected/${series}.draft-scene-visuals.md`)
+      check(
+        `${series}: composed text equals the expected text modulo naming noise`,
+        normalize(compose(body, p.bindings)) === normalize(expected),
+      )
+    }
+  }
+  check(
+    'explain: every resolution round-trips through JSON (deep equal)',
+    resolutions.every((r) => sameJson(JSON.parse(JSON.stringify(r)), r)),
+    `${resolutions.length} resolutions`,
+  )
+  const after = hashTree(source)
+  check('source tree is byte-unchanged afterwards', after.digest === before.digest && after.count === before.count, `${after.count} files`)
+  if (keep) console.log(`kept working copy: ${work}`)
+  else rmSync(work, { recursive: true, force: true })
+  const failed = results.filter((r) => !r.ok)
+  console.log(`
+${results.length - failed.length}/${results.length} assertions passed, ${findings.length} findings`)
+  process.exit(failed.length === 0 ? 0 : 1)
+}

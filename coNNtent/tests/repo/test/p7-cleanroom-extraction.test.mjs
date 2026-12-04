@@ -17,10 +17,12 @@ import path from 'node:path'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 
+import { diffBlueprintTree } from './helpers/provenance-local.mjs'
 import { BLUEPRINT, ENGINE_DIR, engineSkip } from './helpers/toolchain.mjs'
 
-// The blueprint under test is this package; the provenance library (blueprintVerdict,
-// diffBlueprintTree) is the engine's, so the test is skipped without NN_ENGINE_DIR.
+// The blueprint under test is this package. The tree diff is local (helpers/provenance-local.mjs);
+// only `blueprintVerdict`, which judges the published version, is the engine's, so those two
+// sub-cases are skipped without NN_ENGINE_DIR.
 const provenance = () =>
   import(pathToFileURL(path.join(ENGINE_DIR, 'scripts', 'lib', 'blueprint-provenance.js')).href)
 const copyBlueprint = (dest) =>
@@ -32,8 +34,9 @@ const copyBlueprint = (dest) =>
     },
   })
 
-async function run() {
-  const { diffBlueprintTree, blueprintVerdict } = await provenance()
+async function run(t) {
+  const blueprintVerdict = engineSkip ? null : (await provenance()).blueprintVerdict
+  const verdictSkip = engineSkip && 'blueprintVerdict (published-version judgement) is not exported by any installed library or the vendored core mirror; set NN_ENGINE_DIR=<cogNNitive checkout> to run it'
 
 function sha256(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex')
@@ -138,11 +141,13 @@ blueprints_dir:: specs/bluepriNNts/
     },
   }
 
-  const initialVerdict = await blueprintVerdict(
-    { blueprintsDir, installedDir: blueprintDest, name: 'coNNtent' },
-    mockDeps,
-  )
-  assert.strictEqual(initialVerdict.status, 'current', 'Initial verdict must be current')
+  await t.test('initial verdict is current', { skip: verdictSkip }, async () => {
+    const initialVerdict = await blueprintVerdict(
+      { blueprintsDir, installedDir: blueprintDest, name: 'coNNtent' },
+      mockDeps,
+    )
+    assert.strictEqual(initialVerdict.status, 'current', 'Initial verdict must be current')
+  })
   const initialDiff = diffBlueprintTree(blueprintDest, baselineHashes)
   assert.strictEqual(initialDiff.modified, false, 'Initial tree must have no diff')
   console.log('Baseline verification passed: status is current, 0 differences.')
@@ -176,11 +181,13 @@ blueprints_dir:: specs/bluepriNNts/
   console.log('Byte-for-byte verification passed: 100% identical hashes.')
 
   // 9. Re-verify provenance lock and diff verdict
-  const finalVerdict = await blueprintVerdict(
-    { blueprintsDir, installedDir: blueprintDest, name: 'coNNtent' },
-    mockDeps,
-  )
-  assert.strictEqual(finalVerdict.status, 'current', 'Post-reinstall verdict must be current')
+  await t.test('post-reinstall verdict is current', { skip: verdictSkip }, async () => {
+    const finalVerdict = await blueprintVerdict(
+      { blueprintsDir, installedDir: blueprintDest, name: 'coNNtent' },
+      mockDeps,
+    )
+    assert.strictEqual(finalVerdict.status, 'current', 'Post-reinstall verdict must be current')
+  })
   const finalDiff = diffBlueprintTree(blueprintDest, baselineHashes)
   assert.strictEqual(finalDiff.modified, false, 'Post-reinstall tree must have 0 modifications')
   assert.strictEqual(finalDiff.differing.length, 0, 'No differing files allowed')
@@ -191,4 +198,4 @@ blueprints_dir:: specs/bluepriNNts/
 }
 }
 
-test('p7 clean-room extraction reproduces the domain byte for byte', { skip: engineSkip }, run)
+test('p7 clean-room extraction reproduces the domain byte for byte', run)

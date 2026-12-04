@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-// jsdom is a dev dependency of the cogNNitive checkout, not of this bluepriNNt.
+// jsdom is a pinned devDependency of this package (package.json).
 const { JSDOM } = await import('jsdom').catch(() => ({}))
-import { uiKitPath, MISSING_CONSOLE } from './helpers/console-assets.mjs'
+import { uiKitSource, MISSING_CONSOLE } from './helpers/console-assets.mjs'
 import registry from '../scripts/lib/field-registry.generated.json' with { type: 'json' }
 
-const UI_KIT = uiKitPath()
+const UI_KIT = uiKitSource()
 const skip = !UI_KIT ? MISSING_CONSOLE : !JSDOM ? 'jsdom is not installed' : false
 const source = readFileSync(new URL('../../../assets/console-view-conntent.js', import.meta.url), 'utf8')
 
@@ -14,7 +14,7 @@ function fixture({ emptyEpisode = false, outputs = null } = {}) {
   const dom = new JSDOM('<div id="view"></div>', { runScripts: 'outside-only' })
   const { window } = dom
   window.HTMLMediaElement.prototype.pause = function () {}
-  window.eval(readFileSync(UI_KIT, 'utf8'))
+  window.eval(UI_KIT)
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); this.dispatchEvent(new window.Event('close')) }
   const views = []

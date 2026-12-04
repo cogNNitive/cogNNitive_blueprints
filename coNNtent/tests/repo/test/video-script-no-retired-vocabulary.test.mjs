@@ -22,7 +22,7 @@ const ROOT = BLUEPRINT
 const ROOTS = [BLUEPRINT]
 const SKIP_DIRS = new Set(['node_modules', 'archive', '.git', 'dist'])
 // Frozen golden fixtures (a legacy domain kept on purpose to prove it is rejected).
-const FROZEN = path.join(BLUEPRINT, 'tests', 'repo', 'iNNfo')
+const FROZEN = path.join(BLUEPRINT, 'tests', 'fixtures')
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.mp3', '.mp4', '.webp', '.ico', '.svg'])
 
 /** Field-and-flag shapes that name the retired mechanism, never free prose. */
