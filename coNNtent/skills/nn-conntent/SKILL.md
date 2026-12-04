@@ -355,3 +355,4 @@ See `references/thumbnail-and-asset-pipeline.md` for visual preproduction guidel
 See `references/overlay-slots.md` for the overlay slot contract (variables, components, sound keys).
 See `references/cost-guardrails.md` for the spend gate (budget, allowlist, ledger, dry run).
 See `references/parameters.md` for every Field by scope (Defaults, Series, Preset, Video, Scene, Layer) with its type and values. It is generated from the blueprint; never edit it by hand.
+See `references/core-mirror-and-tests.md` to regenerate `scripts/lib/nn-core.generated.cjs` (`npm run build:core-mirror`, drift check `npm run check:mirror`) and to run every blueprint test (`npm run test:all`). Neither needs an engine checkout.

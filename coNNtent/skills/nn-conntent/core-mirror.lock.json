@@ -1,0 +1,18 @@
+{
+  "$comment": "Pins the public engine release the nn-core mirror is built from. Regenerate with: node scripts/build-core-mirror.mjs (see SKILL.md, 'Core mirror').",
+  "engine": {
+    "repo": "cogNNitive/cogNNitive",
+    "tag": "nn-mcp-v0.79.1",
+    "commit": "e2b332b9919579cee4a0f082b4e75230a8d135b5",
+    "tarballSha256": "5c4b7d569c84297cdf6c31da0625355ae202eee007bb5dbb517f5b99bed073fa"
+  },
+  "toolchain": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "@types/node": "22.20.7",
+    "yaml": "2.9.1",
+    "zod": "3.25.76",
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "output": "scripts/lib/nn-core.generated.cjs"
+}

@@ -8,18 +8,28 @@
  * `produce` reads its verdicts under). A compact model keeps its stem id.
  */
 
-import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { JSDOM } from 'jsdom'
+import { pathToFileURL } from 'node:url'
 
-import { writeConsole } from '../scripts/export-console.mjs'
-import { decodedModelTextOf } from './helpers/console-slots.mjs'
-import { nnConsole, bootConsole } from './helpers/console-boot.mjs'
+import {
+  BLUEPRINT as BLUEPRINT_DIR,
+  ENGINE_DIR,
+  engineSkip,
+  engineTest as test,
+} from './helpers/toolchain.mjs'
 
-const BLUEPRINT = path.resolve('iNNfo/specs/bluepriNNts/coNNtent/spec_NN.md')
+// jsdom, the console runtime and the exporter's test helpers come from the engine checkout, so
+// the file is skipped without NN_ENGINE_DIR. The blueprint under test is this one.
+const eng = (rel) => import(pathToFileURL(path.join(ENGINE_DIR, rel)).href)
+const { JSDOM } = engineSkip ? {} : await eng('node_modules/jsdom/lib/api.js')
+const { writeConsole } = engineSkip ? {} : await eng('scripts/export-console.mjs')
+const { decodedModelTextOf } = engineSkip ? {} : await eng('test/helpers/console-slots.mjs')
+const { nnConsole, bootConsole } = engineSkip ? {} : await eng('test/helpers/console-boot.mjs')
+
+const BLUEPRINT = path.join(BLUEPRINT_DIR, 'spec_NN.md')
 
 const PARENT = `parent_spec:
   name: "coNNtent_V_0-18-0"
@@ -152,7 +162,7 @@ test('the coNNtent view addresses scenes with the same ids the payload carries',
     const model = await exportedModel(root)
     const payloadIds = new Set(model.elements.map((el) => el.id))
     const { collect } =
-      await import('../iNNfo/specs/bluepriNNts/coNNtent/assets/console-view-conntent.data.mjs')
+      await import(pathToFileURL(path.join(BLUEPRINT_DIR, 'assets', 'console-view-conntent.data.mjs')).href)
     const data = await collect({ rootDir: root })
     const episodes = (data.tree?.series || []).flatMap((s) => s.episodes || [])
     assert.equal(episodes.length, 1, 'the view lists the episode')

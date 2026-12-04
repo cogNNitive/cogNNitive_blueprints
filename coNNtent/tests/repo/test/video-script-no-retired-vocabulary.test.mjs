@@ -14,11 +14,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const ROOTS = [path.join(ROOT, 'iNNfo/specs/bluepriNNts/coNNtent'), path.join(ROOT, 'scripts/dev')]
+import { BLUEPRINT } from './helpers/toolchain.mjs'
+
+const ROOT = BLUEPRINT
+// The blueprint (its tests included) and the dev tooling that ships under tests/repo/scripts/dev.
+const ROOTS = [BLUEPRINT]
 const SKIP_DIRS = new Set(['node_modules', 'archive', '.git', 'dist'])
+// Frozen golden fixtures (a legacy domain kept on purpose to prove it is rejected).
+const FROZEN = path.join(BLUEPRINT, 'tests', 'repo', 'iNNfo')
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.mp3', '.mp4', '.webp', '.ico', '.svg'])
 
 /** Field-and-flag shapes that name the retired mechanism, never free prose. */
@@ -43,6 +47,7 @@ function* walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP_DIRS.has(entry.name)) continue
     const full = path.join(dir, entry.name)
+    if (full === FROZEN) continue
     if (entry.isDirectory()) yield* walk(full)
     else if (!SKIP_EXT.has(path.extname(entry.name).toLowerCase())) yield full
   }
@@ -76,7 +81,7 @@ test('no retired field, flag or file name survives in the blueprint, the skill o
 
 test('the blueprint declares the current field names only', () => {
   const spec = fs
-    .readFileSync(path.join(ROOT, 'iNNfo/specs/bluepriNNts/coNNtent/spec_NN.md'), 'utf8')
+    .readFileSync(path.join(ROOT, 'spec_NN.md'), 'utf8')
     .replace(/\r\n/g, '\n')
   for (const retired of [
     'template',

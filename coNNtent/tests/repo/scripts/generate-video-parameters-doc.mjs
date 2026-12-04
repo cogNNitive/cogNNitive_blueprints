@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const REPO_ROOT = path.resolve(import.meta.dirname, '..')
-const BLUEPRINT_DIR = path.join(REPO_ROOT, 'iNNfo', 'specs', 'bluepriNNts', 'coNNtent')
+// tests/repo/scripts -> blueprint root
+const BLUEPRINT_DIR = path.resolve(import.meta.dirname, '..', '..', '..')
 export const SPEC_PATH = path.join(BLUEPRINT_DIR, 'spec_NN.md')
 export const DOC_PATH = path.join(
   BLUEPRINT_DIR,

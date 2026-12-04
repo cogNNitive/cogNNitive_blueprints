@@ -7,20 +7,25 @@
  * 4c.1/4c.2 and the 4c.3 approval flow).
  */
 
-import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-import { bootConsole, nnConsole, consoleDir } from './helpers/console-boot.mjs'
+import { BLUEPRINT, ENGINE_DIR, engineSkip, engineTest as test } from './helpers/toolchain.mjs'
 
-const VIEW_FILE = join(consoleDir, '..', 'coNNtent', 'assets', 'console-view-conntent.js')
+// The console runtime these tests boot (nn-runtime.js, its jsdom helper) lives in the engine
+// checkout, so the whole file is skipped without NN_ENGINE_DIR. The view under test is the
+// blueprint's own.
+const { bootConsole, nnConsole } = engineSkip
+  ? {}
+  : await import(pathToFileURL(join(ENGINE_DIR, 'test', 'helpers', 'console-boot.mjs')).href)
+
+const VIEW_FILE = join(BLUEPRINT, 'assets', 'console-view-conntent.js')
 const FIELD_DEFINITIONS = JSON.parse(
   readFileSync(
     join(
-      consoleDir,
-      '..',
-      'coNNtent',
+      BLUEPRINT,
       'skills',
       'nn-conntent',
       'scripts',

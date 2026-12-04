@@ -17,12 +17,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import {
-  assertLayout,
-  LAYOUT_LEGACY,
-} from '../iNNfo/specs/bluepriNNts/coNNtent/skills/nn-conntent/scripts/lib/layout.mjs'
+import { BLUEPRINT, SKILL_DIR, toUrl } from './helpers/toolchain.mjs'
 
-const ASSETS = path.resolve('iNNfo/specs/bluepriNNts/coNNtent/assets')
+const { assertLayout, LAYOUT_LEGACY } = await import(
+  toUrl(path.join(SKILL_DIR, 'scripts', 'lib', 'layout.mjs'))
+)
+
+const ASSETS = path.join(BLUEPRINT, 'assets')
 const DATA_FILE = path.join(ASSETS, 'console-view-conntent.data.mjs')
 
 const EPISODE_DOC = (slug) =>
