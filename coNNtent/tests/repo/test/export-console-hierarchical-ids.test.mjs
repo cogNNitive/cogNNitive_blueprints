@@ -14,21 +14,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import {
-  BLUEPRINT as BLUEPRINT_DIR,
-  ENGINE_DIR,
-  engineSkip,
-  engineTest as test,
-} from './helpers/toolchain.mjs'
+import test from 'node:test'
 
-// jsdom, the console runtime and the exporter's test helpers come from the engine checkout, so
-// the file is skipped without NN_ENGINE_DIR. The blueprint under test is this one.
-const eng = (rel) => import(pathToFileURL(path.join(ENGINE_DIR, rel)).href)
-const { JSDOM } = engineSkip ? {} : await eng('node_modules/jsdom/lib/api.js')
-const { writeConsole } = engineSkip ? {} : await eng('scripts/export-console.mjs')
-const { decodedModelTextOf } = engineSkip ? {} : await eng('test/helpers/console-slots.mjs')
-const { nnConsole, bootConsole } = engineSkip ? {} : await eng('test/helpers/console-boot.mjs')
+import { JSDOM, bootConsole, decodedModelTextOf, nnConsole, writeConsole } from './helpers/console-env.mjs'
+import { BLUEPRINT as BLUEPRINT_DIR } from './helpers/toolchain.mjs'
 
+// jsdom, the console runtime and the exporter are the installed toolchain (see
+// helpers/console-env.mjs). The blueprint under test is this one.
 const BLUEPRINT = path.join(BLUEPRINT_DIR, 'spec_NN.md')
 
 const PARENT = `parent_spec:

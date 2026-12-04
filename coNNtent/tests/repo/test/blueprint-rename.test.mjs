@@ -47,8 +47,8 @@ test('no live file still points at the retired blueprint path or skill name', ()
   // samples (out of Slice R's mechanical scope); the video-golden corpus is a frozen fixture.
   const SELF = 'tests/repo/test/blueprint-rename.test.mjs'
   const ACCEPTED = [
-    'tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/',
-    'tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden-blueprint/',
+    'tests/fixtures/video-golden/',
+    'tests/fixtures/video-golden-blueprint/',
   ]
   const offenders = []
   const walk = (dir) => {

@@ -1,4 +1,4 @@
-# coNNtent V_0-37-1
+# coNNtent V_0-37-2
 
 Plan, script and render video series as governed kNNowledge, from idea to delivered episode.
 
@@ -14,7 +14,7 @@ coNNtent models a series as kNNowledge: Series, Videos, Scenes and Layers with c
 
 Install the archive into a domaiNN with the cogNNitive skills manager:
 ```
-node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-37-1.zip
+node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-37-2.zip
 ```
 
 ## Usage
@@ -379,20 +379,21 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `skills/nn-conntent/test/voice-clone.test.mjs`
 - `skills/nn-conntent/test/whisper-consent.test.mjs`
 - `spec_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/_expected/innteresante.draft-scene-visuals.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/_expected/villabotijos-today.draft-scene-visuals.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/domaiNN_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/procedures/draft-scene-visuals_procedures_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/innteresante/assets/bosco-verticale/bosco-verticale_coNNtent_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/innteresante/innteresante_coNNtent_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/villabotijos-today/assets/boa-constrictor-suelta/boa-constrictor-suelta_coNNtent_NN.md`
-- `tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/villabotijos-today/villabotijos-today_coNNtent_NN.md`
+- `tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md`
+- `tests/fixtures/video-golden/_expected/innteresante.draft-scene-visuals.md`
+- `tests/fixtures/video-golden/_expected/villabotijos-today.draft-scene-visuals.md`
+- `tests/fixtures/video-golden/domaiNN_NN.md`
+- `tests/fixtures/video-golden/procedures/draft-scene-visuals_procedures_NN.md`
+- `tests/fixtures/video-golden/series/innteresante/assets/bosco-verticale/bosco-verticale_coNNtent_NN.md`
+- `tests/fixtures/video-golden/series/innteresante/innteresante_coNNtent_NN.md`
+- `tests/fixtures/video-golden/series/villabotijos-today/assets/boa-constrictor-suelta/boa-constrictor-suelta_coNNtent_NN.md`
+- `tests/fixtures/video-golden/series/villabotijos-today/villabotijos-today_coNNtent_NN.md`
 - `tests/repo/scripts/dev/adopt-video-plan.mjs`
 - `tests/repo/scripts/dev/adopt-video-plan.test.mjs`
 - `tests/repo/scripts/dev/lib/series-values.mjs`
 - `tests/repo/scripts/dev/series-values.test.mjs`
 - `tests/repo/scripts/dev/validate-scope-golden.mjs`
+- `tests/repo/scripts/dev/validate-scope-golden.test.mjs`
 - `tests/repo/scripts/generate-video-parameters-doc.mjs`
 - `tests/repo/scripts/generate-video-parameters-doc.test.mjs`
 - `tests/repo/test/blueprint-rename.test.mjs`
@@ -402,7 +403,9 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `tests/repo/test/core-mirror-video-script.test.mjs`
 - `tests/repo/test/export-console-episodes.test.mjs`
 - `tests/repo/test/export-console-hierarchical-ids.test.mjs`
+- `tests/repo/test/helpers/console-env.mjs`
 - `tests/repo/test/helpers/nn-mcp-session.mjs`
+- `tests/repo/test/helpers/provenance-local.mjs`
 - `tests/repo/test/helpers/toolchain.mjs`
 - `tests/repo/test/p6-cleanroom-reauthoring.test.mjs`
 - `tests/repo/test/p7-cleanroom-extraction.test.mjs`

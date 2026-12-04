@@ -27,9 +27,9 @@ import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const REPO = join(HERE, '..', '..')
+const REPO = join(HERE, '..', '..', '..')
 const CLI = join(HERE, 'adopt-video-plan.mjs')
-const FIXTURES = join(REPO, 'iNNfo', 'packages', 'nn-core', 'tests', 'fixtures')
+const FIXTURES = join(REPO, 'fixtures')
 const GOLD = join(FIXTURES, 'video-golden')
 
 const run = (...args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf-8' })

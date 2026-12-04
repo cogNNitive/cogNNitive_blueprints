@@ -6,9 +6,9 @@
  *  - BLUEPRINT      the blueprint root (this file sits four levels below it).
  *  - CONSOLE_DIR    the installed console toolchain: INNFO_CONSOLE_DIR, else ~/.agents/console.
  *  - NN_MCP_BUNDLE  the installed nn-mcp bundle (~/.agents/mcp/nn-mcp.bundle.js).
- *  - ENGINE_DIR     an optional engine checkout, only from NN_ENGINE_DIR. Tests that can only run
- *                   against engine sources (its console runtime, jsdom, provenance library, catalogs)
- *                   skip with a clear reason when it is absent; they never fail for it.
+ *  - ENGINE_DIR     an optional engine checkout, only from NN_ENGINE_DIR. Sub-cases that can only run
+ *                   against engine sources (the blueprintVerdict provenance judgement) skip with a
+ *                   clear reason when it is absent; they never fail for it.
  */
 import fs from 'node:fs'
 import os from 'node:os'

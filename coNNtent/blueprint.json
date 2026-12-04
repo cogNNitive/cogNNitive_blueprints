@@ -1,6 +1,6 @@
 {
   "name": "coNNtent",
-  "version": "V_0-37-1",
+  "version": "V_0-37-2",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent",
   "public": {
@@ -13,7 +13,7 @@
   "contents": [
     {
       "path": "README.md",
-      "sha256": "eb8f601e8385f1e49de4fe4843425ce74c10c77266e7aaba3f6bf54f525cf259"
+      "sha256": "fe91598160ad4c2294715c903e9beef1d3a401e490297aeb1e505776a7a644f6"
     },
     {
       "path": "assets/console-view-conntent.css",
@@ -33,7 +33,7 @@
     },
     {
       "path": "defaults/video-defaults_coNNtent_NN.md",
-      "sha256": "b5b60b63ad19780ba46943fe3f57c8e2a6abfc7e75cd67502a94d2ea49dcac93"
+      "sha256": "46eb9e67268a29561a5b863f2c361af19dfae5b1522f922d21cffe0a6e620dc3"
     },
     {
       "path": "library/components/b-roll/COMPONENT.md",
@@ -125,51 +125,51 @@
     },
     {
       "path": "procedures/configure_cascade_procedures_NN.md",
-      "sha256": "67f6402e891782e9a16db486c42ba47ce0580dbb47b20a51f74ffd7d559e6d96"
+      "sha256": "28798108ce9bee0e9f6afe59cbb2b4990763742cb079c5475130f0a0c0658cfe"
     },
     {
       "path": "procedures/create_a_series_procedures_NN.md",
-      "sha256": "4f3abd25842696a1e4886e7e8b54d253308adeefda78bc842b5e6ff946c5754a"
+      "sha256": "f258157c69c348ff424fce2ce74c4af3f039035f2543dc0b2d341a5b6e36ad0e"
     },
     {
       "path": "procedures/create_character_procedures_NN.md",
-      "sha256": "82132049fa08d00a1ac660cda4fdb0333d535a1edfb1d552dc23233af0cbe726"
+      "sha256": "e5443d8405a3ba41b1f0841b29b715510317976ccdc98c197996af6588fdf329"
     },
     {
       "path": "procedures/create_series_procedures_NN.md",
-      "sha256": "4c531374489b3f49af25b95cfd64417e2c13b9c21364d79f21d6d2928e9ca93d"
+      "sha256": "e281617fa172c61758981c4871c8320d1d54d483b28a0602392e7ce079a4d33a"
     },
     {
       "path": "procedures/define_a_character_procedures_NN.md",
-      "sha256": "264ff95d94a3655a5d3a87b667d621cce8e563eba497b4eb5be144b5db522a69"
+      "sha256": "37e59c4c3ade9ed22b7b6a5c1d3f0d4b7524f9bb13c4366a91fdf85972f70cab"
     },
     {
       "path": "procedures/define_a_frame_procedures_NN.md",
-      "sha256": "14ba60ae4c8a82c050650e63dd11248ffbf58eb07f22daf89c5c9d96bf958a1f"
+      "sha256": "8264f2c0e56a477fad70056cc5d375b5069354c26e5908cdb18ee70610d5a66c"
     },
     {
       "path": "procedures/draft_scene_visuals_procedures_NN.md",
-      "sha256": "f5c5a04ae87503cf82a87924cfc5930e610c5677c9e0634c2aeafa0f7d6059a4"
+      "sha256": "742e125d695bf2ac09138572bf1d471b0cb936b40a5fbd21d2a1cdd2d44129df"
     },
     {
       "path": "procedures/plan_an_episode_procedures_NN.md",
-      "sha256": "dd890c26e8f3475a2ef097cbd6b907b6cbc24a2679ff9473d4f9dea688a81243"
+      "sha256": "c8aca77c02db98f3b8ee13946b5af71f646b84f5eefad848af0db7f92ec3b171"
     },
     {
       "path": "procedures/produce_an_episode_procedures_NN.md",
-      "sha256": "26f9572fd1f5a500f8f90dc6704bbda386427d6d2a23636eed98040d7dcbbffe"
+      "sha256": "e4f88920ccdb6063cb0b4e58e01bf1504b051df05a1e93ce7e9f9b4bcc2b30b2"
     },
     {
       "path": "procedures/produce_video_procedures_NN.md",
-      "sha256": "9c988e2f26392be42359f3b503acba0ff16862a5b5e0380140ae20b721b4738a"
+      "sha256": "c5e20b9fce228f0f4153bdece797479cc7c016b3f7c497d94228cefdbd756c84"
     },
     {
       "path": "procedures/set_up_the_domain_procedures_NN.md",
-      "sha256": "e96cb62e6c9899f3ab4120dfccbaaf7225f81ce419129af0f04a8eaf0743aca3"
+      "sha256": "657b46348b118fa0e589afcf0436e5d3fe47b76e69b4bae3a4e1896076df9d89"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "4e9e213f7103192871e285256f13e17da1cea81d025787e2df54f47619793877"
+      "sha256": "f9a8772d8bf6ca7103eced8c55ac69148d09ebee686dbc9d70efadea08c0e40b"
     },
     {
       "path": "samples/sample-chrome_NN.md",
@@ -217,15 +217,15 @@
     },
     {
       "path": "skills/nn-conntent/package-lock.json",
-      "sha256": "abbfb805f79f0280fcb63a47c6fb0312a4b25c13d5c1ec79fe9160e55f1d77a1"
+      "sha256": "0f30890f45c6d1be5945925688ab3ec31a7af271366b8eb3b00c1e608f413ec3"
     },
     {
       "path": "skills/nn-conntent/package.json",
-      "sha256": "fc006ccd40bdd82870561c63a77bfa5e22a6e5c3f66c635ac64ad59169530ce2"
+      "sha256": "11813f1719e518e96d8a30c2c036c4407a8b37e6a1efa5c4e52994d4d642dd7f"
     },
     {
       "path": "skills/nn-conntent/references/core-mirror-and-tests.md",
-      "sha256": "6a8fed8739bad6a6666ea8627729d18b26925806d336d73e3666bf2e78d56307"
+      "sha256": "ed19157f3699aea41b2833c926d74603cce7283173a3918923a6a2c9f33bf874"
     },
     {
       "path": "skills/nn-conntent/references/cost-guardrails.md",
@@ -397,7 +397,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/field-registry.generated.json",
-      "sha256": "8ddf7ddf209bc505c87576dbfe39e4c641492f9c033345f3757a69061121a690"
+      "sha256": "2194516b11dee9af0e548f900c53c4e6ee6079e476017b9858186d2114eb9c5a"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/file-lock.mjs",
@@ -833,7 +833,7 @@
     },
     {
       "path": "skills/nn-conntent/test/console-dashboard.test.mjs",
-      "sha256": "866691f3225ca823d059c4f780ac1df2777bd64f886cbc1e80b50a0867bdbbd6"
+      "sha256": "86d089209e04bb5452b56b86a34cdd7f97c0f733137892abb0f5ddd9f2096a91"
     },
     {
       "path": "skills/nn-conntent/test/console-picklists.test.mjs",
@@ -981,7 +981,7 @@
     },
     {
       "path": "skills/nn-conntent/test/helpers/console-assets.mjs",
-      "sha256": "0cfb2627da2a337a0e1ecb1c279f9403bf1f9c3a3dcea768bf49c3c7c09456d4"
+      "sha256": "bc2f8a00e775ceca358bd1bb3b115c18f8cda7720b6696cb95039ca72648317f"
     },
     {
       "path": "skills/nn-conntent/test/helpers/console-seal.mjs",
@@ -1433,42 +1433,42 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "4e7695db3b23d48bc6cdc4d8d86b658bf11b4de4200fc163197172f0df34b06a"
+      "sha256": "667b92d70e49836dc23038f3ff2014b304beab131f143ede69de440b78703ad4"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md",
+      "path": "tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md",
       "sha256": "90cefbc2ccb25ad5958814330394e0f3aea8fe417992736db5dc97c5d897e9f9"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/_expected/innteresante.draft-scene-visuals.md",
+      "path": "tests/fixtures/video-golden/_expected/innteresante.draft-scene-visuals.md",
       "sha256": "88acbbfce74fb9a427c0348a695d6840f232a5455239e92e42e3bf432bc80532"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/_expected/villabotijos-today.draft-scene-visuals.md",
+      "path": "tests/fixtures/video-golden/_expected/villabotijos-today.draft-scene-visuals.md",
       "sha256": "41229155cf84785cb284c0c17a2842bf61f58d8bb4b74b9431e10e53d558785b"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/domaiNN_NN.md",
+      "path": "tests/fixtures/video-golden/domaiNN_NN.md",
       "sha256": "4a62b4375fdc200dd0e5ec46e3edd9ada00cfaf024df1a924d9f137e7cec9fd7"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/procedures/draft-scene-visuals_procedures_NN.md",
+      "path": "tests/fixtures/video-golden/procedures/draft-scene-visuals_procedures_NN.md",
       "sha256": "a7499d65de5a4b490d2da3a285d3e674842e7a864e8f1ad625acc75ad02bb6b5"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/innteresante/assets/bosco-verticale/bosco-verticale_coNNtent_NN.md",
+      "path": "tests/fixtures/video-golden/series/innteresante/assets/bosco-verticale/bosco-verticale_coNNtent_NN.md",
       "sha256": "c202e7d92720707628f0ecd2c3797fd92dddcfd69e376701a82ba976db9c1fe2"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/innteresante/innteresante_coNNtent_NN.md",
+      "path": "tests/fixtures/video-golden/series/innteresante/innteresante_coNNtent_NN.md",
       "sha256": "c1dd1013bc24df6855168b7ca84d5f4aeeb8a421b3d02e43a5a61ad122df522e"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/villabotijos-today/assets/boa-constrictor-suelta/boa-constrictor-suelta_coNNtent_NN.md",
+      "path": "tests/fixtures/video-golden/series/villabotijos-today/assets/boa-constrictor-suelta/boa-constrictor-suelta_coNNtent_NN.md",
       "sha256": "5c45e72dcbad5a32e119df2cfc156eee8f25f93fbf5b5539710393414ffc921a"
     },
     {
-      "path": "tests/repo/iNNfo/packages/nn-core/tests/fixtures/video-golden/series/villabotijos-today/villabotijos-today_coNNtent_NN.md",
+      "path": "tests/fixtures/video-golden/series/villabotijos-today/villabotijos-today_coNNtent_NN.md",
       "sha256": "ad5f2fc527a6bd1eff143f07ecd5b385b7ab5dc5f41f769bf339d8135c3a88a2"
     },
     {
@@ -1477,7 +1477,7 @@
     },
     {
       "path": "tests/repo/scripts/dev/adopt-video-plan.test.mjs",
-      "sha256": "19c01bbfe68eeb9a15df6361ca4069dc96077f4154add1d08fc868c8a6bb191b"
+      "sha256": "bc5c82ae4bee3963d710e28170f6ead1f20ad7695601fd316b1cb3e23bdea0e2"
     },
     {
       "path": "tests/repo/scripts/dev/lib/series-values.mjs",
@@ -1489,7 +1489,11 @@
     },
     {
       "path": "tests/repo/scripts/dev/validate-scope-golden.mjs",
-      "sha256": "a04e07807c739d9cb459d2bfe5a6679fdd71ee43d4b9df30eefe3552d4111e06"
+      "sha256": "bfa38c7202d8fd2c4b6ae7ad0d53c649a9e9b1577d1d89257d92f9105fcafde9"
+    },
+    {
+      "path": "tests/repo/scripts/dev/validate-scope-golden.test.mjs",
+      "sha256": "18daf79934ea4f4ddb1828c4264f88dcf26c73cf7b73835086cee2e1d2980e18"
     },
     {
       "path": "tests/repo/scripts/generate-video-parameters-doc.mjs",
@@ -1501,7 +1505,7 @@
     },
     {
       "path": "tests/repo/test/blueprint-rename.test.mjs",
-      "sha256": "e55ff46ec20927753a58bf14b2508cd2c61ae15e1e4553f0475081b49fe366af"
+      "sha256": "3bf6694d064eb3e3017844a38c3f9cfac194509bb4ffbd0cc1cb766802521e8d"
     },
     {
       "path": "tests/repo/test/conntent-usage-procedure.test.mjs",
@@ -1509,7 +1513,7 @@
     },
     {
       "path": "tests/repo/test/console-conntent-view.test.mjs",
-      "sha256": "f5a556940c48ac5a3ac17e96e82672b7f27ec1541c5b96c1fdab356ea705636b"
+      "sha256": "597e79c0fe100b6cb3cc159a8caa4c3d2c9361ff2b7aef48d210d76c1a5e6fe8"
     },
     {
       "path": "tests/repo/test/console-import-preview-gate.test.mjs",
@@ -1525,23 +1529,31 @@
     },
     {
       "path": "tests/repo/test/export-console-hierarchical-ids.test.mjs",
-      "sha256": "bea33004ef7291b0e775403128783a531e1f00dcf961a43865b99acef910a192"
+      "sha256": "876ddc5a21f1e1085952bf5ca7832d72184686264a0bf2f824a501b563f3d2d0"
+    },
+    {
+      "path": "tests/repo/test/helpers/console-env.mjs",
+      "sha256": "ea8b208d012b48a5c24e104278eaf1d5f406b8750fd55fbf412fb647187a3767"
     },
     {
       "path": "tests/repo/test/helpers/nn-mcp-session.mjs",
       "sha256": "34b2e3b7d1bf1c571103c32141762a0fbe596b1cac541742ec5900a543446b10"
     },
     {
+      "path": "tests/repo/test/helpers/provenance-local.mjs",
+      "sha256": "c1f7ae356b910d1a635d82e6c6b0917cb3142ba838f7aa47be4023432893adb2"
+    },
+    {
       "path": "tests/repo/test/helpers/toolchain.mjs",
-      "sha256": "0f863d0fa0574d8f09453efe7def822053180422c3989c0f69bf9d425cc7fe9d"
+      "sha256": "a5e1a0f3877f20864b69c39303efb3ba38f3d9440e63d97759d062eba1bc007a"
     },
     {
       "path": "tests/repo/test/p6-cleanroom-reauthoring.test.mjs",
-      "sha256": "2c40c70d68f22e5f436f7d85e7b691f86fffc115248bd43b8a7f7fdc6389613a"
+      "sha256": "c5652b55ac95f16b2d0e9ef9ffa75f14966366130d8c9651b6d3ef0485f6022c"
     },
     {
       "path": "tests/repo/test/p7-cleanroom-extraction.test.mjs",
-      "sha256": "29f2f61960aeb258e0ca89f366c215edcf192a44d349deb65c57635d8733ad67"
+      "sha256": "e015af8f9cc9d1b441f878dc25e97409d3d5a55016b094769cd51bab620e063c"
     },
     {
       "path": "tests/repo/test/video-script-contract-additions.test.mjs",
@@ -1549,7 +1561,7 @@
     },
     {
       "path": "tests/repo/test/video-script-no-retired-vocabulary.test.mjs",
-      "sha256": "4937232dcf0944c02a3be464bce52d0167cd8214584cdc2abaaa5e28b31f236d"
+      "sha256": "c8f4bcc4e056cb3ec55613eebee34a5de23d5fae1a81ebf3d6538a54a4588e7e"
     }
   ]
 }

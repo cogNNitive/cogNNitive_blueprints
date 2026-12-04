@@ -17,8 +17,9 @@ import { pathToFileURL } from 'node:url'
 
 import { BLUEPRINT, ENGINE_DIR, engineSkip } from './helpers/toolchain.mjs'
 
-// The blueprint under test is this package; the provenance library (blueprintVerdict,
-// diffBlueprintTree) is the engine's, so the test is skipped without NN_ENGINE_DIR.
+// The blueprint under test is this package. Everything runs on the installed toolchain except the
+// final `blueprintVerdict` check, which only the engine's provenance library provides: that one
+// sub-case is skipped without NN_ENGINE_DIR.
 const provenance = () =>
   import(pathToFileURL(path.join(ENGINE_DIR, 'scripts', 'lib', 'blueprint-provenance.js')).href)
 const copyBlueprint = (dest) =>
@@ -30,7 +31,7 @@ const copyBlueprint = (dest) =>
     },
   })
 
-async function run() {
+async function run(t) {
 
 const domainDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p6-cleanroom-'))
 
@@ -255,43 +256,46 @@ position:: bottom-left
     'should compile 8 overlays (4 watermark + 4 lower-third)',
   )
 
-  // 6. Verify status reports blueprint as current
-  const { blueprintVerdict } = await provenance()
+  // 6. Verify status reports blueprint as current (engine-only provenance library)
+  await t.test('status reports the blueprint as current', { skip: engineSkip && 'blueprintVerdict (published-version judgement) is not exported by any installed library or the vendored core mirror; set NN_ENGINE_DIR=<cogNNitive checkout> to run it' }, async () => {
+    const { blueprintVerdict } = await provenance()
 
-  const verdict = await blueprintVerdict(
-    {
-      blueprintsDir: path.join(domainDir, 'specs', 'bluepriNNts'),
-      installedDir: blueprintDest,
-      name: 'coNNtent',
-    },
-    {
-      fetchString: async (url) => {
-        if (url.endsWith('versions.json')) {
-          return JSON.stringify({
-            versions: [
-              {
-                version: 'V_0-32-6',
-                tag: 'blueprints-v0.104.0',
-                commit: '26d533b8417730e70417937e2311b11b51e410b0',
-              },
-            ],
-          })
-        }
-        if (url.includes('blueprint.json')) {
-          return JSON.stringify({
-            name: 'coNNtent',
-            version: 'V_0-32-6',
-            format_version: 'V_0-9-0',
-            distribution_url:
-              'https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/coNNtent',
-          })
-        }
-        throw new Error('404 ' + url)
+    const verdict = await blueprintVerdict(
+      {
+        blueprintsDir: path.join(domainDir, 'specs', 'bluepriNNts'),
+        installedDir: blueprintDest,
+        name: 'coNNtent',
       },
-    },
-  )
+      {
+        fetchString: async (url) => {
+          if (url.endsWith('versions.json')) {
+            return JSON.stringify({
+              versions: [
+                {
+                  version: 'V_0-32-6',
+                  tag: 'blueprints-v0.104.0',
+                  commit: '26d533b8417730e70417937e2311b11b51e410b0',
+                },
+              ],
+            })
+          }
+          if (url.includes('blueprint.json')) {
+            return JSON.stringify({
+              name: 'coNNtent',
+              version: 'V_0-32-6',
+              format_version: 'V_0-9-0',
+              distribution_url:
+                'https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/coNNtent',
+            })
+          }
+          throw new Error('404 ' + url)
+        },
+      },
+    )
 
-  assert.equal(verdict.status, 'current', `verdict should be current, got: ${verdict.status}`)
+    assert.equal(verdict.status, 'current', `verdict should be current, got: ${verdict.status}`)
+  })
+
   console.log('OK: p6-cleanroom-reauthoring passed (1/1)')
 } finally {
   try {
@@ -302,4 +306,4 @@ position:: bottom-left
 }
 }
 
-test('p6 clean-room re-authoring produces one episode and status is current', { skip: engineSkip }, run)
+test('p6 clean-room re-authoring produces one episode and status is current', run)

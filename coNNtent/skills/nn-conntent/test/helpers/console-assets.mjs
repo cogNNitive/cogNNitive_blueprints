@@ -27,12 +27,23 @@ export async function loadWriteConsole() {
   return typeof mod.writeConsole === 'function' ? mod.writeConsole : null;
 }
 
-/** `ui-kit.js` next to the installed console writer, or null when that install does not ship it. */
-export function uiKitPath() {
+/**
+ * The console UI kit source: a `ui-kit.js` next to the installed writer when that install ships one,
+ * else the `ui-kit.js` section of the installed `nn-console.bundle.js` (the bundle composes it as a
+ * classic script between its `ui-kit.js` and `review.js` markers). Null when neither exists.
+ */
+export function uiKitSource() {
   const modulePath = consoleWriterPath();
   if (!modulePath) return null;
-  const candidate = path.join(path.dirname(modulePath), 'ui-kit.js');
-  return fs.existsSync(candidate) ? candidate : null;
+  const dir = path.dirname(modulePath);
+  const loose = path.join(dir, 'ui-kit.js');
+  if (fs.existsSync(loose)) return fs.readFileSync(loose, 'utf8');
+  const bundle = path.join(dir, 'nn-console.bundle.js');
+  if (!fs.existsSync(bundle)) return null;
+  const text = fs.readFileSync(bundle, 'utf8');
+  const from = text.indexOf('/* ===== ui-kit.js');
+  const to = text.indexOf('/* ===== review.js');
+  return from >= 0 && to > from ? text.slice(from, to) : null;
 }
 
 export const MISSING_CONSOLE = 'cogNNitive console assets are not installed (export-console.mjs / ui-kit.js)';

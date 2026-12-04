@@ -10,16 +10,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import test from 'node:test'
 
-import { BLUEPRINT, ENGINE_DIR, engineSkip, engineTest as test } from './helpers/toolchain.mjs'
+import { bootConsole, nnConsole } from './helpers/console-env.mjs'
+import { BLUEPRINT } from './helpers/toolchain.mjs'
 
-// The console runtime these tests boot (nn-runtime.js, its jsdom helper) lives in the engine
-// checkout, so the whole file is skipped without NN_ENGINE_DIR. The view under test is the
-// blueprint's own.
-const { bootConsole, nnConsole } = engineSkip
-  ? {}
-  : await import(pathToFileURL(join(ENGINE_DIR, 'test', 'helpers', 'console-boot.mjs')).href)
+// The console runtime these tests boot is the installed one (nn-console.bundle.js, see
+// helpers/console-env.mjs); the view under test is the blueprint's own.
 
 const VIEW_FILE = join(BLUEPRINT, 'assets', 'console-view-conntent.js')
 const FIELD_DEFINITIONS = JSON.parse(

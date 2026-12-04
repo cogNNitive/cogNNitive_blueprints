@@ -12,5 +12,8 @@
   "dependencies": {
     "gsap": "3.14.2",
     "hyperframes": "0.8.192"
+  },
+  "devDependencies": {
+    "jsdom": "30.1.3"
   }
 }
