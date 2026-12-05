@@ -24,6 +24,16 @@
       "version": "V_0-37-2",
       "file": "conntent_V_0-37-2.zip",
       "digest": "sha256:a926ed302c9ff3c730508a20623235ad22d8c1ce4355f607a11fb8ab70b20c10"
+    },
+    {
+      "version": "V_0-37-6",
+      "file": "conntent_V_0-37-6.zip",
+      "digest": "sha256:04cb327fd0ee4baecda084044fab0da6bb416aff28292aeac49d7d408db083aa"
+    },
+    {
+      "version": "V_0-37-7",
+      "file": "conntent_V_0-37-7.zip",
+      "digest": "sha256:e8ac0049d975030d83c1af323b544760e5ff418cacde092b2440fdfa2b041237"
     }
   ]
 }
