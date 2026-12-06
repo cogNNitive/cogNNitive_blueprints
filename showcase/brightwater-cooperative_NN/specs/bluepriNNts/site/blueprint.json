@@ -1,0 +1,72 @@
+{
+  "name": "site",
+  "version": "V_0-1-0",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/site",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "fdfd1fbed524bf06142c581c2d25d2d2e737b74a1938110bc6bf3451af377404"
+    },
+    {
+      "path": "procedures/usage_procedures_NN.md",
+      "sha256": "8cf585607f5edfe5956cc587dccfa68aecb158e92a04c90767ae87d4ce728d8e"
+    },
+    {
+      "path": "skills/nn-site-generator/SKILL.md",
+      "sha256": "3e2f42b4c31e294c4e2accf3ef241958af5031ac4170f8d4b1d6a119a5a843ae"
+    },
+    {
+      "path": "skills/nn-site-generator/components/ai-readiness.md",
+      "sha256": "986820d9499aa04e31ffd85b87e5e6c7d916edda2bcae9adf58fe8a96213850c"
+    },
+    {
+      "path": "skills/nn-site-generator/components/analytics.md",
+      "sha256": "2089454574ae31881f914de0da7669b43d6ab2ea4a525b909401973154754375"
+    },
+    {
+      "path": "skills/nn-site-generator/components/contact.md",
+      "sha256": "4bc6f23167e29048636eac14823a2e6c6ffd7f2af404b0e76db9d83645ea4cc6"
+    },
+    {
+      "path": "skills/nn-site-generator/components/deployment.md",
+      "sha256": "2c1e7d231b901c0785651a923cc7057fbdd8805df846dcf866c2e70fb3a0da48"
+    },
+    {
+      "path": "skills/nn-site-generator/components/interactive-showcase.md",
+      "sha256": "c2ab6d23f38d6ea640cff4278593786506e4641427214b10f0c6dfd6ff989c8b"
+    },
+    {
+      "path": "skills/nn-site-generator/demo/index.html",
+      "sha256": "7404a5f74e7ecfb9dace2178389b787ccf3c21b70bb5d00ebfbc639a7455b625"
+    },
+    {
+      "path": "skills/nn-site-generator/presets/glassmorphism.md",
+      "sha256": "1cf0dc6e716f1a40adb9af3dda9b6a46802313904cd77675939ecbec2d32fe06"
+    },
+    {
+      "path": "skills/nn-site-generator/presets/morado-nazareno.md",
+      "sha256": "c7a5d5ee81ee8d3eba88dae98bc5a758aa505ad47649ac66bf36a6eb4674f4bf"
+    },
+    {
+      "path": "skills/nn-site-generator/presets/neo-brutalism.md",
+      "sha256": "64873698dd30a80fe77ee09ad41b06de2fb50881db9c03a427f2b5b51b43fdaa"
+    },
+    {
+      "path": "skills/nn-site-generator/presets/nn-shad-cn.md",
+      "sha256": "c5974c480929d84c4d2f5b5701fac0bfc79313c1ff1d20bf035508601bd98157"
+    },
+    {
+      "path": "skills/nn-site-generator/presets/nordic-warm-editorial.md",
+      "sha256": "d6c7b8f0a25c44773e48a369cd286a9f9ac8734e898b5d7b66d876c1c6fd20e4"
+    },
+    {
+      "path": "skills/nn-site-generator/presets/sleek-dark.md",
+      "sha256": "8fd64a962d79f96c684795b62f0b75e07236ab8e82ae1e95cc07196c7b067da7"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "bae3a0e0e7c5543e54b36580d75ce199a60bb683f9f982b3fb3dfcbfaa65fecf"
+    }
+  ]
+}

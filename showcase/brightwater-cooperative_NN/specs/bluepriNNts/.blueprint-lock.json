@@ -1,0 +1,360 @@
+{
+  "format_version": 1,
+  "blueprints": {
+    "domaiNN": {
+      "version": "V_0-4-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/domaiNN",
+      "digests": {
+        "blueprint.json": "f1c344d7810bdf9dccf1762adfbbd352946ebf22183edb371262e1b8816344f8",
+        "procedures/package_domain_as_blueprint_procedures_NN.md": "f39f7c58050edea8bc6222e3c6b8e8091f8b393060f2b2800ce6162d8ad47cca",
+        "procedures/usage_procedures_NN.md": "691739b8407a1796c06594da93da8e83c1dc4c0792129766154fe7a6e1cae1d7",
+        "spec_NN.md": "73db08e40bdddd57ea377c4b6124c68da52d42b2846e4327bfe135b733bb574c"
+      }
+    },
+    "changes": {
+      "version": "V_0-17-0",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/changes",
+      "digests": {
+        "blueprint.json": "1368ed37caacc656ad98bf416b560ba3f38013029e767bddcd1d11d580ec2d20",
+        "spec_NN.md": "978372b39406144446aaf548a4b9b387cfc89a6b34ca7081d923b8264a110427"
+      }
+    },
+    "sources": {
+      "version": "V_0-4-1",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/sources",
+      "digests": {
+        "blueprint.json": "d43eb60c2149877dec9789169087684c11408b4c31e8bdd811eeef99c322af65",
+        "spec_NN.md": "e3f7b6ec1bcba2b130437352e64330efc844385c0c9929ee5720207a9f2e50cc"
+      }
+    },
+    "sidecar": {
+      "version": "V_0-2-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/sidecar",
+      "digests": {
+        "blueprint.json": "ef82996f049fd249bc368dc34e49e52d099c605797fde6a8d446b0b2693504cf",
+        "spec_NN.md": "4044eaee5315ad5beb077662b4959fbd0f9d059ded4a8e941c38134f45f9e049"
+      }
+    },
+    "artifacts": {
+      "version": "V_0-5-3",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/artifacts",
+      "digests": {
+        "blueprint.json": "ad0f2c2e079e9a32905e615f2cf46408cbaa421a2fdeab83ce2fd0f2b0afb9a6",
+        "spec_NN.md": "9a1c264bf70774bf7b480c7401b8b850afd970828f9da3c3e4ab790393776639"
+      }
+    },
+    "procedures": {
+      "version": "V_0-9-0",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures",
+      "digests": {
+        "assets/console-view-procedure.js": "811ee7acca3a40b116acd59336d6dcfbfa66c5154fdfa3dff75aab164d53068f",
+        "blueprint.json": "3b3e03c5aae7362f8672fac08c54d32edab30897f019914df1d84301d25288aa",
+        "procedures/document_sop_procedures_NN.md": "0d46c25569b3b06b801c80ea77c5e4af170ac46c03e9324e69b57692594b56fe",
+        "procedures/import_and_analyze_visual_source_procedures_NN.md": "0de25811c207ffbe291898c72f82c9d06744dbb1d4e957c013b88abc1951e350",
+        "procedures/import_and_process_multimodal_video_procedures_NN.md": "11f591f8472c64343d2f1303e57c4001925d8dc8c87c6b3f72ef18dce021e982",
+        "procedures/import_and_structure_tabular_data_procedures_NN.md": "99cc27ab653c94138b16491c84b2401f82b72f2a77ff0ec6de17c37c8ca3a85d",
+        "procedures/import_and_transcribe_audio_procedures_NN.md": "498210c6e01958559757c0282f196015cc87f441232574f141f08cff046ab347",
+        "procedures/import_media_and_tabular_sources_procedures_NN.md": "ea048f77ca12bc87a35323720520195e272424ded9f0d292025fc5d29e204a74",
+        "procedures/tests/reconcile_artifact_feedback_procedures_NN.md": "2e1288491b6fa485d7f1a9ae1f7c0b73f4eaa468d93f4841c5c72209441c53ad",
+        "procedures/tests/upgrade_and_migrate_legacy_workspace_procedures_NN.md": "586702822f8dec2f8449db5584bdf51dc0e03dcf47cfc5dffa7ea97105d4c161",
+        "procedures/usage_procedures_NN.md": "06544c42e81b83c8603cd19560bffeb8c603663b7ae1955eefc348245800ae2b",
+        "samples/Ghostbusters_V_0-8-0_procedures_NN.md": "46ab88aa92e13cbbe5565164ec360ef0430cdd1faef853f8d04dc0d5377d5961",
+        "samples/Ghostbusters_V_0-9-0_procedures_NN.md": "4869938b988c7d4d35e249ade22198d39fa1ba5856378b56ca56a3508a24431a",
+        "spec_NN.md": "0f7f094a7446542eced2b90d7eab30cb0de094a092c9c7a29c999c07c1ca3093"
+      }
+    },
+    "executions": {
+      "version": "V_0-7-4",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/executions",
+      "digests": {
+        "blueprint.json": "71317e1ae45862988caf1ab26d471af7eba858aa48286ab1c10e7517a0433551",
+        "spec_NN.md": "c704c6a7beb45b9d96b72fbf965b3508d781cf450380d81e342f9e81c6fc308d"
+      }
+    },
+    "blank": {
+      "version": "V_0-4-3",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/blank",
+      "digests": {
+        "blueprint.json": "be6166eb5b2ad0d6e307216996385acc22cb414a496d53f5b55c40a10c0face8",
+        "spec_NN.md": "5ec23af094a0a4b97e7988101fcb12a3833b3da9afc18860fe55f5a712a9115b"
+      }
+    },
+    "innovation": {
+      "version": "V_0-4-1",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/innovation",
+      "digests": {
+        "assets/console-view-portfolio-charts.js": "12e0541b051e2397374f80f3a8037aff95e9f47e7f6aa26d6cf4a6d3cb8362fe",
+        "assets/console-view-portfolio-kanban.js": "998b0ba942483c81e4deada644861177370b00a2f861608f13e2acd39c99ab79",
+        "assets/console-view-portfolio-timeline.js": "3c7059dd58f2cff879fc3d00024e754ce579d6d2ee7948efb7e5f78996225cf7",
+        "blueprint.json": "c8b8db2e34b032f152ff5cdbaec31e5da7e1b1b136d14d2fc37f251c4d3a0527",
+        "procedures/score_innovation_pipeline_procedures_NN.md": "a269b5f1a559bfbf82cdca84509eb914374fe26ddaf296a6c65c79c7d87031db",
+        "procedures/usage_procedures_NN.md": "37fa60bd0435601b479d0b91b1cd60fbce547c1ea974bdf00f6ad3492ddcf720",
+        "README.md": "c92b95bdb6d68102e41891e680657a6c0d994111024fbc1444a398c8ad04f482",
+        "samples/assets/people/egon_spengler.png": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763",
+        "samples/assets/people/janine_melnitz.png": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a",
+        "samples/assets/people/peter_venkman.png": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714",
+        "samples/assets/people/raymond_stantz.png": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c",
+        "samples/assets/people/winston_zeddemore.png": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5",
+        "samples/Ghostbusters_innovation_NN.md": "bd6b4eca804464791efb730d32956d0119ab44df381ec8ee1b9fd874e53b840c",
+        "samples/Ghostbusters_V_0-4-1_innovation_NN.md": "8ffc615af2b3da62b8a140f724fefcf88154517e6d7734a1c4437af60ea5743b",
+        "spec_NN.md": "77c4376f3873a24e926e9157586582bc564d5162eb55c4666aa0df8dff8fc9ad"
+      },
+      "source": "url",
+      "archive_digest": "sha256:2994a55cd372677e92b7ab703aed7548b400f3bfc1812790075443dad2b4e018"
+    },
+    "organization": {
+      "version": "V_0-4-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/organization",
+      "digests": {
+        "assets/console-view-org-chart.js": "3f6fcff37c29c5d121b80ae183d4a10a3480eab86ab78907453c9f9eead135c7",
+        "blueprint.json": "33cfcd5185590ef7864cf9beff05c195b8d286ccb44b4f1e0a3eef88c98bc8a6",
+        "procedures/audit_skill_gaps_procedures_NN.md": "2a5a25fe54cc3864a4269f7a940afe4820d241f24a80f0f15d2526b1f4b1b9b6",
+        "procedures/export_team_directory_procedures_NN.md": "2fd9ecd02cc78ce06fa88e6371e57b368d2468326cc26b053b0431699e2b449a",
+        "procedures/usage_procedures_NN.md": "28cfb5e724a54d03d13996fd58cc2bfa86b5b91210fdc71b66f768d19b83c8c1",
+        "README.md": "e0e47354ff33be0e5965097a26041b2ff6b99751019776e43d9b44990563eda7",
+        "samples/assets/people/egon_spengler.png": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763",
+        "samples/assets/people/janine_melnitz.png": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a",
+        "samples/assets/people/peter_venkman.png": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714",
+        "samples/assets/people/raymond_stantz.png": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c",
+        "samples/assets/people/winston_zeddemore.png": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5",
+        "samples/Ghostbusters_organization_NN.md": "624d59ee2d833b11a718418020733b15769405d2dfb3cc12aeaef31ec5001703",
+        "samples/Ghostbusters_V_0-4-2_organization_NN.md": "d53367fe93225264d3506bc63f8daa665c47386623f47aa79d990dfde7cfd3a7",
+        "spec_NN.md": "bd006064011ab6d5f36aa8b00408de0264babe7a11117b69e523c2ccbeac6083",
+        "tests/repo/iNNfo/packages/nn-core/tests/organization-v2.test.ts": "cb9a942ac8a5802e24fb2170d5991abb8ed3a628499771d6d5d41d3eb5934a0a",
+        "tests/repo/test/console-blueprint-views.test.mjs": "fdc3964bfd9aecf7815dfbec3b5cf5691b15793d07da605a0b8bd5af6be7cefe"
+      },
+      "source": "url",
+      "archive_digest": "sha256:ab1de896b9e42d41d8b6f742f419e05e63977cf6659966c6faea87d5ee75e893"
+    },
+    "metrics": {
+      "version": "V_0-5-3",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/metrics",
+      "digests": {
+        "assets/console-view-timeline.js": "b7a9b9fd8c6ab4ed5efbd5d889de2a37be2b1fb02f4870f99a3994c6eae0e3ce",
+        "blueprint.json": "b390db0c44daf32b36d2eb40479caa0677c9ea6215bc84c91a462324d6a368d8",
+        "README.md": "5b30098662583a0a3c73af196dd4dee42018fda7716762702aa7d26034fbcd8c",
+        "samples/Ghostbusters_metrics_NN.md": "05f5f55b49fb60be6d2052a1cf305849ba7a42a5839c1cdea956fb74fea3fd47",
+        "samples/Ghostbusters_V_0-5-3_metrics_NN.md": "69abb9aa75b3001b5c90814e8feaa440d1f60e443764f973b28a15768e2aec5b",
+        "spec_NN.md": "e89f1fa7eb6d57cd6f752563a086d5b21bed19a3130b0a02c634d20838998415",
+        "tests/repo/test/console-timeline-view.test.mjs": "678595e210b7a7aee17d00a855d9916863ff5aaf17fc18c01bd9c499bb86f2bd"
+      },
+      "source": "url",
+      "archive_digest": "sha256:2e2370c5d1b92326ca40750ffebe0c78f3ca8b7a159c921844be0a78010426dc"
+    },
+    "projects": {
+      "version": "V_0-4-3",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/projects",
+      "digests": {
+        "assets/console-view-roadmap.js": "75fe1005f6e42be789ed3734503170a7a913eecf14f515b6e2454a4ac3ebfa1a",
+        "blueprint.json": "0c5808894d600bff08b8ab0a8655cccbc13dae5a016be3cbd0420e66b76a0227",
+        "procedures/calculate_critical_path_procedures_NN.md": "f6dfd2775fae29e15cea698727a743bd8e62ae9d56c5a88019232ac2a70df563",
+        "procedures/generate_status_report_procedures_NN.md": "e1cd871cd560c66cfc793905f7f8e165a6f8c75a134f7a0ceccce4b7babc3cd5",
+        "procedures/usage_procedures_NN.md": "00117c9757fdaed0b9bee58e12a22480007c025e14c74d12a5cae48ad74fd95b",
+        "README.md": "09f76b88fb0c42514d57f0f12e16130f36879c2c104da06149a97669c284c6fa",
+        "samples/Ghostbusters_projects_NN.md": "2a0261fc1b5f7976e975a6823d46ebb64b92054c4155f000dd945d69eaf3a999",
+        "samples/Ghostbusters_V_0-4-3_projects_NN.md": "57b425cd770920deac96867c2ef4902f91bf879f4e45b532700588a1b59decf5",
+        "spec_NN.md": "dc3a1269a0567b6b53ac4f30a79b3968d900c0ef56ed4b7f6d3a434160f07a08",
+        "tests/repo/iNNfo/packages/nn-core/tests/projects-v2.test.ts": "73df2830992ef28f43f14ffa9df3c85e45042c68da0ac18ae0ab97cd2dddd382",
+        "tests/repo/test/console-blueprint-views.test.mjs": "fdc3964bfd9aecf7815dfbec3b5cf5691b15793d07da605a0b8bd5af6be7cefe"
+      },
+      "source": "url",
+      "archive_digest": "sha256:077237ec0cd3a09c2d5f86df61be6d2f0f646d8e85287068444b4d56893b2897"
+    },
+    "analysis": {
+      "version": "V_0-4-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/analysis",
+      "digests": {
+        "blueprint.json": "f25db4f1d3ec502ca91ba53a25fbded82a07624457b514a38035b3ddcd85f885",
+        "procedures/prioritize_experiments_procedures_NN.md": "9318b41d9f369996592da71bfd5f994a32f058b144ad236249480a606b6d99e3",
+        "procedures/run_coherence_audit_procedures_NN.md": "062734be8902ba589b990a3200c89328c1fce4ff7cdbdb203947c193e4078fc4",
+        "procedures/usage_procedures_NN.md": "80ecc2d305a88bd786cec57a1173df8949b4ec5d4e71276abf8d982dcb184e34",
+        "README.md": "7d12adaf9a95d1068dd960bba91d7a39ac916ab0b7534c9d041451c0d614e268",
+        "samples/Ghostbusters_analysis_NN.md": "1e5b117767dbbd439f6a0bf3f663254690add2021851de9cb2d10b2be4fe2eb8",
+        "samples/Ghostbusters_V_0-4-2_analysis_NN.md": "a0cf2f6b9dac7a5829173338032cb79decc94435498d66aa66c2eeb3c0149f57",
+        "spec_NN.md": "206f07ff33d1edccb1b2823107a151c85eb7fd95682b6056167d7eecd04ab2d3"
+      },
+      "source": "url",
+      "archive_digest": "sha256:64a70b78025033fec640eadb5d8dfeadb23d6e5eeefe58d3c040d168559f994f"
+    },
+    "repository": {
+      "version": "V_0-3-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/repository",
+      "digests": {
+        "blueprint.json": "f58a91c0b07a50ee2c365a9ced3e892ec1615ceb84001b26523d9c5999538314",
+        "README.md": "4bf4fc31bf0ba6eab652e41ce8e1009815f87952b73edcc39102716be92ab4f7",
+        "samples/Ghostbusters_repository_NN.md": "3a180ff0c3e3c368fe79a947ad67cee3cbecc103b81fd96a2e11c28828a4b9f1",
+        "samples/Ghostbusters_V_0-3-2_repository_NN.md": "d4895593a31f6e8b48e41cbc09f07fac82761d60800f98b739b669a5071a57dd",
+        "spec_NN.md": "67b8a4d705fa86e040f87aa68438632288b54bf1489fa0d656cd3ae59a1d0aa3"
+      },
+      "source": "url",
+      "archive_digest": "sha256:1070cba53a5f74487db85b07ee4aa7bdb161bcebfaeb5a72520bab0836bfa983"
+    },
+    "design-presets": {
+      "version": "V_0-4-1",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/design-presets",
+      "digests": {
+        "blueprint.json": "b01137cb1e5a08963106c5d31ea59661525f96b3355639de2fc1acdb97924eee",
+        "README.md": "cbc871278858db0125572fb5969831ce09e40118e093435df20de65815f3fefc",
+        "samples/Ghostbusters_design-presets_NN.md": "6f473946a59d39919a4dcd7d7a0d31a1775996236049ef9bbd7d5a6b84067606",
+        "samples/Ghostbusters_V_0-4-1_design-presets_NN.md": "e38c71e5bfc870e7422ac9eb760ae3869a8ec8bf90732d771ce6efe7fd06998d",
+        "spec_NN.md": "5751ddc034cef6f1b40af9ffb1525be1b5d1967d0ac113d2365cec6043e82464"
+      },
+      "source": "url",
+      "archive_digest": "sha256:764982b43509e7dae4ee5a7ade6c893c968515477341aa5d3fd8fd896a2390b1"
+    },
+    "visual-catalog": {
+      "version": "V_0-3-5",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/visual-catalog",
+      "digests": {
+        "blueprint.json": "6223ed741b762ebeec1d1e7d381454361e8bcd74f34a0e03d1c1089bbc8aa76b",
+        "procedures/ingest_visual_catalog_procedures_NN.md": "13f5a13b3a5774be963176a73798abaab28f7abcd2eab2dd5439eb742055f277",
+        "procedures/usage_procedures_NN.md": "00555282432410f574edd6520bbf66fd43d9cabc279701143f7434911c9da9ee",
+        "README.md": "42963dc4314c7ed17abfe47ebe94b24fc73091e8a653a11680fe3ca4b9cacd06",
+        "spec_NN.md": "98722df25fad8145a85e528256bde1b4fff548e2d103bd5cc38165e4b5c4ac88"
+      },
+      "source": "url",
+      "archive_digest": "sha256:d3c208c0873e2d6df30809bd34a789fdd8c5acf979bce5a5c77ae056a93df530"
+    },
+    "source-package": {
+      "version": "V_0-4-1",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/source-package",
+      "digests": {
+        "blueprint.json": "28bea45bf8fcd1d531122eb2a2735f2ab0b0772cf64dd54091568bc997f657c7",
+        "README.md": "e15da9e552b555162a9c8e4de978d1f68ad441063cb037f72cb05d90c146af70",
+        "spec_NN.md": "48309b9674cd04fe60b68a584f8fb339ec05ff8b2d3cd69cec10db549d08c95f"
+      },
+      "source": "url",
+      "archive_digest": "sha256:140f38f9bcd4aeec9eebaaab58d3c3ea0261022f15c9fb0c0bc7ae86c14e297d"
+    },
+    "documentation": {
+      "version": "V_0-4-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/documentation",
+      "digests": {
+        "blueprint.json": "b21aadbe869c68e7bb152a15e3603d0f2c1fb077b51841ff1ae2419e54904fe3",
+        "procedures/generate_docsify_suite_procedures_NN.md": "6b2500883d3480d49f413407658b5d038aa926006dc039145ed3263691595c48",
+        "procedures/usage_procedures_NN.md": "9135044aa34fbae3c03fdecdf8f6b2b991fa3070bb9152fb053fac1fabebba4f",
+        "README.md": "871bc381dd5658efbd49697faafc13657b311e89cfd2365b456407708dd2e76b",
+        "samples/Ghostbusters_documentation_NN.md": "583e5ac0b12793b2933335816d71d5735e8e72dda3065b1d02acffe07bd6bfb0",
+        "samples/Ghostbusters_V_0-4-2_documentation_NN.md": "adc50f3ea29af9a480988aafe3b30e1e31bdd6ee61af6c591f5bbdb352b1c68e",
+        "spec_NN.md": "35d5a90fc77f08db198b01e510f0134a179eb7a8baee6453f4e8659c8506f92e"
+      },
+      "source": "url",
+      "archive_digest": "sha256:ffe20ea470c55ca0d50c5d1b38aaecc6013cc9b0efd6b01232305bb8bf99d0c6"
+    },
+    "site": {
+      "version": "V_0-1-0",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/site",
+      "digests": {
+        "blueprint.json": "0c685db730110009cb9e115aa074fbb898af46ff516bfae66fab956b55e1a028",
+        "procedures/usage_procedures_NN.md": "8cf585607f5edfe5956cc587dccfa68aecb158e92a04c90767ae87d4ce728d8e",
+        "README.md": "fdfd1fbed524bf06142c581c2d25d2d2e737b74a1938110bc6bf3451af377404",
+        "skills/nn-site-generator/components/ai-readiness.md": "986820d9499aa04e31ffd85b87e5e6c7d916edda2bcae9adf58fe8a96213850c",
+        "skills/nn-site-generator/components/analytics.md": "2089454574ae31881f914de0da7669b43d6ab2ea4a525b909401973154754375",
+        "skills/nn-site-generator/components/contact.md": "4bc6f23167e29048636eac14823a2e6c6ffd7f2af404b0e76db9d83645ea4cc6",
+        "skills/nn-site-generator/components/deployment.md": "2c1e7d231b901c0785651a923cc7057fbdd8805df846dcf866c2e70fb3a0da48",
+        "skills/nn-site-generator/components/interactive-showcase.md": "c2ab6d23f38d6ea640cff4278593786506e4641427214b10f0c6dfd6ff989c8b",
+        "skills/nn-site-generator/demo/index.html": "7404a5f74e7ecfb9dace2178389b787ccf3c21b70bb5d00ebfbc639a7455b625",
+        "skills/nn-site-generator/presets/glassmorphism.md": "1cf0dc6e716f1a40adb9af3dda9b6a46802313904cd77675939ecbec2d32fe06",
+        "skills/nn-site-generator/presets/morado-nazareno.md": "c7a5d5ee81ee8d3eba88dae98bc5a758aa505ad47649ac66bf36a6eb4674f4bf",
+        "skills/nn-site-generator/presets/neo-brutalism.md": "64873698dd30a80fe77ee09ad41b06de2fb50881db9c03a427f2b5b51b43fdaa",
+        "skills/nn-site-generator/presets/nn-shad-cn.md": "c5974c480929d84c4d2f5b5701fac0bfc79313c1ff1d20bf035508601bd98157",
+        "skills/nn-site-generator/presets/nordic-warm-editorial.md": "d6c7b8f0a25c44773e48a369cd286a9f9ac8734e898b5d7b66d876c1c6fd20e4",
+        "skills/nn-site-generator/presets/sleek-dark.md": "8fd64a962d79f96c684795b62f0b75e07236ab8e82ae1e95cc07196c7b067da7",
+        "skills/nn-site-generator/SKILL.md": "3e2f42b4c31e294c4e2accf3ef241958af5031ac4170f8d4b1d6a119a5a843ae",
+        "spec_NN.md": "bae3a0e0e7c5543e54b36580d75ce199a60bb683f9f982b3fb3dfcbfaa65fecf"
+      },
+      "source": "url",
+      "archive_digest": "sha256:901302f0a1b28af338cde4b118190653d038f59ac18adecd4be0ed3e331d7503"
+    },
+    "business-model": {
+      "version": "V_0-4-3",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business-model",
+      "digests": {
+        "blueprint.json": "51bb36bba6dbd3f01018f1ed8800d039c4dfcb5ddb4f902f1726127e35a5f3b5",
+        "README.md": "6afe89eaf8927c31c0d16597fcc969d86c09c176dc22dd68ba663331cb347d89",
+        "samples/Ghostbusters_business-model_NN.md": "82557565626c04064571f9e3dce4405366ad2ad0f6c29c46f7ee86530f99444f",
+        "samples/Ghostbusters_V_0-4-3_business-model_NN.md": "da9401ae16f15b3815fb8b7ad638fef37ed2de34d1bce38f01804afdcbb08214",
+        "spec_NN.md": "abddbe0ec33a2c3c35b4c2c730a9e0a0b640618c3566cf2838425880f12121b3"
+      },
+      "source": "url",
+      "archive_digest": "sha256:1572146c52c28ca5846c0bcc0488029b7ea58f94153bb41cf8536f3ccf1ae617"
+    },
+    "business": {
+      "version": "V_0-5-2",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
+      "digests": {
+        "blueprint.json": "c570c10d4132254f0b96d518b0b12c25c651e84c6f18198d7459da0feb1c2ef4",
+        "procedures/model_a_business_procedures_NN.md": "c2c4313f7c08bfa6a5eb8e2a706ed30d1d790198162e336185f821d5b1ebedac",
+        "procedures/usage_procedures_NN.md": "cdb1715fcbd607b4d2f786fd414a7cf029510c1ff14ee7ec978ea9a735f53033",
+        "README.md": "e4489bbba4c73e581084bbfa76793f679330933dfa6806196684a24ea958e211",
+        "samples/assets/people/egon_spengler.png": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763",
+        "samples/assets/people/janine_melnitz.png": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a",
+        "samples/assets/people/peter_venkman.png": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714",
+        "samples/assets/people/raymond_stantz.png": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c",
+        "samples/assets/people/winston_zeddemore.png": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5",
+        "samples/Ghostbusters_business_NN.md": "3379db51595de210ee511750fd71d43d90138299fdb190d2c0c584b3b3d6b9e2",
+        "samples/Ghostbusters_V_0-5-2_business_NN.md": "9e4e9dbe2bfa82d894c4242928ed0ebb245229c63c929f2ab25c55547caff1ea",
+        "spec_NN.md": "18e6f0c4864673b184b8a69bb7455c2485d536992e92e30c4fc7d10d9b724a0c",
+        "tests/repo/iNNfo/packages/nn-core/tests/business-decomposition-v2.test.ts": "5936fd53ff74e6513c65c96689805f660ee0d5331d1ea22bd55e7147839e3327",
+        "tests/repo/test/business-procedure-gates.test.mjs": "bdb6e050b1b77909886f70f6f52211945d3c6bb73c441dbb29f1093add96e6ca"
+      },
+      "source": "url",
+      "archive_digest": "sha256:dac66d0be51b511d9558541908a95a36c706a56bdc9070e8645bf86ad655cc0c"
+    },
+    "stakeholders": {
+      "version": "V_0-1-0",
+      "tag": null,
+      "commit": null,
+      "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/stakeholders",
+      "digests": {
+        "blueprint.json": "26271ab88e5a920b7f6934a6b0171c849e81ed07b38961718afc1d640e7801d1",
+        "README.md": "556e35cde0a5f6f49410fb31b7f78ab81f5099a06da6096660f7758f27a0da05",
+        "spec_NN.md": "be3ce3ba92d7bfb0d91c4395a6574e8c4a1652c49dd7e81df75670b54932f170"
+      },
+      "source": "url",
+      "archive_digest": "sha256:0da897671db2a46e67bf39baca8f50cde3e26bf762036c5915871720b5f61a8f"
+    }
+  }
+}

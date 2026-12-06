@@ -1,0 +1,32 @@
+{
+  "name": "documentation",
+  "version": "V_0-4-2",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/documentation",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "871bc381dd5658efbd49697faafc13657b311e89cfd2365b456407708dd2e76b"
+    },
+    {
+      "path": "procedures/generate_docsify_suite_procedures_NN.md",
+      "sha256": "6b2500883d3480d49f413407658b5d038aa926006dc039145ed3263691595c48"
+    },
+    {
+      "path": "procedures/usage_procedures_NN.md",
+      "sha256": "9135044aa34fbae3c03fdecdf8f6b2b991fa3070bb9152fb053fac1fabebba4f"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-4-2_documentation_NN.md",
+      "sha256": "adc50f3ea29af9a480988aafe3b30e1e31bdd6ee61af6c591f5bbdb352b1c68e"
+    },
+    {
+      "path": "samples/Ghostbusters_documentation_NN.md",
+      "sha256": "583e5ac0b12793b2933335816d71d5735e8e72dda3065b1d02acffe07bd6bfb0"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "35d5a90fc77f08db198b01e510f0134a179eb7a8baee6453f4e8659c8506f92e"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "business-model",
+  "version": "V_0-4-3",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business-model",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "6afe89eaf8927c31c0d16597fcc969d86c09c176dc22dd68ba663331cb347d89"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-4-3_business-model_NN.md",
+      "sha256": "da9401ae16f15b3815fb8b7ad638fef37ed2de34d1bce38f01804afdcbb08214"
+    },
+    {
+      "path": "samples/Ghostbusters_business-model_NN.md",
+      "sha256": "82557565626c04064571f9e3dce4405366ad2ad0f6c29c46f7ee86530f99444f"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "abddbe0ec33a2c3c35b4c2c730a9e0a0b640618c3566cf2838425880f12121b3"
+    }
+  ]
+}
