@@ -97,7 +97,33 @@ The owning domaiNN keeps the source under `specs/bluepriNNts/<name>/`. To publis
    ```
 
 3. Copy the produced `<name>_<version>.zip` and `versions.json` into `<name>/`,
-   extract the zip into `<name>/`, and update `catalog.json`.
+   extract the zip into `<name>/`, and update `catalog.json`. Keep every earlier
+   archive: a published version is immutable, so a new build is a new version.
+
+## Pull-request gate
+
+`.github/workflows/verify.yml` runs cogNNitive's `scripts/blueprint-repo-verify.mjs` on
+every pull request to `main`. It fails when:
+
+- an archive's sha256 does not match the digest its `versions.json` lists, or a listed
+  archive is missing;
+- a package the PR changes has no `name` in its `versions.json`, or a different one;
+- the archive of an already published version changed, or a published version left the
+  index;
+- a changed package, installed and hydrated into a copy of the showcase domaiNN, makes
+  `check_domain` report an error with an empty global store.
+
+## Site
+
+`.github/workflows/pages.yml` publishes this repository at
+`https://blueprints.cognnitive.com` on every push to `main`. It generates, with cogNNitive's
+`scripts/blueprint-landings.mjs`, a landing `<name>/index.html` and an agent manifest
+`<name>/use.md` per package plus the gallery `index.html`; they are never committed. A
+landing URL is also the package address, so `I want to use https://blueprints.cognnitive.com/<name>`
+installs that package.
+
+The showcase domaiNN `showcase/brightwater-cooperative_NN/` holds one model per catalog
+bluepriNNt; its console is linked from every landing.
 
 ## music-bands
 

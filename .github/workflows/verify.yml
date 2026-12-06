@@ -1,0 +1,42 @@
+# Pull-request gate for published bluepriNNt packages (blueprint-distribution plan, F5).
+#
+# The checks live in cogNNitive (scripts/blueprint-repo-verify.mjs, tested there):
+#   - every archive matches the digest its versions.json lists;
+#   - a package the PR changes names itself in versions.json;
+#   - a published version is immutable (no rebuilt archive, no removed version);
+#   - each changed package installs, hydrates into a copy of the showcase domaiNN, and
+#     check_domain stays free of errors with an empty global store;
+#   - the landings and agent manifests regenerate.
+name: verify
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: blueprints
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: cogNNitive/cogNNitive
+          ref: main
+          path: cognnitive
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.4
+      - name: Repository rules and showcase check
+        run: >
+          node cognnitive/scripts/blueprint-repo-verify.mjs
+          --repo blueprints
+          --base ${{ github.event.pull_request.base.sha }}
+          --showcase showcase/brightwater-cooperative_NN
+      - name: Landings regenerate
+        run: node cognnitive/scripts/blueprint-landings.mjs --repo blueprints
