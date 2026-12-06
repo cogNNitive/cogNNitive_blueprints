@@ -1,0 +1,24 @@
+{
+  "name": "repository",
+  "version": "V_0-3-2",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/repository",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "4bf4fc31bf0ba6eab652e41ce8e1009815f87952b73edcc39102716be92ab4f7"
+    },
+    {
+      "path": "samples/Ghostbusters_V_0-3-2_repository_NN.md",
+      "sha256": "d4895593a31f6e8b48e41cbc09f07fac82761d60800f98b739b669a5071a57dd"
+    },
+    {
+      "path": "samples/Ghostbusters_repository_NN.md",
+      "sha256": "3a180ff0c3e3c368fe79a947ad67cee3cbecc103b81fd96a2e11c28828a4b9f1"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "67b8a4d705fa86e040f87aa68438632288b54bf1489fa0d656cd3ae59a1d0aa3"
+    }
+  ]
+}

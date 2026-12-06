@@ -1,0 +1,24 @@
+{
+  "name": "visual-catalog",
+  "version": "V_0-3-5",
+  "format_version": "V_0-5-0",
+  "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/visual-catalog",
+  "contents": [
+    {
+      "path": "README.md",
+      "sha256": "42963dc4314c7ed17abfe47ebe94b24fc73091e8a653a11680fe3ca4b9cacd06"
+    },
+    {
+      "path": "procedures/ingest_visual_catalog_procedures_NN.md",
+      "sha256": "13f5a13b3a5774be963176a73798abaab28f7abcd2eab2dd5439eb742055f277"
+    },
+    {
+      "path": "procedures/usage_procedures_NN.md",
+      "sha256": "00555282432410f574edd6520bbf66fd43d9cabc279701143f7434911c9da9ee"
+    },
+    {
+      "path": "spec_NN.md",
+      "sha256": "98722df25fad8145a85e528256bde1b4fff548e2d103bd5cc38165e4b5c4ac88"
+    }
+  ]
+}
