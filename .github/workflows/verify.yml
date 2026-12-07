@@ -1,3 +1,4 @@
+# NOTE: the checks and the landing generator run from cogNNitive's main, so a change merged there can change this repo's gate and pages without a commit here.
 # Pull-request gate for published bluepriNNt packages (blueprint-distribution plan, F5).
 #
 # The checks live in cogNNitive (scripts/blueprint-repo-verify.mjs, tested there):

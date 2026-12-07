@@ -19,7 +19,7 @@ package address = <base>/<name>
 <name>/procedures/*_NN.md     procedures (when the bluepriNNt has them)
 <name>/skills/<skill>/...     embedded executable capabilities (when present)
 <name>/samples/*_NN.md        samples, when the bluepriNNt ships them
-catalog.json                  derived index of every package (see below)
+catalog.json                  hand-maintained list of the curated packages (see below)
 ```
 
 The zip is the source of truth for what gets installed. The extracted tree beside
@@ -73,12 +73,11 @@ Local archives use `--blueprint-file <path-to.zip>` with the same digest checks.
 
 ## catalog.json
 
-`catalog.json` at the repository root is a **derived index**, not an input: one
-entry per package with its latest version, digest, description, address and
-versions URL. It exists so a human or a crawler can see the whole catalogue in one
-fetch. Its digest must always equal the digest of the latest entry in that
-package's `versions.json`; a mismatch is a bug, and nothing should install from an
-entry it cannot verify.
+`catalog.json` at the repository root is a hand-maintained list of the curated
+packages: one entry per package with its name, description, address and versions URL. It
+carries no version or digest on purpose. The latest version and its digest live only in
+`<name>/versions.json`, the single source the installer and the landing pages read, so
+there is no second copy to drift.
 
 ## Publishing a package
 
@@ -97,10 +96,13 @@ The owning domaiNN keeps the source under `specs/bluepriNNts/<name>/`. To publis
    ```
 
 3. Copy the produced `<name>_<version>.zip` and `versions.json` into `<name>/`,
-   extract the zip into `<name>/`, and update `catalog.json`. Keep every earlier
+   extract the zip into `<name>/`. Edit `catalog.json` only when the package is added to or
+   removed from the curated list. Keep every earlier
    archive: a published version is immutable, so a new build is a new version.
 
 ## Pull-request gate
+
+The checks and the landing generator run from cogNNitive's `main`, so a change merged there can change this repository's gate and pages without a commit here.
 
 `.github/workflows/verify.yml` runs cogNNitive's `scripts/blueprint-repo-verify.mjs` on
 every pull request to `main`. It fails when:
