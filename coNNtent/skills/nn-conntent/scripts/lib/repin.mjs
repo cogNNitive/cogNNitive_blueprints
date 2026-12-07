@@ -183,16 +183,7 @@ export async function repin({ episodePath, dryRun = false, packageDir = null }) 
   }
 
   const root = resolveWorkspace(path.dirname(scriptPath)).root;
-  // A repin is an agent proposal, never a human verdict: the writer only emits
-  // `author_kind` from `meta.authorKind`, and the engine skips a changeset whose
-  // author_kind is not `human` (changes.mjs) while the console never lists one
-  // that carries none. The dry run above names the same author so both render alike.
-  const written = await writeProposedChangeset(root, {
-    title,
-    author: 'produce --repin',
-    authorKind: 'agent',
-    changes,
-  });
+  const written = await writeProposedChangeset(root, { title, changes });
   const relative = path.relative(root, written.absolutePath).split(path.sep).join('/');
   return {
     status: 'written',

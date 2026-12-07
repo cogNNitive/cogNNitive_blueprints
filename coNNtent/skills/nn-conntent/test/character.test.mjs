@@ -8,7 +8,7 @@
  * `character::` resolves through the cascade; the character parameters act like a
  * preset placed directly beneath the explicit fields of the level that sets it
  * (D19), so scene `character:: maria` brings her voice/avatar/pose for that scene
- * while the series host `lucas` serves the others. (capability conntent-character;
+ * while the series host `alex` serves the others. (capability conntent-character;
  * task 2d.1 — RED: module missing.)
  */
 
@@ -39,7 +39,7 @@ function characterDir(
   fs.writeFileSync(path.join(dir, 'voice', 'sample.wav'), 'wav', 'utf8')
   const front = {
     name,
-    voices: { es: 'lucas-es', en: 'lucas-en' },
+    voices: { es: 'alex-es', en: 'alex-en' },
     default_pose: 'neutral',
     avatar_model: 'wavespeed-ai/infinitetalk-fast',
     avatar_resolution: '720p',
@@ -58,10 +58,10 @@ function characterDir(
 
 test('loadCharacter reads the frontmatter and validates name, voices and pose', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-char-'))
-  const dir = characterDir(root, 'lucas')
+  const dir = characterDir(root, 'alex')
   const c = loadCharacter(dir)
-  assert.equal(c.name, 'lucas')
-  assert.deepEqual(c.voices, { es: 'lucas-es', en: 'lucas-en' })
+  assert.equal(c.name, 'alex')
+  assert.deepEqual(c.voices, { es: 'alex-es', en: 'alex-en' })
   assert.equal(c.defaultPose, 'neutral')
   assert.equal(c.avatarModel, 'wavespeed-ai/infinitetalk-fast')
   assert.equal(c.avatarResolution, '720p')
@@ -73,10 +73,10 @@ test('loadCharacter reads the frontmatter and validates name, voices and pose', 
 
 test('findCharacter resolves the domaiNN library characters', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-char-'))
-  characterDir(root, 'lucas')
-  const found = findCharacter(root, 'lucas')
+  characterDir(root, 'alex')
+  const found = findCharacter(root, 'alex')
   assert.ok(found, 'character is found')
-  assert.equal(path.basename(found), 'lucas')
+  assert.equal(path.basename(found), 'alex')
   assert.equal(fs.existsSync(path.join(found, 'CHARACTER.md')), true)
   assert.throws(() => findCharacter(root, 'nobody'), /character-not-found/)
   fs.rmSync(root, { recursive: true, force: true })
@@ -106,10 +106,10 @@ test('findCharacter resolves character from packageFloor when not in domain (P4)
 
 test('the series host serves the scenes that set no character', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-char-'))
-  const lucas = path.basename(characterDir(root, 'lucas'))
+  const alex = path.basename(characterDir(root, 'alex'))
   const bags = {
     domain: {},
-    series: { character: 'lucas' },
+    series: { character: 'alex' },
     kind: {},
     video: { language: 'es' },
     scene: {},
@@ -118,8 +118,8 @@ test('the series host serves the scenes that set no character', () => {
   }
   const c = createCascade({ bags, characterOf: (name) => loadCharacter(findCharacter(root, name)) })
   const voice = c.at('scene-1').get('voice')
-  assert.equal(voice.value, 'lucas-es')
-  assert.equal(voice.source, 'series:character:lucas')
+  assert.equal(voice.value, 'alex-es')
+  assert.equal(voice.source, 'series:character:alex')
   assert.equal(c.at('scene-1').get('pose').value, 'neutral')
   assert.equal(c.at('scene-1').get('avatar_model').value, 'wavespeed-ai/infinitetalk-fast')
   fs.rmSync(root, { recursive: true, force: true })
@@ -127,13 +127,13 @@ test('the series host serves the scenes that set no character', () => {
 
 test('a scene guest overrides the host for that scene only', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-char-'))
-  const lucas = path.basename(characterDir(root, 'lucas'))
+  const alex = path.basename(characterDir(root, 'alex'))
   const maria = path.basename(
     characterDir(root, 'maria', { over: { voices: { es: 'maria-es' }, default_pose: 'smiling' } }),
   )
   const base = {
     domain: {},
-    series: { character: 'lucas' },
+    series: { character: 'alex' },
     kind: {},
     video: { language: 'es' },
     scene: {},
@@ -148,16 +148,16 @@ test('a scene guest overrides the host for that scene only', () => {
   assert.equal(casc.at('scene-1').get('pose').value, 'smiling')
   // The other scene (no guest) keeps the host.
   const hostCasc = createCascade({ bags: base, characterOf })
-  assert.equal(hostCasc.at('scene-2').get('voice').value, 'lucas-es')
+  assert.equal(hostCasc.at('scene-2').get('voice').value, 'alex-es')
   fs.rmSync(root, { recursive: true, force: true })
 })
 
 test('an explicit field of the level beats the character node of the same level', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-char-'))
-  const lucas = path.basename(characterDir(root, 'lucas'))
+  const alex = path.basename(characterDir(root, 'alex'))
   const bags = {
     domain: {},
-    series: { character: 'lucas', voice: 'custom-voice' },
+    series: { character: 'alex', voice: 'custom-voice' },
     kind: {},
     video: { language: 'es' },
     scene: {},

@@ -39,7 +39,7 @@ async function run(withTitle) {
       totalDurationInSeconds: 2,
       tracks: {
         scenes: [{ id: 'scene_one', slug: 'one', fromFrame: 0, durationInFrames: 20, narration: 'Hi', props: { layers: [] } }],
-        overlays: [{ id: 'ov_title', type: 'kineticTitle', sceneId: 'scene_one', fromFrame: 5, durationInFrames: 10, config: { heading: 'GEOREC', position: 'center' } }],
+        overlays: [{ id: 'ov_title', type: 'kineticTitle', sceneId: 'scene_one', fromFrame: 5, durationInFrames: 10, config: { heading: 'TITLE', position: 'center' } }],
         audio: [{ id: 'audio_narration', fromFrame: 0, durationInFrames: 20 }],
       },
       metadata: {},

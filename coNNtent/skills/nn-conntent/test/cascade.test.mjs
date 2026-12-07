@@ -52,17 +52,17 @@ level: 3
 
 ## NN Series: S
 slug:: s
-presets:: [Lucas]
+presets:: [Alex]
 
 # NN Preset
 
-## NN Preset: Lucas
+## NN Preset: Alex
 voice_speed:: 0.9
 `,
     'utf8',
   );
   const bags = bag();
-  bags.series.presets = ['Lucas'];
+  bags.series.presets = ['Alex'];
   bags.series.voice_speed = 1.1;
   bags.presetIndex = loadPresetIndex([presetSourceFromFile(doc)]);
   // The series explicit value (1.1) beats its own preset (0.9).

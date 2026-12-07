@@ -2,7 +2,7 @@
  * nn-conntent/test/component-aspect-primary.test.mjs
  *
  * HD-14: a component that declares `aspect: [1:1]` mounted as an `animation` Layer pushed
- * Hombre Décimo's title off a 16:9 canvas. `compile` must refuse a component whose declared
+ * an episode title off a 16:9 canvas. `compile` must refuse a component whose declared
  * aspect is incompatible with the primary output format (`output_formats[0]`), before
  * anything is spent, and accept it when the primary format matches.
  */

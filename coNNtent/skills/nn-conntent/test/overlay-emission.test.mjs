@@ -47,7 +47,7 @@ function fixture() {
           durationInFrames: 90,
           enterAnimation: 'fade',
           exitAnimation: 'slide',
-          config: { title: 'Lucas Cervera', position: 'bottom-left' },
+          config: { title: 'Alex Example', position: 'bottom-left' },
         },
       ],
     },
@@ -68,7 +68,7 @@ test('an overlay mounts its slot component as a root host with global times', ()
 
 test('the enter/exit animations and the frame tokens reach the host as variable values', () => {
   const { indexHtml } = buildProject(fixture());
-  assert.match(indexHtml, /"text":"Lucas Cervera"/);
+  assert.match(indexHtml, /"text":"Alex Example"/);
   assert.match(indexHtml, /"position":"bottom-left"/);
   assert.match(indexHtml, /"enter":"fade"/);
   assert.match(indexHtml, /"exit":"slide"/);

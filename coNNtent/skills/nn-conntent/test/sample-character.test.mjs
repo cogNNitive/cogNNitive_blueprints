@@ -61,11 +61,11 @@ const probeDeps = {
 function fixture({ pose = true } = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sample-char-')));
   fs.writeFileSync(path.join(root, 'domaiNN_NN.md'), '---\nname: "P"\nworkspace_id: "p"\n---\n\n# NN DomaiNN\n');
-  const dir = path.join(root, 'library', 'characters', 'lucas');
+  const dir = path.join(root, 'library', 'characters', 'alex');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'CHARACTER.md'),
-    '---\nname: lucas\nvoices: {"es":"Friendly_Person"}\ndefault_pose: front\navatar_model: wavespeed-ai/infinitetalk-fast\n---\n\n# NN Character\n\nDirect.\n',
+    '---\nname: alex\nvoices: {"es":"Friendly_Person"}\ndefault_pose: front\navatar_model: wavespeed-ai/infinitetalk-fast\n---\n\n# NN Character\n\nDirect.\n',
   );
   if (pose) {
     fs.mkdirSync(path.join(dir, 'avatars'), { recursive: true });
@@ -99,7 +99,7 @@ function makeSynth(root, provider, { allowModels = [] } = {}) {
 test('a slug resolves to the domaiNN-level character folder; a directory is accepted as is', () => {
   const fx = fixture();
   try {
-    assert.equal(resolveCharacterDir('lucas', { cwd: fx.root }), fx.dir);
+    assert.equal(resolveCharacterDir('alex', { cwd: fx.root }), fx.dir);
     assert.equal(resolveCharacterDir(fx.dir, { cwd: os.tmpdir() }), fx.dir);
     assert.throws(() => resolveCharacterDir('nadie', { cwd: fx.root }), /nadie/);
   } finally {
@@ -124,8 +124,8 @@ test('a slug also resolves inside a Series library, but only when the Series anc
 
 test("the default text is the procedure's test sentence with the character name", () => {
   assert.equal(
-    defaultSampleText('lucas'),
-    'Este es el talking avatar del personaje lucas para poder generar vídeos utilizando Cognitive',
+    defaultSampleText('alex'),
+    'Este es el talking avatar del personaje alex para poder generar vídeos utilizando Cognitive',
   );
 });
 
@@ -147,7 +147,7 @@ test('a sweep speaks the sentence once and writes one clip per model into avatar
     const provider = fakeProvider();
     const { synth, catalog } = makeSynth(fx.root, provider);
     const result = await sampleCharacter({
-      character: 'lucas',
+      character: 'alex',
       cwd: fx.root,
       models: 'infinitetalk-fast,p-video-2-pro-avatar',
       resolutions: ['480p'],
@@ -165,7 +165,7 @@ test('a sweep speaks the sentence once and writes one clip per model into avatar
 
     const ttsPosts = provider.state.bodies.filter((b) => b && typeof b.text === 'string');
     assert.equal(ttsPosts.length, 1, 'one TTS call serves every clip');
-    assert.equal(ttsPosts[0].text, defaultSampleText('lucas'));
+    assert.equal(ttsPosts[0].text, defaultSampleText('alex'));
     assert.equal(provider.state.posts.length, 3, 'one TTS post and one avatar post per clip');
     const ledger = readLedger(fx.root);
     assert.deepEqual([...new Set(ledger.filter((r) => r.kind === 'avatar').map((r) => r.model))].sort(), [
@@ -181,7 +181,7 @@ test('--models all skips and lists blocked models with the --allow-model unlock,
   const fx = fixture();
   try {
     const provider = fakeProvider();
-    const result = await sampleCharacter({ character: 'lucas', cwd: fx.root, models: 'all', dryRun: true, fetch: provider.fetch, env: {} });
+    const result = await sampleCharacter({ character: 'alex', cwd: fx.root, models: 'all', dryRun: true, fetch: provider.fetch, env: {} });
     const skipped = result.skipped.find((s) => s.model === 'wavespeed-ai/infinitetalk');
     assert.ok(skipped, 'the blocked model is listed');
     assert.equal(skipped.reason, 'blocked');
@@ -202,7 +202,7 @@ test('--allow-model unlocks a blocked model for the sweep', async () => {
   const fx = fixture();
   try {
     const result = await sampleCharacter({
-      character: 'lucas',
+      character: 'alex',
       cwd: fx.root,
       models: 'all',
       allowModels: ['wavespeed-ai/infinitetalk'],
@@ -219,7 +219,7 @@ test('--allow-model unlocks a blocked model for the sweep', async () => {
 test('a resolution a model does not declare is skipped and listed, not sent', async () => {
   const fx = fixture();
   try {
-    const result = await sampleCharacter({ character: 'lucas', cwd: fx.root, models: 'p-video-avatar', resolutions: ['480p'], dryRun: true, env: {} });
+    const result = await sampleCharacter({ character: 'alex', cwd: fx.root, models: 'p-video-avatar', resolutions: ['480p'], dryRun: true, env: {} });
     assert.deepEqual(result.plan, []);
     assert.equal(result.skipped[0].reason, 'unsupported-resolution');
   } finally {
@@ -261,7 +261,7 @@ test('CLI: --help documents the sweep flags; <slug> --dry-run runs from the doma
   try {
     const env = { ...process.env };
     delete env.WAVESPEED_API_KEY;
-    const run = spawnSync(process.execPath, [SCRIPT, 'lucas', '--models', 'all', '--dry-run'], { cwd: fx.root, encoding: 'utf8', env });
+    const run = spawnSync(process.execPath, [SCRIPT, 'alex', '--models', 'all', '--dry-run'], { cwd: fx.root, encoding: 'utf8', env });
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /skipped wavespeed-ai\/infinitetalk \(blocked\): --allow-model wavespeed-ai\/infinitetalk/);
     assert.match(run.stdout, /infinitetalk-fast/);

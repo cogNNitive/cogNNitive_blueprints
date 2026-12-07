@@ -86,10 +86,10 @@ allowed:: true
 
 # NN Voice
 
-## NN Voice: villabotijos
-slug:: villabotijos
+## NN Voice: newsdesk
+slug:: newsdesk
 model:: minimax-speech-hd
-voice_id:: Villabotijos01
+voice_id:: Newsdesk01
 language:: es
 
 ## NN Voice: no-provider-id
@@ -211,7 +211,7 @@ test('the voice picklist is the catalog voices that have a provider id, by slug'
     const voice = fieldOf(schema, 'voice')[0];
     assert.ok(voice, 'the voice field is declared');
     assert.equal(voice.type, 'select');
-    assert.deepEqual(voice.options, ['villabotijos'], 'a Voice with no provider id cannot be picked');
+    assert.deepEqual(voice.options, ['newsdesk'], 'a Voice with no provider id cannot be picked');
   } finally {
     ws.cleanup();
   }

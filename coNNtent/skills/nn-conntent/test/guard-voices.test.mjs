@@ -33,11 +33,11 @@ title: "Probe catalog"
 
 # NN Voice
 
-## NN Voice: villabotijos
+## NN Voice: newsdesk
 
-slug:: villabotijos
+slug:: newsdesk
 model:: minimax-speech-2-8-hd
-voice_id:: Villabotijos01
+voice_id:: Newsdesk01
 language:: es
 `
 
@@ -53,14 +53,14 @@ function fixture() {
 test('loadGuardWithVoices merges the domaiNN catalog voices into the guard config', () => {
   const { root } = fixture()
   const merged = loadGuardWithVoices(root)
-  assert.equal(merged.config.voices.villabotijos.voice_id, 'Villabotijos01')
-  assert.equal(merged.config.voices.villabotijos.language, 'es')
+  assert.equal(merged.config.voices.newsdesk.voice_id, 'Newsdesk01')
+  assert.equal(merged.config.voices.newsdesk.language, 'es')
   fs.rmSync(root, { recursive: true, force: true })
 })
 
 test('the bare guard config has no catalog voices: that was the divergence', () => {
   const { root } = fixture()
-  assert.equal(loadGuard(root).config.voices.villabotijos, undefined)
+  assert.equal(loadGuard(root).config.voices.newsdesk, undefined)
   fs.rmSync(root, { recursive: true, force: true })
 })
 
@@ -68,8 +68,8 @@ test('the avatar job and the compiler agree on the TTS cache key for a catalog v
   const { root, episode } = fixture()
   const config = loadGuardWithVoices(episode).config
   const cacheManager = new CacheManager({ baseDir: path.join(root, 'cache'), readOnly: true })
-  const scene = { id: 'scene-1', narration: 'hola', properties: { scene_voice: 'villabotijos' } }
-  const bags = { series: { voice: 'villabotijos', voice_model: 'minimax/speech-2-8-hd' } }
+  const scene = { id: 'scene-1', narration: 'hola', properties: { scene_voice: 'newsdesk' } }
+  const bags = { series: { voice: 'newsdesk', voice_model: 'minimax/speech-2-8-hd' } }
 
   const key = ttsCacheKeyFor(scene, { cacheManager, config, models: { tts: 'minimax/speech-2-8-hd' }, bags })
   assert.match(key, /^[a-f0-9]{64}$/, 'a key is computed')

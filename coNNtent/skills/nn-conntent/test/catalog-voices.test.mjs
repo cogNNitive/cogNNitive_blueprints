@@ -20,10 +20,10 @@ const VOICE = (extra = '') => `---
 
 # NN Voice
 
-## NN Voice: lucas-es
-slug:: lucas-es
+## NN Voice: alex-es
+slug:: alex-es
 model:: minimax/speech-2.8-hd
-voice_id:: lucas_es_01
+voice_id:: alex_es_01
 ${extra}
 `;
 
@@ -32,7 +32,7 @@ test('a Voice without a language fails naming the Voice and the field', () => {
     () => validateCatalogVoices(parseCatalog(VOICE())),
     (err) => {
       assert.equal(err.code, 'voice-language-required');
-      assert.match(err.message, /lucas-es/);
+      assert.match(err.message, /alex-es/);
       assert.match(err.message, /language/);
       return true;
     },
@@ -44,7 +44,7 @@ test('a non-code language fails naming the Voice and the ISO 639-1 form', () => 
     () => validateCatalogVoices(parseCatalog(VOICE('language:: Spanish\n'))),
     (err) => {
       assert.equal(err.code, 'invalid-language-code');
-      assert.match(err.message, /lucas-es/);
+      assert.match(err.message, /alex-es/);
       assert.match(err.message, /iso 639-1/i);
       return true;
     },

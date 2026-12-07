@@ -15,6 +15,11 @@
       "version": "V_0-37-7",
       "file": "conntent_V_0-37-7.zip",
       "digest": "sha256:e8ac0049d975030d83c1af323b544760e5ff418cacde092b2440fdfa2b041237"
+    },
+    {
+      "version": "V_0-37-8",
+      "file": "conntent_V_0-37-8.zip",
+      "digest": "sha256:c9aeea7106e49d5676a8ea73876a0bb341dea0ca69df00f669da2747dbe90e24"
     }
   ]
 }

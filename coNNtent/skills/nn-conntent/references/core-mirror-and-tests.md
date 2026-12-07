@@ -27,8 +27,8 @@ To move to a newer engine release: edit `engine.tag` and `engine.commit` in the 
 
 ```
 npm test            # skill suite: test/**/*.test.mjs
-npm run test:repo   # blueprint-level tests: ../../tests/repo/{test,scripts}
+npm run test:repo   # blueprint-level tests: ../../../../../dev/tests/repo/{test,scripts} (the tests live in the owning domaiNN, `coNNtent_NN/dev/tests`, not in the published package)
 npm run test:all    # both
 ```
 
-`tests/repo` resolves the blueprint from its own location and uses the installed toolchain (`~/.agents/console`, override with `INNFO_CONSOLE_DIR`; `~/.agents/mcp/nn-mcp.bundle.js`). Layout: `tests/repo/test` (suites and `helpers/`), `tests/repo/scripts` (dev tooling and its tests), `tests/fixtures` (vendored frozen fixtures such as `video-golden`). The console tests boot the installed `nn-console.bundle.js` in jsdom (`test/helpers/console-env.mjs`; jsdom is a pinned devDependency of this package, so run `npm install` in `skills/nn-conntent/` first). Only the `blueprintVerdict` sub-cases of the p6/p7 clean-room tests need engine sources: they skip with a clear reason unless `NN_ENGINE_DIR` points to an engine checkout. The mirror freshness test (a network build) runs only with `NN_MIRROR_CHECK=1`.
+`dev/tests/repo` (in the owning domaiNN, outside the published package) resolves the blueprint from its own location and uses the installed toolchain (`~/.agents/console`, override with `INNFO_CONSOLE_DIR`; `~/.agents/mcp/nn-mcp.bundle.js`). Layout: `dev/tests/repo/test` (suites and `helpers/`), `dev/tests/repo/scripts` (dev tooling and its tests), `dev/tests/fixtures` (vendored frozen fixtures such as `video-golden`). The console tests boot the installed `nn-console.bundle.js` in jsdom (`test/helpers/console-env.mjs`; jsdom is a pinned devDependency of this package, so run `npm install` in `skills/nn-conntent/` first). Only the `blueprintVerdict` sub-cases of the p6/p7 clean-room tests need engine sources: they skip with a clear reason unless `NN_ENGINE_DIR` points to an engine checkout. The mirror freshness test (a network build) runs only with `NN_MIRROR_CHECK=1`.

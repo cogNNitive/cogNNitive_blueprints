@@ -1,8 +1,13 @@
 {
   "name": "coNNtent",
-  "version": "V_0-37-2",
+  "version": "V_0-37-8",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent",
+  "ship": [
+    "catalog/",
+    "defaults/",
+    "library/"
+  ],
   "public": {
     "tagline": "Plan, script and render video series as governed kNNowledge, from idea to delivered episode.",
     "problem": "Producing a video series with AI tools scatters decisions across prompts, folders and one-off renders: voices, frames, presets and scene choices drift from episode to episode, costs are hard to predict, and nobody can tell which version was approved or why.",
@@ -13,7 +18,7 @@
   "contents": [
     {
       "path": "README.md",
-      "sha256": "fe91598160ad4c2294715c903e9beef1d3a401e490297aeb1e505776a7a644f6"
+      "sha256": "d8efef5a3b4daf2982e42dada19f0cfe222418ae8b4ae0aa6e45b8f571360dc1"
     },
     {
       "path": "assets/console-view-conntent.css",
@@ -33,7 +38,7 @@
     },
     {
       "path": "defaults/video-defaults_coNNtent_NN.md",
-      "sha256": "46eb9e67268a29561a5b863f2c361af19dfae5b1522f922d21cffe0a6e620dc3"
+      "sha256": "576c306031c575202672fd7e0d3d01fa192bdaf1a584c4469edff30ff4fd275e"
     },
     {
       "path": "library/components/b-roll/COMPONENT.md",
@@ -125,91 +130,47 @@
     },
     {
       "path": "procedures/configure_cascade_procedures_NN.md",
-      "sha256": "28798108ce9bee0e9f6afe59cbb2b4990763742cb079c5475130f0a0c0658cfe"
+      "sha256": "4e8bb4b5d9df7c4ae33837719b2b2408a632479af38185bc46873eb36c73b341"
     },
     {
       "path": "procedures/create_a_series_procedures_NN.md",
-      "sha256": "f258157c69c348ff424fce2ce74c4af3f039035f2543dc0b2d341a5b6e36ad0e"
-    },
-    {
-      "path": "procedures/create_character_procedures_NN.md",
-      "sha256": "e5443d8405a3ba41b1f0841b29b715510317976ccdc98c197996af6588fdf329"
-    },
-    {
-      "path": "procedures/create_series_procedures_NN.md",
-      "sha256": "e281617fa172c61758981c4871c8320d1d54d483b28a0602392e7ce079a4d33a"
+      "sha256": "f99188e3be4f145cd4bb326e384d41bd4cc7bbbd3415330afe0ee69b58e15598"
     },
     {
       "path": "procedures/define_a_character_procedures_NN.md",
-      "sha256": "37e59c4c3ade9ed22b7b6a5c1d3f0d4b7524f9bb13c4366a91fdf85972f70cab"
+      "sha256": "903a1c6a2584009156272d42f7a4dda32aa83a43dd64bc60d5c8fbc6daef284e"
     },
     {
       "path": "procedures/define_a_frame_procedures_NN.md",
-      "sha256": "8264f2c0e56a477fad70056cc5d375b5069354c26e5908cdb18ee70610d5a66c"
+      "sha256": "3b5d0b7b1cac6bdea986caa2aeb3d174bfb5a572c166a43ee3777df8c001ed4c"
     },
     {
       "path": "procedures/draft_scene_visuals_procedures_NN.md",
-      "sha256": "742e125d695bf2ac09138572bf1d471b0cb936b40a5fbd21d2a1cdd2d44129df"
+      "sha256": "69ff48144bbb16ecfef0133e27c035a7ddf6a976cda21a5d22346acfbc1295f0"
     },
     {
       "path": "procedures/plan_an_episode_procedures_NN.md",
-      "sha256": "c8aca77c02db98f3b8ee13946b5af71f646b84f5eefad848af0db7f92ec3b171"
+      "sha256": "1608c8cd3740b2f616751676cac82ce5bdfefca7318ef1d318e342de2e3ea343"
     },
     {
       "path": "procedures/produce_an_episode_procedures_NN.md",
-      "sha256": "e4f88920ccdb6063cb0b4e58e01bf1504b051df05a1e93ce7e9f9b4bcc2b30b2"
+      "sha256": "59cfd50e44858d762685acc84e899c125805e35ee37df6737075c760a6564db8"
     },
     {
       "path": "procedures/produce_video_procedures_NN.md",
-      "sha256": "c5e20b9fce228f0f4153bdece797479cc7c016b3f7c497d94228cefdbd756c84"
+      "sha256": "a585b3a44a5d521190ab43051c5277c3f71b1b158391f3ef7af31a3d2fed2a09"
     },
     {
       "path": "procedures/set_up_the_domain_procedures_NN.md",
-      "sha256": "657b46348b118fa0e589afcf0436e5d3fe47b76e69b4bae3a4e1896076df9d89"
+      "sha256": "dbe34c9e2ca603aafad7cc1f9a6626b5e25a0ca4b795c6678413be201ff91371"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "f9a8772d8bf6ca7103eced8c55ac69148d09ebee686dbc9d70efadea08c0e40b"
-    },
-    {
-      "path": "samples/sample-chrome_NN.md",
-      "sha256": "a1fd4589f0a01e175c9a13b3ff56b78b5fb51538cdd8b64a9704196ceb1e3567"
-    },
-    {
-      "path": "samples/sample-layers_NN.md",
-      "sha256": "45f7a739547530802aae201079fee6f0000ce6137a2942a2fb794863f85d5665"
-    },
-    {
-      "path": "samples/sample-models_NN.md",
-      "sha256": "05f2c2c3628d6ff92852c4011a32f12482e865011e91e74ec3e6d527787f934a"
-    },
-    {
-      "path": "samples/sample-presets_NN.md",
-      "sha256": "2531f4adab3f01f1d7b60b7dd2eaa9dcc20c33a7f9903da979222afe62f0879d"
-    },
-    {
-      "path": "samples/sample-providers_NN.md",
-      "sha256": "672a2e16a7dc3f3a125b335b8874597c215b776620cfb48d9e68290536f36b3f"
-    },
-    {
-      "path": "samples/sample-scene-kinds_NN.md",
-      "sha256": "d473132f8ce122e19d72f75ad7922392163f65d43ae764d5a0554f171a9b9645"
-    },
-    {
-      "path": "samples/sample-scenes_NN.md",
-      "sha256": "43a68e69892e4deffc9c9c784a25c6392bac8225966259032b6535a0fcd4cecd"
-    },
-    {
-      "path": "samples/sample-voices_NN.md",
-      "sha256": "c3a865f75add2cabe4af3ec85f28a09d0d0d5bb06ac820202e415dc5b9901e06"
-    },
-    {
-      "path": "samples/video-defaults_NN.md",
-      "sha256": "3247c268f2449f2103ccd9dc3c69468fb61f0ba3cea0799d93b90843165a2874"
+      "sha256": "b33ba128fa49c6485013ea62ba68045612b65be051f4e12f268a60fcd37646a6"
     },
     {
       "path": "skills/nn-conntent/SKILL.md",
-      "sha256": "07f0b268e0d2791a177bdb316e63969613972ba4a83746837ca52c88357d3e87"
+      "sha256": "0aeed6848c996f4d123c70481ce500030bce5197a0f5ca551e9023169300ab9b"
     },
     {
       "path": "skills/nn-conntent/core-mirror.lock.json",
@@ -221,11 +182,11 @@
     },
     {
       "path": "skills/nn-conntent/package.json",
-      "sha256": "11813f1719e518e96d8a30c2c036c4407a8b37e6a1efa5c4e52994d4d642dd7f"
+      "sha256": "8e5dc19d6d75e1d8e261b7cf74946c22acc8db6d838c7424d3389da131668ae1"
     },
     {
       "path": "skills/nn-conntent/references/core-mirror-and-tests.md",
-      "sha256": "ed19157f3699aea41b2833c926d74603cce7283173a3918923a6a2c9f33bf874"
+      "sha256": "f54cff069e4bbe1862b5e82c29716e1b1f2689692e90c9a0bb55f375a5f1ca35"
     },
     {
       "path": "skills/nn-conntent/references/cost-guardrails.md",
@@ -237,7 +198,7 @@
     },
     {
       "path": "skills/nn-conntent/references/motion-strategy.md",
-      "sha256": "3cfe124b0933e626f65b4a9e098bea316465decca9f44268bc78eeddc6f79e0f"
+      "sha256": "6bd807c4274a80a55edf006f14aa5357dc1b2cc1ab3c068fcea530dcda153960"
     },
     {
       "path": "skills/nn-conntent/references/overlay-slots.md",
@@ -245,15 +206,15 @@
     },
     {
       "path": "skills/nn-conntent/references/parameters.md",
-      "sha256": "a8cc78e3cde1fc5b369d0b9f56f634dc274f8b45b4b8b8dc5fc1ed8308f0feac"
+      "sha256": "cd29f039382dec3e2d41dab03d3e42a55e8acc88a2dc06a20289d7c9a50c1109"
     },
     {
       "path": "skills/nn-conntent/references/series-template-convention.md",
-      "sha256": "b824ab047765fab57d74173b8f19777392312b22dc01b3095fe5dcf0e74276c1"
+      "sha256": "ab6328919ba498d4208703fe6a5f4768bed891705e8aea0fec6cbbebd5df9a77"
     },
     {
       "path": "skills/nn-conntent/references/thumbnail-and-asset-pipeline.md",
-      "sha256": "3797a1e84dfa936093f68a2ad67da64d67198eb6e1a08ebc426ce0d1b20a528d"
+      "sha256": "4ec5820899ab9927f7923400d7cdea03e94b472e669ca139fe030e4b9f73b04d"
     },
     {
       "path": "skills/nn-conntent/scripts/asset-cost-estimator.mjs",
@@ -313,7 +274,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/animations.mjs",
-      "sha256": "1582a974f95f86852c2157919e259b0531c54ff8bc9f1d931bdcf5cce76d364e"
+      "sha256": "98f4c47abd0541247bc0807af7be7d46d274554600d2244c380bad047ad803e8"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/avatar-jobs.mjs",
@@ -345,7 +306,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/catalog.mjs",
-      "sha256": "272f05df47a8843a57c3e119da27374ce3d068efefe0856b2afb9b0f990fa768"
+      "sha256": "4af802e7a62e16bddcdabc9d43666dc5cd0a53aa2e58f8cb68cf528323d8af28"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/changes.mjs",
@@ -397,7 +358,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/field-registry.generated.json",
-      "sha256": "2194516b11dee9af0e548f900c53c4e6ee6079e476017b9858186d2114eb9c5a"
+      "sha256": "b61c22416437605a968cbd8f4000edb05da485f4ccbfd91c08167f4d04aacac1"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/file-lock.mjs",
@@ -465,7 +426,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/nn-core.generated.cjs",
-      "sha256": "437f27540458f9c4ae69d71446ebc092fc061a58d5fdc307a76018e097071b40"
+      "sha256": "efa7025a35825a846f8f4075ffb236dcb8c1bae762c31e11a35970cbc5de3c8f"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/pending-predictions.mjs",
@@ -481,7 +442,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/presets.mjs",
-      "sha256": "7b28433be381e9552d2df10ef8f122ec45c9b86c46cf2c4632595f4f73a2fa45"
+      "sha256": "f686b8eb2c99084e8ca9dcec03457fc574deda8d1fc824f070d2094433cac05b"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/preview-subject.mjs",
@@ -573,7 +534,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/render-thumbnail.mjs",
-      "sha256": "df413319fa4155b87de412b497e90a9bb18b78cdfdfae42a7bb4d62713edf1ed"
+      "sha256": "c45fbd41caf43a80d76d0d546a9a226771651893bc417b061448625e93cd13c1"
     },
     {
       "path": "skills/nn-conntent/scripts/run-guarded.mjs",
@@ -581,7 +542,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/sample-character.mjs",
-      "sha256": "71c9bcfccf9a91e54de709110c6f990cbc447d6a498cda8afae51e8bcea98fb0"
+      "sha256": "4ce150c17e05a98569043e23174592cc2db9ff6d5b220d7547119153d4ba9c3b"
     },
     {
       "path": "skills/nn-conntent/scripts/scene-compiler.mjs",
@@ -637,7 +598,7 @@
     },
     {
       "path": "skills/nn-conntent/test/animatic-avatar-placeholder.test.mjs",
-      "sha256": "da960c96b63a4ac68390aead9f697cc3810f4dc65000c3401425ac338c8780bf"
+      "sha256": "2d6879805624753ce8597b35f27331f02ca1cd8041e5df034282fc2972d58f6e"
     },
     {
       "path": "skills/nn-conntent/test/animatic.test.mjs",
@@ -645,7 +606,7 @@
     },
     {
       "path": "skills/nn-conntent/test/animation-component-collision.test.mjs",
-      "sha256": "1789cdb770f8efc954222bce0753e0cf0d7580312020290882826d56ab2523f6"
+      "sha256": "41458a72498b5e39010a6bb60b86f47089c449506374ca9edb21b8e744df20d0"
     },
     {
       "path": "skills/nn-conntent/test/animation-inputs.test.mjs",
@@ -717,7 +678,7 @@
     },
     {
       "path": "skills/nn-conntent/test/blueprint-procedures.test.mjs",
-      "sha256": "50eb331866821f01a16517d4494096b3e373fc99aed2468f436f40fb8070a64c"
+      "sha256": "e64c3bf9b2ced6d5aac38a236ce0b3d6c18aaef107a1ae66fecad2ac43796331"
     },
     {
       "path": "skills/nn-conntent/test/build-field-registry.test.mjs",
@@ -757,7 +718,7 @@
     },
     {
       "path": "skills/nn-conntent/test/cascade.test.mjs",
-      "sha256": "f4fd92680e4b8d40afebf7248b4c816e97037fee3080fdb2d82bde1458a5d8b0"
+      "sha256": "8dc1819a1294ca664c2bcbed7cb6001040a22a444b80a4ce5ae6a0cd7293fcda"
     },
     {
       "path": "skills/nn-conntent/test/catalog-ids.test.mjs",
@@ -769,7 +730,7 @@
     },
     {
       "path": "skills/nn-conntent/test/catalog-voices.test.mjs",
-      "sha256": "a1661859cd0d80ecf98bc23858bc1ea6709999694b2c2f9937508bb8ed45716c"
+      "sha256": "25dc6fbd642924506a0bcf39cfc4ed083bd0b2731e4e61be5abc9ed5c6be760e"
     },
     {
       "path": "skills/nn-conntent/test/catalog.test.mjs",
@@ -785,15 +746,15 @@
     },
     {
       "path": "skills/nn-conntent/test/character-precedence.test.mjs",
-      "sha256": "b2b53a1536db8fbed8f536c8ced8986e3733e07dbd829101e36f2b74d247f35e"
+      "sha256": "2283a0397e31179e679db164a112b4a037d3f7e30cf508b5d954c8042e661d23"
     },
     {
       "path": "skills/nn-conntent/test/character-procedure-rules.test.mjs",
-      "sha256": "064d30bb12d1f59802622a1c5f2815c0805cfe913fe999bb1ea4a3eda1cc29bc"
+      "sha256": "2d1be39ec4da122a674850424703ac9d49572024b4686de3e588806d77ac9384"
     },
     {
       "path": "skills/nn-conntent/test/character.test.mjs",
-      "sha256": "bfe5cf71a5a63449bde7258e5e7c69c950df20cbea0a447e06783c2c41da2670"
+      "sha256": "60a72a815536d956546172ae71c1939a7da6738b7b7696b054f159467011e26d"
     },
     {
       "path": "skills/nn-conntent/test/cli-symlink-guard.test.mjs",
@@ -809,7 +770,7 @@
     },
     {
       "path": "skills/nn-conntent/test/component-aspect-primary.test.mjs",
-      "sha256": "f41fc43cf4a45041690638ba92d0f041efaa0ec19f90cd048ea5eba2e57d83da"
+      "sha256": "d88014e32aed42a08744f0e0a3a097d28dd76e7f5b37520797bb6d5059079700"
     },
     {
       "path": "skills/nn-conntent/test/component-portfolio.test.mjs",
@@ -837,7 +798,7 @@
     },
     {
       "path": "skills/nn-conntent/test/console-picklists.test.mjs",
-      "sha256": "349b56f97f7ea62cfdc391d3eb0a03eb52bc1b5a677a675d49e3242dc6a70c8b"
+      "sha256": "a3a9cd35d109999a6aee8b6e43a9e9cdf226e6a03f25f733c20b8526ce5909bf"
     },
     {
       "path": "skills/nn-conntent/test/console-preview-plan-hash.test.mjs",
@@ -865,7 +826,7 @@
     },
     {
       "path": "skills/nn-conntent/test/detect-state.test.mjs",
-      "sha256": "153b8a212f205e2256150d9fec5bafc280b4b31e3b13780ae46941b19d88cdd3"
+      "sha256": "ae2ca1959a0576c40348d72147389b39a8b1376d6d9dad475d195641276be345"
     },
     {
       "path": "skills/nn-conntent/test/emit-guard.test.mjs",
@@ -929,7 +890,7 @@
     },
     {
       "path": "skills/nn-conntent/test/frame-accent-precedence.test.mjs",
-      "sha256": "d0ca12d19448dcfd4705d6c930bdf69b3ea6dec0f384fb20e10f798b2aeef19b"
+      "sha256": "3fb4e4e0585fc499e8529c732def9e6e6dc5686dd6b22e0ef530de9ffa18b7c6"
     },
     {
       "path": "skills/nn-conntent/test/frame-folder.test.mjs",
@@ -937,7 +898,7 @@
     },
     {
       "path": "skills/nn-conntent/test/frame-tokens.test.mjs",
-      "sha256": "38f4e86252b9062bd3f8f29d457ac371175f32806141c36aebe199c083ecfcd8"
+      "sha256": "25d34cb427acd2bb9742d6dad89c9a567ea723002e2ddbf9d970e148bc34bac6"
     },
     {
       "path": "skills/nn-conntent/test/frame.test.mjs",
@@ -973,7 +934,7 @@
     },
     {
       "path": "skills/nn-conntent/test/guard-voices.test.mjs",
-      "sha256": "4c116ed06d892e132c511d96c59298a7cb4ff6987c2fde4ebecda356fd7d4f02"
+      "sha256": "77e5c3875b116f3f1432858f1160cf63ac64d1ed911d9603c2e132c1364ea5a5"
     },
     {
       "path": "skills/nn-conntent/test/helpers/blueprint-version.mjs",
@@ -1033,7 +994,7 @@
     },
     {
       "path": "skills/nn-conntent/test/language.test.mjs",
-      "sha256": "47e29ab84a7853e5bbfddb598b86a9cf755dbdedf77675943f176f310f7dbae7"
+      "sha256": "b55cdf87223a3268e76a8082243397fb3ce1d4c3960108bbf56d82002e1696c1"
     },
     {
       "path": "skills/nn-conntent/test/layer-inheritance.test.mjs",
@@ -1057,7 +1018,7 @@
     },
     {
       "path": "skills/nn-conntent/test/library-folders.test.mjs",
-      "sha256": "40bdfedd162df9def25e9210234c914d5228624cf9adb278c32425ab29292bd5"
+      "sha256": "08f6690c87143fe9a5c635385c2388f5dfe935a50f7aa473175120a0874ebf9c"
     },
     {
       "path": "skills/nn-conntent/test/library.test.mjs",
@@ -1097,11 +1058,11 @@
     },
     {
       "path": "skills/nn-conntent/test/missing-character-voice.test.mjs",
-      "sha256": "3db6564db373463d9cdb64f723c99cd7706ca986bdbea97a350a462090fb1cbf"
+      "sha256": "120be2933d9801bb09ce9e73c459de19e6a589352e00ad6acd0cdc32d521f1a1"
     },
     {
       "path": "skills/nn-conntent/test/missing-voice.test.mjs",
-      "sha256": "bebca0ad9a367cdd43e3bd8253f00cad65fb9120f2f97555b6c11a43bc0ce69e"
+      "sha256": "04fcc80a5b921f45efd8f391982e98f498934c3eedf27c06dd2d43f9efd1bd8e"
     },
     {
       "path": "skills/nn-conntent/test/model-params.test.mjs",
@@ -1145,7 +1106,7 @@
     },
     {
       "path": "skills/nn-conntent/test/overlay-emission.test.mjs",
-      "sha256": "d6af41a8300b1bbac10c9257ee5b7d2ea86db362474618d7d76f61c29cb2a446"
+      "sha256": "4c5386d4d09ee966a450d24ada0f72a27d8a0670b5b13d71794359f2fe1fd9dd"
     },
     {
       "path": "skills/nn-conntent/test/overlay-model-pricing.test.mjs",
@@ -1185,15 +1146,15 @@
     },
     {
       "path": "skills/nn-conntent/test/preset-cache-identity.test.mjs",
-      "sha256": "1ca2243a54b43605f509c0af2e6ff47db70ad07b598108fe5dedcebd0d95c227"
+      "sha256": "a791f9240c0c32b18d3e5363ee09043bafe13ebb0416b5bf2701f7e745112dfb"
     },
     {
       "path": "skills/nn-conntent/test/preset-lookup.test.mjs",
-      "sha256": "63cce470ceabba26633d51a7420d2b93dbfbf316b0fb760d81420615f56defa3"
+      "sha256": "fbee15c4369171b2006080a546aacd8b5a89cf8cdd71d0d2609a870171e696e7"
     },
     {
       "path": "skills/nn-conntent/test/preset-resolution.test.mjs",
-      "sha256": "e600889d6ee82eab8f4a12dea7dd15b126001de16fc5505af822aaeee76c2f4d"
+      "sha256": "3e02111c21301f21b98758fb247449db9eab12f30b6be439081d8606773963c7"
     },
     {
       "path": "skills/nn-conntent/test/preview-subject.test.mjs",
@@ -1201,7 +1162,7 @@
     },
     {
       "path": "skills/nn-conntent/test/procedure-command-parity.test.mjs",
-      "sha256": "7cf8284648e71d1b9c163b7eaa90009b043ce7ebdb0fee3eb409b5728c075410"
+      "sha256": "bd10331ad96574f3aff9516e2cd92077e1f19183b73759a41b5951f8ca7838d7"
     },
     {
       "path": "skills/nn-conntent/test/procedures.test.mjs",
@@ -1225,7 +1186,7 @@
     },
     {
       "path": "skills/nn-conntent/test/provider-credential-refusal.test.mjs",
-      "sha256": "32865e69b56930e60d6e3fa33b41c55fdb2b34b1e5cae2b4142b81a9c8640acd"
+      "sha256": "bff0b1d9d373371896a5d9a72378eb7f6618ce705f2e3fb3d16569af47642579"
     },
     {
       "path": "skills/nn-conntent/test/provider-routing.test.mjs",
@@ -1237,7 +1198,7 @@
     },
     {
       "path": "skills/nn-conntent/test/qa-overlay-dense-real.test.mjs",
-      "sha256": "01e456accfc7619159b4f940295983ddd3a2689106ef1814c180799fcb7c4e19"
+      "sha256": "d11ba528743a1effb4d505034cb77042a7ca37da035e7ebaeaa2304bdf77f826"
     },
     {
       "path": "skills/nn-conntent/test/qa-overlay-inconclusive.test.mjs",
@@ -1269,11 +1230,11 @@
     },
     {
       "path": "skills/nn-conntent/test/render-thumbnail-series.test.mjs",
-      "sha256": "2bb5877e39db7efd9fa33a1a243334ea9a15f721a7d9467403daee209be2dc3b"
+      "sha256": "c7b88e41b653810085f7ac8f9b93d8100cd013fe7a6edcb6530c75a5908acda1"
     },
     {
       "path": "skills/nn-conntent/test/render-thumbnail.test.mjs",
-      "sha256": "485794a1de9579fcbf341e43b7a3286912ddffaa965fe835ed0e2dc536aae1e4"
+      "sha256": "24dc4d427c242766f4183b61a9f57cb8a0511041c75b9f505511c947ed199cd2"
     },
     {
       "path": "skills/nn-conntent/test/repin.test.mjs",
@@ -1281,7 +1242,7 @@
     },
     {
       "path": "skills/nn-conntent/test/review-hash.test.mjs",
-      "sha256": "f9c6b39e44bd4a4c224032b392f8642139ab8645f1c756416d0003d6e6813bfc"
+      "sha256": "c793096e31d49563ea03609405b80c1e671cb3f5de1a79e774bd35667a3c505b"
     },
     {
       "path": "skills/nn-conntent/test/review-subject.test.mjs",
@@ -1305,7 +1266,7 @@
     },
     {
       "path": "skills/nn-conntent/test/sample-character.test.mjs",
-      "sha256": "c2bc48f102a714f8f8573eeec7975e7fac39f772b9d39cd2a72a583bf79c5faf"
+      "sha256": "18a759910ec25fed748861231dbd66065f8a7dc2c6a71fc5201246226707f5f1"
     },
     {
       "path": "skills/nn-conntent/test/scene-compiler.test.mjs",
@@ -1321,7 +1282,7 @@
     },
     {
       "path": "skills/nn-conntent/test/scene-project.test.mjs",
-      "sha256": "cd97c3e273fbe18921fa41d64dcd071612cdca43b3901b68dd66b4dfee496576"
+      "sha256": "1f6209110950d32692ff49521beeb77b204871906e8597af1abab0654c9ad77a"
     },
     {
       "path": "skills/nn-conntent/test/scene-transition-ease.test.mjs",
@@ -1385,7 +1346,7 @@
     },
     {
       "path": "skills/nn-conntent/test/tts-language-boost.test.mjs",
-      "sha256": "b5f738b91ba276d6e0c060736b7d6dc74eea75d30151febbef5d43c2e7e31124"
+      "sha256": "3dd1edba0bda6dc99a5391bb9760d28afb18218ddeef0a4f26985c5d5b10e7c1"
     },
     {
       "path": "skills/nn-conntent/test/unknown-model-id.test.mjs",
@@ -1397,7 +1358,7 @@
     },
     {
       "path": "skills/nn-conntent/test/user-journeys-u1-u7.test.mjs",
-      "sha256": "70ec627456b5ca3eebc8ac398116fd69aa321cc8eac0c812e3b9461d97d610b4"
+      "sha256": "65a37f60c2305e35f99867393ee3d6d01ca4c96e64cfe1a60f1b0c522247a76c"
     },
     {
       "path": "skills/nn-conntent/test/vendor-neutral-defaults.test.mjs",
@@ -1421,7 +1382,7 @@
     },
     {
       "path": "skills/nn-conntent/test/voice-clone-catalog.test.mjs",
-      "sha256": "766489aa2285fbe29f1f6c0ebf1c2b09a36a4a3ef2e68e95ac098414cda36dea"
+      "sha256": "c29351ae31087e31059ba9ce7e624c0dcd0a24ef067f73501cd5347c332ab578"
     },
     {
       "path": "skills/nn-conntent/test/voice-clone.test.mjs",
@@ -1433,135 +1394,7 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "667b92d70e49836dc23038f3ff2014b304beab131f143ede69de440b78703ad4"
-    },
-    {
-      "path": "tests/fixtures/video-golden-blueprint/defaults/video-defaults_NN.md",
-      "sha256": "90cefbc2ccb25ad5958814330394e0f3aea8fe417992736db5dc97c5d897e9f9"
-    },
-    {
-      "path": "tests/fixtures/video-golden/_expected/innteresante.draft-scene-visuals.md",
-      "sha256": "88acbbfce74fb9a427c0348a695d6840f232a5455239e92e42e3bf432bc80532"
-    },
-    {
-      "path": "tests/fixtures/video-golden/_expected/villabotijos-today.draft-scene-visuals.md",
-      "sha256": "41229155cf84785cb284c0c17a2842bf61f58d8bb4b74b9431e10e53d558785b"
-    },
-    {
-      "path": "tests/fixtures/video-golden/domaiNN_NN.md",
-      "sha256": "4a62b4375fdc200dd0e5ec46e3edd9ada00cfaf024df1a924d9f137e7cec9fd7"
-    },
-    {
-      "path": "tests/fixtures/video-golden/procedures/draft-scene-visuals_procedures_NN.md",
-      "sha256": "a7499d65de5a4b490d2da3a285d3e674842e7a864e8f1ad625acc75ad02bb6b5"
-    },
-    {
-      "path": "tests/fixtures/video-golden/series/innteresante/assets/bosco-verticale/bosco-verticale_coNNtent_NN.md",
-      "sha256": "c202e7d92720707628f0ecd2c3797fd92dddcfd69e376701a82ba976db9c1fe2"
-    },
-    {
-      "path": "tests/fixtures/video-golden/series/innteresante/innteresante_coNNtent_NN.md",
-      "sha256": "c1dd1013bc24df6855168b7ca84d5f4aeeb8a421b3d02e43a5a61ad122df522e"
-    },
-    {
-      "path": "tests/fixtures/video-golden/series/villabotijos-today/assets/boa-constrictor-suelta/boa-constrictor-suelta_coNNtent_NN.md",
-      "sha256": "5c45e72dcbad5a32e119df2cfc156eee8f25f93fbf5b5539710393414ffc921a"
-    },
-    {
-      "path": "tests/fixtures/video-golden/series/villabotijos-today/villabotijos-today_coNNtent_NN.md",
-      "sha256": "ad5f2fc527a6bd1eff143f07ecd5b385b7ab5dc5f41f769bf339d8135c3a88a2"
-    },
-    {
-      "path": "tests/repo/scripts/dev/adopt-video-plan.mjs",
-      "sha256": "f655f42d1c4e62a4a8b71b22a304f14aa1c6c92400946dd6a7e370f934458aee"
-    },
-    {
-      "path": "tests/repo/scripts/dev/adopt-video-plan.test.mjs",
-      "sha256": "bc5c82ae4bee3963d710e28170f6ead1f20ad7695601fd316b1cb3e23bdea0e2"
-    },
-    {
-      "path": "tests/repo/scripts/dev/lib/series-values.mjs",
-      "sha256": "8b6d891b5eb4f05f5cb6056eea2e7aa6b3b230814d2df73f1e791d118870b51f"
-    },
-    {
-      "path": "tests/repo/scripts/dev/series-values.test.mjs",
-      "sha256": "e8eaf0160af69f6b33589356b662fb21dd1360ea7705273a2aada0d2789ce2f1"
-    },
-    {
-      "path": "tests/repo/scripts/dev/validate-scope-golden.mjs",
-      "sha256": "bfa38c7202d8fd2c4b6ae7ad0d53c649a9e9b1577d1d89257d92f9105fcafde9"
-    },
-    {
-      "path": "tests/repo/scripts/dev/validate-scope-golden.test.mjs",
-      "sha256": "18daf79934ea4f4ddb1828c4264f88dcf26c73cf7b73835086cee2e1d2980e18"
-    },
-    {
-      "path": "tests/repo/scripts/generate-video-parameters-doc.mjs",
-      "sha256": "c24fa4be61514381e1c968e717522b189183dda73ae41f304f9ac725d953cbbe"
-    },
-    {
-      "path": "tests/repo/scripts/generate-video-parameters-doc.test.mjs",
-      "sha256": "ff53860540b95b2a33fb9d3b827428501a145af1bd3890714f6c27358de3fdcc"
-    },
-    {
-      "path": "tests/repo/test/blueprint-rename.test.mjs",
-      "sha256": "3bf6694d064eb3e3017844a38c3f9cfac194509bb4ffbd0cc1cb766802521e8d"
-    },
-    {
-      "path": "tests/repo/test/conntent-usage-procedure.test.mjs",
-      "sha256": "b7238d9422272549d6c8d713c5034f4b630c9784ff3c8847af3d1a1b7bdd282f"
-    },
-    {
-      "path": "tests/repo/test/console-conntent-view.test.mjs",
-      "sha256": "597e79c0fe100b6cb3cc159a8caa4c3d2c9361ff2b7aef48d210d76c1a5e6fe8"
-    },
-    {
-      "path": "tests/repo/test/console-import-preview-gate.test.mjs",
-      "sha256": "89995f72ecb5c34258c239a484ecb91ec7954a178d70752f176aed6eae52f797"
-    },
-    {
-      "path": "tests/repo/test/core-mirror-video-script.test.mjs",
-      "sha256": "b19b6cb174467adbb986de30e853d57c3064324632be5f0724ceff59e694838b"
-    },
-    {
-      "path": "tests/repo/test/export-console-episodes.test.mjs",
-      "sha256": "867dc826cf2578c7ef31db2be6d13cb09d4797d243bd49ba1601fa673f3190b3"
-    },
-    {
-      "path": "tests/repo/test/export-console-hierarchical-ids.test.mjs",
-      "sha256": "876ddc5a21f1e1085952bf5ca7832d72184686264a0bf2f824a501b563f3d2d0"
-    },
-    {
-      "path": "tests/repo/test/helpers/console-env.mjs",
-      "sha256": "ea8b208d012b48a5c24e104278eaf1d5f406b8750fd55fbf412fb647187a3767"
-    },
-    {
-      "path": "tests/repo/test/helpers/nn-mcp-session.mjs",
-      "sha256": "34b2e3b7d1bf1c571103c32141762a0fbe596b1cac541742ec5900a543446b10"
-    },
-    {
-      "path": "tests/repo/test/helpers/provenance-local.mjs",
-      "sha256": "c1f7ae356b910d1a635d82e6c6b0917cb3142ba838f7aa47be4023432893adb2"
-    },
-    {
-      "path": "tests/repo/test/helpers/toolchain.mjs",
-      "sha256": "a5e1a0f3877f20864b69c39303efb3ba38f3d9440e63d97759d062eba1bc007a"
-    },
-    {
-      "path": "tests/repo/test/p6-cleanroom-reauthoring.test.mjs",
-      "sha256": "c5652b55ac95f16b2d0e9ef9ffa75f14966366130d8c9651b6d3ef0485f6022c"
-    },
-    {
-      "path": "tests/repo/test/p7-cleanroom-extraction.test.mjs",
-      "sha256": "e015af8f9cc9d1b441f878dc25e97409d3d5a55016b094769cd51bab620e063c"
-    },
-    {
-      "path": "tests/repo/test/video-script-contract-additions.test.mjs",
-      "sha256": "ec5ddca0cbc00bb5d5cf35ed29fd48e1d1cacb9f6ebf7e57bb4bc34852444a66"
-    },
-    {
-      "path": "tests/repo/test/video-script-no-retired-vocabulary.test.mjs",
-      "sha256": "c8f4bcc4e056cb3ec55613eebee34a5de23d5fae1a81ebf3d6538a54a4588e7e"
+      "sha256": "41cf717e769969da00e26e943119f135de6dd32ac9955004f5c5f1f3a68ce806"
     }
   ]
 }

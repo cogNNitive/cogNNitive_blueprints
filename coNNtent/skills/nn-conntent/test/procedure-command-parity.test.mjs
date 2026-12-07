@@ -55,11 +55,11 @@ function run(script, args, cwd) {
 function domainFixture() {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'proc-parity-')));
   fs.writeFileSync(path.join(root, 'domaiNN_NN.md'), '---\nname: "P"\nworkspace_id: "p"\n---\n\n# NN DomaiNN\n');
-  const dir = path.join(root, 'library', 'characters', 'lucas');
+  const dir = path.join(root, 'library', 'characters', 'alex');
   fs.mkdirSync(path.join(dir, 'avatars'), { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'CHARACTER.md'),
-    '---\nname: lucas\nvoices: {"es":"friendly-person-es"}\ndefault_pose: front\navatar_model: wavespeed-ai/infinitetalk-fast\n---\n\n# NN Character\n',
+    '---\nname: alex\nvoices: {"es":"friendly-person-es"}\ndefault_pose: front\navatar_model: wavespeed-ai/infinitetalk-fast\n---\n\n# NN Character\n',
   );
   fs.writeFileSync(path.join(dir, 'avatars', 'front.png'), 'png-bytes');
   return root;
@@ -72,7 +72,7 @@ const PROBES = {
   'sample-character.mjs': ({ tokens }, root) => {
     const help = run('sample-character.mjs', ['--help'], root);
     assert.equal(help.status, 0, help.stderr);
-    const args = fill(tokens, ['lucas']);
+    const args = fill(tokens, ['alex']);
     if (!args.includes('--dry-run')) args.push('--dry-run');
     const res = run('sample-character.mjs', args, root);
     assert.equal(res.status, 0, `${args.join(' ')}\n${res.stderr}`);
@@ -120,7 +120,7 @@ test('every procedure command runs with its documented arguments against a fixtu
         throw err;
       }
     }
-    assert.deepEqual(fs.readdirSync(path.join(root, 'library', 'characters', 'lucas', 'avatars')), ['front.png'], 'no probe wrote a clip');
+    assert.deepEqual(fs.readdirSync(path.join(root, 'library', 'characters', 'alex', 'avatars')), ['front.png'], 'no probe wrote a clip');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

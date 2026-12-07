@@ -6,19 +6,19 @@ parent_spec:
   name: "iNNfo_V_0-7-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-7-0_NN.md"
 blueprint_name: "coNNtent"
-blueprint_version: "V_0-37-2"
+blueprint_version: "V_0-37-8"
 title: "coNNtent App"
 catalog: catalog/model-catalog_coNNtent_NN.md
 procedures:
-  - id: "create-series"
+  - id: "create-a-series"
     name: "Create a Series"
-    path: "procedures/create_series_procedures_NN.md"
+    path: "procedures/create_a_series_procedures_NN.md"
   - id: "configure-cascade"
     name: "Configure Cascade Parameters"
     path: "procedures/configure_cascade_procedures_NN.md"
-  - id: "create-character"
-    name: "Create a Character"
-    path: "procedures/create_character_procedures_NN.md"
+  - id: "define-a-character"
+    name: "Define a Character"
+    path: "procedures/define_a_character_procedures_NN.md"
   - id: "draft-scene-visuals"
     name: "Draft Scene Visuals"
     path: "procedures/draft_scene_visuals_procedures_NN.md"
@@ -273,7 +273,7 @@ concept:: [Video, Scene, Scene Kind, Series, Video Defaults]
   scope:: render
 type:: select
 multiple:: true
-description:: Ordered list of Preset names that apply at this level, written as bare names such as `[Lucas, Studio Warm]` (no reference brackets). Each level's list sits directly under that level's explicit fields: the last Preset of a list wins, a level's explicit fields beat its own Presets, and lists are additive across levels. Optional.
+description:: Ordered list of Preset names that apply at this level, written as bare names such as `[Alex, Studio Warm]` (no reference brackets). Each level's list sits directly under that level's explicit fields: the last Preset of a list wins, a level's explicit fields beat its own Presets, and lists are additive across levels. Optional.
 
 ## NN Field Definition: background_audio
 concept:: [Video, Scene, Preset, Series, Video Defaults]
@@ -1038,7 +1038,7 @@ One `## NN Preset: <name>` element carries only cascade parameters — `voice`, 
 fields of its own; the Layer elements nested under it are contributed to every scene that uses
 it (see Layer Inheritance). Presets are also how appearance reaches a `text` or
 `media` Layer. An element references Presets with an ordered list of bare names,
-`presets:: [Lucas, Studio Warm]`.
+`presets:: [Alex, Studio Warm]`.
 
 Lookup is one order for every reference: the document, then the Series chain from innermost
 to outermost scope document, then the domain `video-defaults_coNNtent_NN.md`; the first match wins,
@@ -1259,4 +1259,4 @@ One `## NN Voice: <name>` element declares `model` (the TTS Model slug), `voice_
 
 ### Prompts
 
-- "Add a `Voice` named `lucas-es` with `model:: minimax/speech-2.8-hd` and `language:: es`."
+- "Add a `Voice` named `alex-es` with `model:: minimax/speech-2.8-hd` and `language:: es`."

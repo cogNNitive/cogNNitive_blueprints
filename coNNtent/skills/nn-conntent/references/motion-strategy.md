@@ -111,7 +111,7 @@ photographic beat:
 ## Which scenes earn movement
 
 The criterion is depth in the frame, a subject that can move, and a reason for the camera to
-travel. Applied to `e01-georec`:
+travel. Applied to a field-reporting episode:
 
 - High: route/pins (05), field observation (01), hands recording (03), landscape (08).
 - Medium: annotated map (04), two pairs of hands (07).

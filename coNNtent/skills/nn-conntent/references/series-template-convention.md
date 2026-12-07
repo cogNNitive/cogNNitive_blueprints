@@ -25,7 +25,7 @@ A Series ships these artifacts:
 A script references Presets by bare name in an ordered list:
 
 ```
-presets:: [Lucas, Studio Warm]
+presets:: [Alex, Studio Warm]
 ```
 
 The script never carries provider configuration inline by default: voice ids, model

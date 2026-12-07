@@ -33,8 +33,8 @@ const manifestOf = (layers) => ({
 const sceneHtml = (layers) => buildProject(markPlaceholderAvatars(manifestOf(layers)), {}).compositions[0].html
 
 test('an animatic avatar with no clip draws its pose still, never an empty video', () => {
-  const html = sceneHtml([{ layer_z_index: 1, layer_type: 'avatar', layer_asset_source: 'characters/lucas/pose.png' }])
-  assert.match(html, /<img id="media-s-1"[^>]*src="assets\/characters\/lucas\/pose\.png"/, 'the pose is an <img>')
+  const html = sceneHtml([{ layer_z_index: 1, layer_type: 'avatar', layer_asset_source: 'characters/alex/pose.png' }])
+  assert.match(html, /<img id="media-s-1"[^>]*src="assets\/characters\/alex\/pose\.png"/, 'the pose is an <img>')
   assert.doesNotMatch(html, /<video/, 'no empty video player')
   assert.match(html, /nn-placeholder-label/, 'and the frame still says it is a still')
 })
@@ -42,7 +42,7 @@ test('an animatic avatar with no clip draws its pose still, never an empty video
 test('an avatar placeholder named like a clip is still drawn as a still image', () => {
   // A pose file can carry any name; the placeholder flag, not the extension, decides.
   const html = sceneHtml([
-    { layer_z_index: 1, layer_type: 'avatar', layer_asset_source: 'characters/lucas/pose.mp4' },
+    { layer_z_index: 1, layer_type: 'avatar', layer_asset_source: 'characters/alex/pose.mp4' },
   ])
   assert.doesNotMatch(html, /<video/, 'an avatar placeholder is never a video box')
   assert.match(html, /<img id="media-s-1"/, 'it draws as an image')

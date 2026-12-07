@@ -22,18 +22,18 @@ import { loadPresetIndex, presetSourceFromFile } from '../scripts/lib/presets.mj
 
 const CHARACTER_FIELDS = ['voice', 'avatar', 'pose', 'background', 'avatar_model', 'avatar_resolution'];
 
-const lucas = {
-  name: 'lucas',
-  voices: { es: 'lucas-es' },
+const alex = {
+  name: 'alex',
+  voices: { es: 'alex-es' },
   defaultPose: 'neutral',
   avatarModel: 'wavespeed-ai/infinitetalk-fast',
   avatarResolution: '720p',
   defaultBackground: 'studio',
 };
 
-const maria = { ...lucas, name: 'maria', voices: { es: 'maria-es' }, defaultPose: 'smiling' };
+const maria = { ...alex, name: 'maria', voices: { es: 'maria-es' }, defaultPose: 'smiling' };
 
-const chars = { lucas, maria };
+const chars = { alex, maria };
 const characterOf = (name) => chars[name] || null;
 
 /** A preset index with one Preset `Presenter` that sets `voice`. */
@@ -71,7 +71,7 @@ function warnOf(bags, position = {}) {
 test('an explicit field that wins over the host character warns once per field+source', () => {
   const bags = {
     domain: {},
-    series: { character: 'lucas' },
+    series: { character: 'alex' },
     kind: { presets: [] },
     video: { language: 'es', avatar: 'other.png' },
     scene: {},
@@ -83,7 +83,7 @@ test('an explicit field that wins over the host character warns once per field+s
   assert.ok(hit, 'avatar override is warned');
   assert.equal(hit.code, 'character-override');
   assert.equal(hit.source, 'video');
-  assert.equal(hit.character, 'lucas');
+  assert.equal(hit.character, 'alex');
   // avatar_model / avatar_resolution / pose / background / voice are NOT overridden
   // when only the avatar was set explicitly.
   assert.equal(warns.filter((w) => w.field === 'avatar_model').length, 0);
@@ -92,7 +92,7 @@ test('an explicit field that wins over the host character warns once per field+s
 test('a kind preset overriding the host voice warns with the kind:preset source', () => {
   const bags = {
     domain: {},
-    series: { character: 'lucas', presets: [] },
+    series: { character: 'alex', presets: [] },
     kind: { presets: ['Presenter'] },
     video: { language: 'es' },
     scene: {},
@@ -105,13 +105,13 @@ test('a kind preset overriding the host voice warns with the kind:preset source'
   const hit = warns.find((w) => w.field === 'voice');
   assert.ok(hit, 'voice override is warned');
   assert.equal(hit.source, 'kind:preset:Presenter');
-  assert.equal(hit.character, 'lucas');
+  assert.equal(hit.character, 'alex');
 });
 
 test('a guest scene resolves against its own character and warns nothing', () => {
   const bags = {
     domain: {},
-    series: { character: 'lucas' },
+    series: { character: 'alex' },
     kind: { presets: [] },
     video: { language: 'es' },
     scene: { character: 'maria' },
@@ -125,7 +125,7 @@ test('a guest scene resolves against its own character and warns nothing', () =>
 test('repeated overrides collapse to one warning per field+source', () => {
   const bags = {
     domain: {},
-    series: { character: 'lucas' },
+    series: { character: 'alex' },
     kind: { presets: [] },
     video: { language: 'es', voice: 'fixed' },
     scene: {},

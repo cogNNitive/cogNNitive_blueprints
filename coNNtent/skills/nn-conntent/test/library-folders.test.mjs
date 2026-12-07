@@ -46,8 +46,8 @@ test('an invalid item name is rejected with the allowed pattern', () => {
 
 test('avatars live inside the character, not under music/sounds/media', () => {
   const root = tmp('lib-folders-avatar-');
-  fs.mkdirSync(path.join(root, 'library', 'characters', 'lucas', 'avatars'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'library', 'characters', 'lucas', 'avatars', 'a.png'), 'x', 'utf8');
+  fs.mkdirSync(path.join(root, 'library', 'characters', 'alex', 'avatars'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'library', 'characters', 'alex', 'avatars', 'a.png'), 'x', 'utf8');
   assert.deepEqual(validateLibrary(path.join(root, 'library')), []);
   fs.rmSync(root, { recursive: true, force: true });
 });

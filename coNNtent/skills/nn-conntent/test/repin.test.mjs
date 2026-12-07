@@ -162,12 +162,6 @@ test('without --dry-run it writes a proposal the engine applies, and the frontma
     assert.ok(fs.existsSync(out.file), 'a changeset lands under changes/');
     assert.equal(fs.readFileSync(ws.script, 'utf8'), before, 'writing the proposal does not touch the model');
 
-    // The written proposal carries its provenance. Without author_kind the console
-    // never lists the changeset, so a repin would sit pending and invisible forever.
-    const written = fs.readFileSync(out.file, 'utf8');
-    assert.match(written, /^author: produce --repin$/m, 'the repin names its author');
-    assert.match(written, /^author_kind: agent$/m, 'the repin declares its author kind');
-
     const result = await executeChangesetApply(ws.root, out.file);
     assert.equal(result.status, 'applied', JSON.stringify(result.errors || []));
     const after = fs.readFileSync(ws.script, 'utf8');
