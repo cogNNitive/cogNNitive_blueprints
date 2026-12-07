@@ -2,120 +2,90 @@
   "packages": [
     {
       "name": "analysis",
-      "version": "V_0-4-2",
-      "digest": "sha256:64a70b78025033fec640eadb5d8dfeadb23d6e5eeefe58d3c040d168559f994f",
       "description": "Analysis App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/analysis",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/analysis/versions.json"
     },
     {
       "name": "business",
-      "version": "V_0-5-2",
-      "digest": "sha256:dac66d0be51b511d9558541908a95a36c706a56bdc9070e8645bf86ad655cc0c",
       "description": "Business App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business/versions.json"
     },
     {
       "name": "business-model",
-      "version": "V_0-4-3",
-      "digest": "sha256:1572146c52c28ca5846c0bcc0488029b7ea58f94153bb41cf8536f3ccf1ae617",
       "description": "Business Model App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business-model",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business-model/versions.json"
     },
     {
       "name": "coNNtent",
-      "version": "V_0-37-8",
-      "digest": "sha256:c9aeea7106e49d5676a8ea73876a0bb341dea0ca69df00f669da2747dbe90e24",
       "description": "coNNtent App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent/versions.json"
     },
     {
       "name": "design-presets",
-      "version": "V_0-4-1",
-      "digest": "sha256:764982b43509e7dae4ee5a7ade6c893c968515477341aa5d3fd8fd896a2390b1",
       "description": "Design Presets App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/design-presets",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/design-presets/versions.json"
     },
     {
       "name": "documentation",
-      "version": "V_0-4-2",
-      "digest": "sha256:ffe20ea470c55ca0d50c5d1b38aaecc6013cc9b0efd6b01232305bb8bf99d0c6",
       "description": "Documentation Specification App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/documentation",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/documentation/versions.json"
     },
     {
       "name": "innovation",
-      "version": "V_0-4-1",
-      "digest": "sha256:2994a55cd372677e92b7ab703aed7548b400f3bfc1812790075443dad2b4e018",
       "description": "Innovation App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/innovation",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/innovation/versions.json"
     },
     {
       "name": "metrics",
-      "version": "V_0-5-3",
-      "digest": "sha256:2e2370c5d1b92326ca40750ffebe0c78f3ca8b7a159c921844be0a78010426dc",
       "description": "Metrics App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/metrics",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/metrics/versions.json"
     },
     {
       "name": "organization",
-      "version": "V_0-4-2",
-      "digest": "sha256:ab1de896b9e42d41d8b6f742f419e05e63977cf6659966c6faea87d5ee75e893",
       "description": "Organization App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/organization",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/organization/versions.json"
     },
     {
       "name": "projects",
-      "version": "V_0-4-3",
-      "digest": "sha256:077237ec0cd3a09c2d5f86df61be6d2f0f646d8e85287068444b4d56893b2897",
       "description": "Projects App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/projects",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/projects/versions.json"
     },
     {
       "name": "repository",
-      "version": "V_0-3-2",
-      "digest": "sha256:1070cba53a5f74487db85b07ee4aa7bdb161bcebfaeb5a72520bab0836bfa983",
       "description": "Repository App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/repository",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/repository/versions.json"
     },
     {
       "name": "site",
-      "version": "V_0-1-0",
-      "digest": "sha256:901302f0a1b28af338cde4b118190653d038f59ac18adecd4be0ed3e331d7503",
       "description": "Site App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/site",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/site/versions.json"
     },
     {
       "name": "source-package",
-      "version": "V_0-4-1",
-      "digest": "sha256:140f38f9bcd4aeec9eebaaab58d3c3ea0261022f15c9fb0c0bc7ae86c14e297d",
       "description": "Source Package App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/source-package",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/source-package/versions.json"
     },
     {
       "name": "stakeholders",
-      "version": "V_0-1-0",
-      "digest": "sha256:0da897671db2a46e67bf39baca8f50cde3e26bf762036c5915871720b5f61a8f",
       "description": "Stakeholders Blueprint",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/stakeholders",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/stakeholders/versions.json"
     },
     {
       "name": "visual-catalog",
-      "version": "V_0-3-5",
-      "digest": "sha256:d3c208c0873e2d6df30809bd34a789fdd8c5acf979bce5a5c77ae056a93df530",
       "description": "Visual Catalog App",
       "address": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/visual-catalog",
       "versions_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/visual-catalog/versions.json"
