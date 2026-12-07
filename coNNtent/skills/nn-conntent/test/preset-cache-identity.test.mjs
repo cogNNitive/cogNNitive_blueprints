@@ -41,12 +41,12 @@ const fullDelivery = {
 
 const bags = {
   presetIndex: loadPresetIndex([
-    { doc: 'script', elements: { Preset: [{ type: 'Preset', name: 'Lucas', slug: 'lucas', fields: fullDelivery }] } },
+    { doc: 'script', elements: { Preset: [{ type: 'Preset', name: 'Alex', slug: 'alex', fields: fullDelivery }] } },
   ]),
 };
 
 test('a Preset and the equivalent explicit fields produce the same key', () => {
-  const fromPreset = compiler.lowerKnowledgeModel(model({ presets: ['Lucas'] }), { bags });
+  const fromPreset = compiler.lowerKnowledgeModel(model({ presets: ['Alex'] }), { bags });
   const explicit = compiler.lowerKnowledgeModel(model({ ...fullDelivery }), { bags });
   const a = cache.computeHash(NARRATION, buildTtsVoiceOptions(fromPreset.scenes[0], {}));
   const b = cache.computeHash(NARRATION, buildTtsVoiceOptions(explicit.scenes[0], {}));
@@ -54,7 +54,7 @@ test('a Preset and the equivalent explicit fields produce the same key', () => {
 });
 
 test('the internal option keys keep their historical names', () => {
-  const lowered = compiler.lowerKnowledgeModel(model({ presets: ['Lucas'] }), { bags });
+  const lowered = compiler.lowerKnowledgeModel(model({ presets: ['Alex'] }), { bags });
   const opts = buildTtsVoiceOptions(lowered.scenes[0], {});
   assert.deepEqual(Object.keys(opts).sort(), ['emotion', 'model', 'speed', 'voice']);
   assert.equal(opts.speed, 1.1, 'speed is a number, not the string "1.1"');
@@ -96,7 +96,7 @@ test('a presenter avatar_model does not change the TTS key', () => {
     frontmatter: { title: 'V' },
     elements: {
       Video: [{ type: 'Video', name: 'V', slug: 'v', fields: { title: 'V' } }],
-      Scene: [{ type: 'Scene', name: 's1', slug: 's1', description: NARRATION, fields: { presets: ['Lucas'] } }],
+      Scene: [{ type: 'Scene', name: 's1', slug: 's1', description: NARRATION, fields: { presets: ['Alex'] } }],
       Layer: [
         {
           type: 'Layer',

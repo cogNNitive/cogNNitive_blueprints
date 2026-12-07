@@ -4,7 +4,7 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-4-0"
-blueprint_version: "V_0-37-2"
+blueprint_version: "V_0-37-8"
 title: "Using the coNNtent Blueprint"
 ---
 
@@ -34,10 +34,10 @@ summarise before proposing. Each ends in a sealed `proposed` changeset that a pe
 Library files that are not kNNowledge documents may be written by the wizard. They stay inert
 until an applied changeset references them.
 
-Three companion procedures state how the wizards' decisions are written, field by field.
-`create_series_procedures_NN.md` covers the Series document, the Scene Kind grammar, Chrome and
-Presets. `configure_cascade_procedures_NN.md` sets a parameter at the domain, series or video
-scope. `create_character_procedures_NN.md` covers the character folder, poses and voices. Two
+The Create a Series and Define a Character wizards also state how their decisions are written,
+field by field: the Series document, the Scene Kind grammar, Chrome and Presets, and the
+character folder, poses and voices. One companion procedure sets a parameter at a scope:
+`configure_cascade_procedures_NN.md` sets it at the domain, series or video scope. Two
 more are generic production procedures a series may adopt.
 `produce_video_procedures_NN.md` routes a video request that names no series.
 `draft_scene_visuals_procedures_NN.md` drafts single-visual scenes on real material, behind a

@@ -377,7 +377,7 @@ export function resolveAnimations({ scenes, scriptDir, workspaceRoot, packageFlo
       }
       const projectHtml = fs.readFileSync(project.indexPath, 'utf8')
       // UP-18a: a component declares `aspect` in its COMPONENT.md. Mounting a 1:1 title on a
-      // 16:9 canvas is what pushed Hombre Décimo's title off screen, so it is refused here.
+      // 16:9 canvas is what pushed an episode title off screen, so it is refused here.
       if (component) assertComponentAspect({ name: component, ...readComponentAspect(projectDir), width, height })
       const mountProblems = animationMountProblems(projectHtml)
       if (mountProblems.length > 0) {

@@ -61,7 +61,7 @@ test('parseCliArgs parses every flag', () => {
 test('resolveThumbnailText defaults subtitle/badge to the series title', () => {
   assert.deepEqual(resolveThumbnailText({ seriesTitle: 'Other Series' }), { subtitle: 'Other Series', badge: 'Other Series' });
   assert.deepEqual(resolveThumbnailText({ subtitle: 'S', badge: 'B', seriesTitle: 'X' }), { subtitle: 'S', badge: 'B' });
-  assert.equal(resolveThumbnailText({}).badge, 'iNNtrevistas');
+  assert.equal(resolveThumbnailText({}).badge, 'Interviews');
 });
 
 test('buildThumbnailProject emits a one-frame composition with the text and the frame tokens', () => {
@@ -70,7 +70,7 @@ test('buildThumbnailProject emits a one-frame composition with the text and the 
     height: 1440,
     title: 'LA BRUJULA',
     subtitle: 'Shen Kuo',
-    badge: 'iNNtrevistas',
+    badge: 'Interviews',
     baseFileName: 'base_abc.png',
     frameTokens: { colors: { primary: '#1e2bfa' }, typography: { body: { fontFamily: 'Inter' } } },
   });
@@ -78,7 +78,7 @@ test('buildThumbnailProject emits a one-frame composition with the text and the 
   assert.match(indexHtml, /data-width="2560"/);
   assert.match(indexHtml, /data-height="1440"/);
   assert.match(indexHtml, /src="assets\/base_abc\.png"/);
-  assert.match(indexHtml, /id="badge"[^>]*>iNNtrevistas</);
+  assert.match(indexHtml, /id="badge"[^>]*>Interviews</);
   assert.match(indexHtml, /id="title"[^>]*>LA BRUJULA</);
   assert.match(indexHtml, /id="subtitle"[^>]*>Shen Kuo</);
   assert.match(indexHtml, /'Inter'/);

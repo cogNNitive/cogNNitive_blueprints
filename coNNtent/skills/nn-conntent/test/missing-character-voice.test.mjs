@@ -16,24 +16,24 @@ import { assertCharacterVoice } from '../scripts/lib/characters.mjs';
 
 test('a character with the language voice validates', () => {
   assert.equal(
-    assertCharacterVoice({ name: 'lucas', voices: { es: 'lucas-es' } }, 'es'),
-    'lucas-es',
+    assertCharacterVoice({ name: 'alex', voices: { es: 'alex-es' } }, 'es'),
+    'alex-es',
   );
 });
 
 test('a missing language voice fails with missing-character-voice naming both', () => {
   assert.throws(
-    () => assertCharacterVoice({ name: 'lucas', voices: { es: 'lucas-es' } }, 'en'),
+    () => assertCharacterVoice({ name: 'alex', voices: { es: 'alex-es' } }, 'en'),
     (err) => {
       assert.equal(err.code, 'missing-character-voice');
-      assert.match(err.message, /lucas/);
+      assert.match(err.message, /alex/);
       assert.match(err.message, /en/);
-      assert.doesNotMatch(err.message, /lucas-es/, 'no fallback to another language voice');
+      assert.doesNotMatch(err.message, /alex-es/, 'no fallback to another language voice');
       return true;
     },
   );
 });
 
 test('an empty voices map fails for any language', () => {
-  assert.throws(() => assertCharacterVoice({ name: 'lucas', voices: {} }, 'es'), /missing-character-voice/);
+  assert.throws(() => assertCharacterVoice({ name: 'alex', voices: {} }, 'es'), /missing-character-voice/);
 });

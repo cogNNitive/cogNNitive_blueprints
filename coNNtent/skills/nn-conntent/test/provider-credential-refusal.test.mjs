@@ -24,7 +24,13 @@ import path from 'node:path'
 import { AssetSynthesizer } from '../scripts/asset-synthesizer.mjs'
 import { CacheManager } from '../scripts/cache-manager.mjs'
 import { SpendGuard, DEFAULT_GUARD } from '../scripts/lib/video-guard.mjs'
-import { REFERENCE_CATALOG, mergeCatalog, parseCatalog } from '../scripts/lib/catalog.mjs'
+import {
+  REFERENCE_CATALOG,
+  assertCredentialResolvable,
+  mergeCatalog,
+  parseCatalog,
+  providerCredentialKeys,
+} from '../scripts/lib/catalog.mjs'
 
 /** The TTS model the reference catalog declares, addressed by the api_id the engine sends. */
 const TTS = 'minimax/speech-2.8-hd'
@@ -83,6 +89,37 @@ test('a catalog whose Providers declare no env_key refuses instead of synthesizi
     return true
   })
   assert.deepEqual(audioFiles(root), [], 'no placeholder was stored under any audio name')
+})
+
+test('a stale overlay Provider cannot erase the reference env_key (shallow-merge regression)', () => {
+  const reference = parseCatalog(REFERENCE_TEXT)
+  const referenceKey = reference.providers.wavespeed.env_key
+  assert.ok(referenceKey, 'the shipped reference names its credential')
+  // The overlay copy predates env_key: same slug, no credential field.
+  const overlay = {
+    providers: { wavespeed: { slug: 'wavespeed' } },
+    models: {},
+    voices: {},
+  }
+  const merged = mergeCatalog(reference, overlay)
+  assert.equal(merged.providers.wavespeed.env_key, referenceKey, 'the reference credential survives')
+  assert.ok(providerCredentialKeys(merged).includes(referenceKey))
+})
+
+test('a catalog whose only Provider is local says so instead of counting it as an offender', () => {
+  const localOnly = {
+    providers: { local: { slug: 'local', name: 'Local', api_base: 'file://local' } },
+    models: {},
+    voices: {},
+  }
+  assert.throws(
+    () => assertCredentialResolvable(localOnly, 'anything', 'f'),
+    (err) => {
+      assert.equal(err.code, 'catalog-no-provider-credential')
+      assert.match(err.message, /local \(file:\) Provider needs no credential/)
+      return true
+    },
+  )
 })
 
 test('a catalog that declares no Provider at all refuses the same way', async () => {

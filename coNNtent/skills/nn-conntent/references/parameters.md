@@ -263,7 +263,7 @@ Settable at: `Chrome`.
 
 ### `presets`
 
-Ordered list of Preset names that apply at this level, written as bare names such as `[Lucas, Studio Warm]` (no reference brackets). Each level's list sits directly under that level's explicit fields: the last Preset of a list wins, a level's explicit fields beat its own Presets, and lists are additive across levels. Optional.
+Ordered list of Preset names that apply at this level, written as bare names such as `[Alex, Studio Warm]` (no reference brackets). Each level's list sits directly under that level's explicit fields: the last Preset of a list wins, a level's explicit fields beat its own Presets, and lists are additive across levels. Optional.
 
 Settable at: `Video`, `Scene`, `Scene Kind`, `Series`, `Video Defaults`.
 

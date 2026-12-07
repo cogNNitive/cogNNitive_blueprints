@@ -18,15 +18,15 @@ import {
 import { resolve } from '../scripts/lib/cascade.mjs';
 
 test('a bracketed list keeps its order', () => {
-  assert.deepEqual(parsePresetList('[Lucas, Studio Warm]'), ['Lucas', 'Studio Warm']);
+  assert.deepEqual(parsePresetList('[Alex, Studio Warm]'), ['Alex', 'Studio Warm']);
 });
 
 test('a single bare name is accepted', () => {
-  assert.deepEqual(parsePresetList('Lucas'), ['Lucas']);
+  assert.deepEqual(parsePresetList('Alex'), ['Alex']);
 });
 
 test('the JSON array and the raw string shapes agree', () => {
-  assert.deepEqual(parsePresetList(['Lucas', 'Studio Warm']), parsePresetList('[Lucas, Studio Warm]'));
+  assert.deepEqual(parsePresetList(['Alex', 'Studio Warm']), parsePresetList('[Alex, Studio Warm]'));
 });
 
 test('an empty value lists nothing', () => {
@@ -35,16 +35,16 @@ test('an empty value lists nothing', () => {
 });
 
 test('a wiki-link reference is a preset-syntax error with the canonical hint', () => {
-  for (const bad of ['[[Lucas]]', '[[Doc :: Lucas]]']) {
+  for (const bad of ['[[Alex]]', '[[Doc :: Alex]]']) {
     assert.throws(
       () => parsePresetList(bad),
-      (err) => err instanceof PresetError && err.code === 'preset-syntax' && /presets:: \[Lucas, Studio Warm\]/.test(err.message),
+      (err) => err instanceof PresetError && err.code === 'preset-syntax' && /presets:: \[Alex, Studio Warm\]/.test(err.message),
     );
   }
 });
 
 test('a name listed twice is an error', () => {
-  assert.throws(() => parsePresetList('[Lucas, Lucas]'), (err) => err.code === 'preset-duplicate');
+  assert.throws(() => parsePresetList('[Alex, Alex]'), (err) => err.code === 'preset-duplicate');
 });
 
 test('an unknown name names what was searched', () => {
@@ -65,10 +65,10 @@ test('lookup and reachability are case-insensitive by name and by slug', () => {
 
 test('the nearest definition shadows an outer one', () => {
   const index = loadPresetIndex([
-    { doc: 'script', elements: { Preset: [{ type: 'Preset', name: 'Lucas', slug: 'l', fields: { voice: 'inner' } }] } },
-    { doc: '/domain/video-defaults_NN.md', elements: { Preset: [{ type: 'Preset', name: 'Lucas', slug: 'l', fields: { voice: 'outer' } }] } },
+    { doc: 'script', elements: { Preset: [{ type: 'Preset', name: 'Alex', slug: 'l', fields: { voice: 'inner' } }] } },
+    { doc: '/domain/video-defaults_NN.md', elements: { Preset: [{ type: 'Preset', name: 'Alex', slug: 'l', fields: { voice: 'outer' } }] } },
   ]);
-  assert.equal(index.find('Lucas').values.voice, 'inner');
+  assert.equal(index.find('Alex').values.voice, 'inner');
 });
 
 test('two Presets with the same name in one document are a duplicate', () => {
@@ -79,8 +79,8 @@ test('two Presets with the same name in one document are a duplicate', () => {
           doc: 'script',
           elements: {
             Preset: [
-              { type: 'Preset', name: 'Lucas', slug: 'l1', fields: {} },
-              { type: 'Preset', name: 'Lucas', slug: 'l2', fields: {} },
+              { type: 'Preset', name: 'Alex', slug: 'l1', fields: {} },
+              { type: 'Preset', name: 'Alex', slug: 'l2', fields: {} },
             ],
           },
         },
@@ -100,9 +100,9 @@ test('a non-parameter key is a preset-field error', () => {
 
 test('tags and the reserved slug are accepted', () => {
   const index = loadPresetIndex([
-    { doc: 'script', elements: { Preset: [{ type: 'Preset', name: 'Lucas', slug: 'lucas', fields: { tags: ['presenter'], voice: 'lucas-es' } }] } },
+    { doc: 'script', elements: { Preset: [{ type: 'Preset', name: 'Alex', slug: 'alex', fields: { tags: ['presenter'], voice: 'alex-es' } }] } },
   ]);
-  assert.equal(index.find('Lucas').values.voice, 'lucas-es');
+  assert.equal(index.find('Alex').values.voice, 'alex-es');
 });
 
 test('an unknown Preset stops resolution before any spend', () => {

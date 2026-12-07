@@ -68,7 +68,7 @@ test('explicit --subtitle and --badge win over the Series title', () => {
 test('without a series the badge falls back to the brand pill and subtitle stays empty', () => {
   const text = resolveThumbnailText({});
   assert.equal(text.subtitle, undefined);
-  assert.equal(text.badge, 'iNNtrevistas');
+  assert.equal(text.badge, 'Interviews');
 });
 
 test('parseCliArgs reads --series', () => {

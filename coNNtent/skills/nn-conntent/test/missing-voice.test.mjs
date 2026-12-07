@@ -28,5 +28,5 @@ test('an empty voice slug with no narration needs no voice', () => {
 });
 
 test('a voiced scene validates even with narration', () => {
-  assert.equal(assertVoiceResolved({ narration: 'Hi', voiceSlug: 'lucas-es' }), true);
+  assert.equal(assertVoiceResolved({ narration: 'Hi', voiceSlug: 'alex-es' }), true);
 });

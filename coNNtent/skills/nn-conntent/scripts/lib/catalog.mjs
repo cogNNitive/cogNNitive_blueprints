@@ -250,6 +250,25 @@ const REQUIRED_MODEL_FIELDS = [
 ]
 
 /**
+ * Merges Provider maps per slug, reference first. An overlay Provider only wins on the
+ * fields it actually sets: a stale overlay copy that predates a field such as env_key
+ * must not erase the reference value, or the domain can never authorize a call.
+ * @param {Record<string, object>} [reference]
+ * @param {Record<string, object>} [overlay]
+ */
+function mergeProviders(reference, overlay) {
+  const out = { ...(reference || {}) }
+  for (const [key, provider] of Object.entries(overlay || {})) {
+    if (!provider || typeof provider !== 'object') {
+      out[key] = provider
+      continue
+    }
+    out[key] = { ...(out[key] || {}), ...provider }
+  }
+  return out
+}
+
+/**
  * Merges reference and overlay per Model slug; the overlay wins and an overlay-only Model must
  * declare every field.
  *
@@ -326,7 +345,7 @@ export function mergeCatalog(reference, overlay = null, options = {}) {
   }
   allowed.sort()
   return {
-    providers: { ...reference.providers, ...(overlay?.providers || {}) },
+    providers: mergeProviders(reference.providers, overlay?.providers),
     models,
     voices: { ...reference.voices, ...(overlay?.voices || {}) },
     allowed,
@@ -358,6 +377,11 @@ export function resolveModel(catalog, idOrSlug) {
 
 const blank = (value) => value === undefined || value === null || String(value).trim() === ''
 
+/** A Provider that needs no credential: the offline/file transport (api_base beginning file:). */
+function isLocalProvider(provider) {
+  return /^file:/i.test(String(provider?.api_base ?? '').trim())
+}
+
 /** Every credential variable the catalog's Providers name (a Provider that names none is skipped). */
 export function providerCredentialKeys(catalog) {
   return Object.values(catalog?.providers || {})
@@ -383,10 +407,13 @@ export function providerCredentialKeys(catalog) {
 export function assertCredentialResolvable(catalog, idOrSlug, sourcePath = REFERENCE_CATALOG) {
   if (providerCredentialKeys(catalog).length === 0) {
     const providers = Object.values(catalog?.providers || {})
+    const offenders = providers.filter((provider) => !isLocalProvider(provider))
     const shape =
       providers.length === 0
         ? 'it declares no Provider element'
-        : `its ${providers.length} Provider element(s) name no ${PROVIDER_CREDENTIAL_FIELD}`
+        : offenders.length === 0
+          ? 'only its local (file:) Provider needs no credential'
+          : `its ${providers.length} Provider element(s) name no ${PROVIDER_CREDENTIAL_FIELD} (offending: ${offenders.map((provider) => provider?.slug || provider?.name || '?').join(', ')})`
     throw new CatalogError(
       CATALOG_NO_PROVIDER_CREDENTIAL,
       `The reference catalog ${sourcePath} cannot authorize a provider call: ${shape}, so no credential ` +

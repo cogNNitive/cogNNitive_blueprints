@@ -72,14 +72,14 @@ test('an overlay host carries the frame typeface and accent as variable values',
     type: 'lowerThird',
     fromFrame: 0,
     durationInFrames: 60,
-    config: { title: 'Lucas' },
+    config: { title: 'Alex' },
   };
 
   const html = overlayMount(overlay, { componentName: 'lower-third', fps: 30, frame });
 
   assert.match(html, /"font":"Inter"/);
   assert.match(html, /"accent":"#1e2bfa"/);
-  assert.match(html, /"text":"Lucas"/);
+  assert.match(html, /"text":"Alex"/);
 });
 
 test('without a frame the host keeps empty font and accent values', () => {

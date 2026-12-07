@@ -82,7 +82,7 @@ test("the synthesizer sends the registered Voice's language as language_boost", 
       sleep: async () => {},
       probeDeps: { run: async () => ({ status: 0, stdout: '1.0\n' }) },
     });
-    await synth.synthesizeTTS('Hola, soy Lucas.', { model: 'minimax/speech-2.8-hd', voice: 'friendly-person-es' });
+    await synth.synthesizeTTS('Hola, soy Alex.', { model: 'minimax/speech-2.8-hd', voice: 'friendly-person-es' });
     assert.equal(bodies.length, 1);
     assert.equal(bodies[0].language_boost, 'Spanish');
     assert.equal(bodies[0].voice_id, 'Friendly_Person');

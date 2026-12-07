@@ -9,7 +9,7 @@
  *     same component, so it is not a collision. Only a DIFFERENT animation reusing a
  *     component's id collides.
  *  2. A component declares which aspect ratios it was authored for. Mounting a `1:1`
- *     component as an animation on a `16:9` canvas is what pushed the Hombre Décimo
+ *     component as an animation on a `16:9` canvas is what pushed an episode
  *     title off screen, so it is refused with the aspect named, not rendered hopefully.
  */
 

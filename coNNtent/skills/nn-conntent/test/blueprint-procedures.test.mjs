@@ -184,9 +184,9 @@ for (const [id, rel] of Object.entries(PROMOTED)) {
   test(`${id}: generic, with no series, language, vendor or machine specifics`, () => {
     const text = read(rel)
     const forbidden = [
-      /villabotijos|innteresante|cosicah|inntrevistas|neandentales/i, // series of one domaiNN
+      /news-today|newsdesk|curiosities/i, // series of one domaiNN
       /wavespeed|pruna|nano-banana|infinitetalk|youtube/i, // vendors and platforms
-      /[A-Z]:\\|\/Users\/|\\Users\\|lucas/i, // machine paths and people
+      /[A-Z]:\\|\/Users\/|\\Users\\|\balex\b/i, // machine paths and people
       /[áéíóúñ¿¡]/i, // the source procedures were Spanish: the shipped ones are English
       /select[-_ ]news|iNNbox/i, // source acquisition is another domaiNN's procedure
     ]

@@ -46,8 +46,8 @@ Propose that procedure and ask for confirmation; the person may choose another o
 six procedures, their steps and the tool of each step live in
 `procedures/usage_procedures_NN.md`: point to it, do not restate it. Detection is
 stateless, so after a procedure completes run `detectState` again and propose the next.
-Series, cascade and character authoring follow `procedures/create_series_procedures_NN.md`,
-`procedures/configure_cascade_procedures_NN.md` and `procedures/create_character_procedures_NN.md`.
+Series, cascade and character authoring follow `procedures/create_a_series_procedures_NN.md`,
+`procedures/configure_cascade_procedures_NN.md` and `procedures/define_a_character_procedures_NN.md`.
 A request for a video that names no series starts at `procedures/produce_video_procedures_NN.md`
 (it lists the series through their scope documents and hands off to the procedure the series
 declares); `procedures/draft_scene_visuals_procedures_NN.md` drafts single-visual scenes on
@@ -355,4 +355,4 @@ See `references/thumbnail-and-asset-pipeline.md` for visual preproduction guidel
 See `references/overlay-slots.md` for the overlay slot contract (variables, components, sound keys).
 See `references/cost-guardrails.md` for the spend gate (budget, allowlist, ledger, dry run).
 See `references/parameters.md` for every Field by scope (Defaults, Series, Preset, Video, Scene, Layer) with its type and values. It is generated from the blueprint; never edit it by hand.
-See `references/core-mirror-and-tests.md` to regenerate `scripts/lib/nn-core.generated.cjs` (`npm run build:core-mirror`, drift check `npm run check:mirror`) and to run every blueprint test (`npm run test:all`). Neither needs an engine checkout.
+See `references/core-mirror-and-tests.md` to regenerate `scripts/lib/nn-core.generated.cjs` (`npm run build:core-mirror`, drift check `npm run check:mirror`) and to run every blueprint test (`npm run test:all`; the repository-level tests live in the owning domaiNN under `coNNtent_NN/dev/tests`, outside the published package). Neither needs an engine checkout.

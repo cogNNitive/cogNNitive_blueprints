@@ -425,22 +425,22 @@ Normative frame tokens for user journeys.
       assert.equal(afterFrame.skippable, true)
 
       // Define a Character
-      const charDir = path.join(root, 'library', 'characters', 'lucas')
+      const charDir = path.join(root, 'library', 'characters', 'alex')
       const charAvatars = path.join(charDir, 'avatars')
       fs.mkdirSync(charAvatars, { recursive: true })
       fs.writeFileSync(
         path.join(charDir, 'CHARACTER.md'),
         `---
-name: lucas
+name: alex
 voices:
-  es: lucas-es
-  en: lucas-en
+  es: alex-es
+  en: alex-en
 default_pose: neutral
 avatar_model: heygen
 avatar_resolution: 1080p
 ---
 
-# NN Character: Lucas
+# NN Character: Alex
 
 Professional presenter persona.
 `,
@@ -480,7 +480,7 @@ title: "The Main Show"
 ## NN Series: The Main Show
 slug:: ${seriesSlug}
 language:: es
-character:: lucas
+character:: alex
 `,
         'utf8',
       )

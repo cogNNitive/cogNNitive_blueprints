@@ -91,12 +91,12 @@ test('a preset that omits a parameter does not reset it', () => {
 
 test('explain names the supplying preset', () => {
   const bags = {
-    presetIndex: index([preset('Lucas', { voice: 'lucas-voice' })]),
-    series: { presets: ['Lucas'] },
+    presetIndex: index([preset('Alex', { voice: 'alex-voice' })]),
+    series: { presets: ['Alex'] },
   };
   const r = resolve('voice', { ...bags, video: { title: 'V' }, scene: {} });
-  assert.equal(r.value, 'lucas-voice');
-  assert.equal(r.source, 'series:preset:Lucas');
+  assert.equal(r.value, 'alex-voice');
+  assert.equal(r.source, 'series:preset:Alex');
 });
 
 test('a scene-level preset wins over an outer explicit field', () => {

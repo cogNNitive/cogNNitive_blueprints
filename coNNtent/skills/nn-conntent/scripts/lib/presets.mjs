@@ -6,7 +6,7 @@
  *
  * A `Preset` is a named bundle of cascade parameters with no fields of its own.
  * A level references Presets with an ordered list of bare names,
- * `presets:: [Lucas, Studio Warm]`; the cascade then expands each level's list
+ * `presets:: [Alex, Studio Warm]`; the cascade then expands each level's list
  * into scope nodes placed directly under that level's explicit fields, which
  * gives: last Preset of a list wins, an element's explicit fields beat its own
  * Presets, and a nearer level beats every outer level.
@@ -90,7 +90,7 @@ export function parsePresetList(value) {
     if (raw.startsWith('[[') || raw.endsWith(']]') || raw.includes('::')) {
       throw new PresetError(
         'preset-syntax',
-        `Invalid preset reference "${raw}": write the list with bare names, e.g. presets:: [Lucas, Studio Warm]`,
+        `Invalid preset reference "${raw}": write the list with bare names, e.g. presets:: [Alex, Studio Warm]`,
       );
     }
     if (raw.startsWith('[') && raw.endsWith(']')) {
@@ -108,7 +108,7 @@ export function parsePresetList(value) {
     if (name.includes('[[') || name.includes(']]') || name.includes('::')) {
       throw new PresetError(
         'preset-syntax',
-        `Invalid preset reference "${name}": write the list with bare names, e.g. presets:: [Lucas, Studio Warm]`,
+        `Invalid preset reference "${name}": write the list with bare names, e.g. presets:: [Alex, Studio Warm]`,
       );
     }
     const key = name.toLowerCase();

@@ -125,7 +125,7 @@ test('the blueprint default frame satisfies the frame step; character comes next
     assert.equal(character.procedure, PROCEDURE_NAMES.defineCharacter);
     assert.equal(character.skippable, true);
 
-    write(ws.root, 'library/characters/lucas/CHARACTER.md', '# CHARACTER\n');
+    write(ws.root, 'library/characters/alex/CHARACTER.md', '# CHARACTER\n');
     assert.equal(detectState(ws.root).procedure, PROCEDURE_NAMES.createSeries);
   } finally {
     ws.cleanup();

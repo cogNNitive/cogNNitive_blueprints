@@ -1,7 +1,7 @@
 /**
  * nn-conntent/test/character-procedure-rules.test.mjs
  *
- * The character procedures state the rules the Personaje Ignacio and Hombre Décimo sessions
+ * The character procedures state the rules the earlier character-authoring sessions
  * had to discover: the sampler command and its blocked-model unlock (PI-17, PI-20), the named
  * image derivatives and asking when a request matches none (PI-22), the stills acceptance
  * checklist (PI-41), never recording `specs/` files in a domaiNN changeset (PI-37), and the
@@ -16,11 +16,10 @@ import { fileURLToPath } from 'node:url';
 
 const PROCEDURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'procedures');
 const read = (name) => fs.readFileSync(path.join(PROCEDURES, name), 'utf8');
-const author = read('create_character_procedures_NN.md');
 const define = read('define_a_character_procedures_NN.md');
 const catalog = fs.readFileSync(path.resolve(PROCEDURES, '..', 'catalog', 'model-catalog_coNNtent_NN.md'), 'utf8');
 
-for (const [name, text] of [['Author a Character', author], ['Define a Character', define]]) {
+for (const [name, text] of [['Define a Character', define]]) {
   test(`${name}: the sampler step names the real command, the clip name and the blocked-model unlock`, () => {
     assert.match(text, /sample-character\.mjs <slug> --models all --dry-run/);
     assert.match(text, /avatars\/<model>_<measuredRes>_<billedSec>s_<usd>usd\.mp4/);

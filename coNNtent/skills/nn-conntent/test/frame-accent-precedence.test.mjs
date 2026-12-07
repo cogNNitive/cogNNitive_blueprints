@@ -47,7 +47,7 @@ test('colors.accent wins over colors.primary, and primary is the fallback', () =
 test('an overlay host carries the accent, never the primary, when both exist', () => {
   const frame = { tokens: parseFrameTokens(BOTH) };
   const html = overlayMount(
-    { id: 'o1', type: 'lowerThird', fromFrame: 0, durationInFrames: 60, config: { title: 'Lucas' } },
+    { id: 'o1', type: 'lowerThird', fromFrame: 0, durationInFrames: 60, config: { title: 'Alex' } },
     { componentName: 'lower-third', fps: 30, frame },
   );
   assert.match(html, /"accent":"#4d0e4e"/);

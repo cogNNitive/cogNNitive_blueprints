@@ -35,7 +35,7 @@ function workspace() {
 test('a clone without --language fails with voice-language-required and writes no Voice', async () => {
   const { root, sample } = workspace();
   await assert.rejects(
-    () => cloneVoice({ name: 'lucas', samplePath: sample, series: 's', startDir: root, language: undefined, client: { cloneVoice: async () => ({ voiceId: 'vk_1' }) } }),
+    () => cloneVoice({ name: 'alex', samplePath: sample, series: 's', startDir: root, language: undefined, client: { cloneVoice: async () => ({ voiceId: 'vk_1' }) } }),
     (err) => {
       assert.equal(err.code, VOICE_LANGUAGE_REQUIRED);
       assert.match(err.message, /language/i);
@@ -50,7 +50,7 @@ test('a clone without --language fails with voice-language-required and writes n
 test('a clone with --language es writes a catalog Voice with model voice_id and language', async () => {
   const { root, sample } = workspace();
   const res = await cloneVoice({
-    name: 'lucas',
+    name: 'alex',
     samplePath: sample,
     series: 's',
     startDir: root,
@@ -59,15 +59,15 @@ test('a clone with --language es writes a catalog Voice with model voice_id and 
   });
   assert.ok(res.voiceId);
   const text = fs.readFileSync(path.join(root, CATALOG_FILENAME), 'utf8');
-  assert.match(text, /## NN Voice: lucas/, 'a Voice element for the clone exists');
+  assert.match(text, /## NN Voice: alex/, 'a Voice element for the clone exists');
   assert.match(text, /model:: minimax\/voice-clone/, 'the Voice carries the clone model');
   assert.match(text, /voice_id:: vk_es_1/, 'the Voice carries the returned voice id');
   assert.match(text, /language:: es/, 'the Voice carries the given language');
   // The record round-trips through the catalog parser.
   const { parseCatalog, validateCatalogVoices } = await import('../scripts/lib/catalog.mjs');
   const parsed = parseCatalog(text);
-  assert.equal(parsed.voices.lucas.voice_id, 'vk_es_1');
-  assert.equal(parsed.voices.lucas.language, 'es');
+  assert.equal(parsed.voices.alex.voice_id, 'vk_es_1');
+  assert.equal(parsed.voices.alex.language, 'es');
   validateCatalogVoices(parsed);
   fs.rmSync(root, { recursive: true, force: true });
 });
@@ -75,7 +75,7 @@ test('a clone with --language es writes a catalog Voice with model voice_id and 
 test('a failed provider call writes no Voice element', async () => {
   const { root, sample } = workspace();
   await assert.rejects(
-    () => cloneVoice({ name: 'lucas', samplePath: sample, series: 's', startDir: root, language: 'es', client: { cloneVoice: async () => { throw new Error('boom'); } } }),
+    () => cloneVoice({ name: 'alex', samplePath: sample, series: 's', startDir: root, language: 'es', client: { cloneVoice: async () => { throw new Error('boom'); } } }),
     /boom/,
   );
   const text = fs.readFileSync(path.join(root, CATALOG_FILENAME), 'utf8');

@@ -54,7 +54,7 @@ const USAGE = [
 /** Words per second used to estimate the spoken length before any TTS exists. */
 const DRY_RUN_WORDS_PER_SECOND = 2.5;
 
-/** The procedure's shared test sentence (`create_character_procedures_NN.md`, sample-the-avatar-models). */
+/** The procedure's shared test sentence (`define_a_character_procedures_NN.md`, sample-the-character-models). */
 export function defaultSampleText(name) {
   return `Este es el talking avatar del personaje ${name} para poder generar vídeos utilizando Cognitive`;
 }

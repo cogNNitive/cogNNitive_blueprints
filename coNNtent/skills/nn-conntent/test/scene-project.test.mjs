@@ -25,7 +25,7 @@ function fixture() {
           props: {
             layers: [
               { layer_type: 'image', layer_asset_source: 'bg_intro_abc.jpg', layer_z_index: 0 },
-              { layer_type: 'talking_avatar', layer_asset_source: 'avatar_lucas_def.png', layer_z_index: 50 },
+              { layer_type: 'talking_avatar', layer_asset_source: 'avatar_alex_def.png', layer_z_index: 50 },
             ],
           },
         },
@@ -76,7 +76,7 @@ test('every media layer carries a stable id (HyperFrames Studio edit target)', (
   const { compositions } = buildProject(fixture());
   const intro = compositions.find((c) => c.slug === 'intro').html;
   assert.match(intro, /<img id="media-intro-1"[^>]*src="assets\/bg_intro_abc\.jpg"/);
-  assert.match(intro, /<img id="media-intro-2"[^>]*src="assets\/avatar_lucas_def\.png"/);
+  assert.match(intro, /<img id="media-intro-2"[^>]*src="assets\/avatar_alex_def\.png"/);
   const body = compositions.find((c) => c.slug === 'body').html;
   assert.match(body, /<video id="media-body-1"/);
 });

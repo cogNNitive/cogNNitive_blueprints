@@ -19,7 +19,7 @@
  *   --base <path>        Path to clean 16:9 base image (required)
  *   --title <str>        Main innovation/video title (required)
  *   --subtitle <str>     Secondary title, creator, or year (default: the Series title)
- *   --badge <str>        Brand pill text (default: the Series title, else 'iNNtrevistas')
+ *   --badge <str>        Brand pill text (default: the Series title, else 'Interviews')
  *   --out <path>         Output image destination path (required)
  *   --series <dir>       Series folder whose scope document supplies the default
  *                        subtitle/badge; otherwise the cascade walks from --out's folder
@@ -95,7 +95,7 @@ export function resolveThumbnailText({ subtitle, badge, seriesTitle } = {}) {
   return {
     subtitle: subtitle || seriesTitle,
     // `null` is an explicit "no badge"; `undefined` keeps the series fallback.
-    badge: badge === null ? null : badge || seriesTitle || 'iNNtrevistas',
+    badge: badge === null ? null : badge || seriesTitle || 'Interviews',
   };
 }
 
@@ -389,7 +389,7 @@ Options:
   --base <path>        Path to clean 16:9 base image (required)
   --title <str>        Main title text (required)
   --subtitle <str>     Secondary line / subtitle / year (default: the Series title)
-  --badge <str>        Brand pill text (default: the Series title, else 'iNNtrevistas')
+  --badge <str>        Brand pill text (default: the Series title, else 'Interviews')
   --out <path>         Output image destination path (required)
   --series <dir>       Series folder supplying the default subtitle/badge from its scope document
   --width <num>        Width in pixels (default: 2560)

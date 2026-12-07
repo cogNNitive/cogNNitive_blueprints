@@ -45,17 +45,17 @@ Direct generative diffusion of typography produces distorted, illegible text and
 - Composes deterministic SVG typography over the clean base:
   - **High-impact bold headline** with heavy outer stroke (`#000000`) and drop-shadow for 100% legibility on mobile feeds.
   - **Subtitle / Metadata line** for creator, year, or episode number.
-  - **Brand badge pill** (e.g. `iNNtrevistas`) anchored in the safe margin.
+  - **Brand badge pill** (e.g. `Interviews`) anchored in the safe margin.
   - Safe-area compliance avoiding YouTube's bottom-right timestamp badge.
 
 ### CLI Usage Example
 ```bash
 node ~/.agents/skills/nn-conntent/scripts/render-thumbnail.mjs \
-  --base series/inntrevistas/episodes/la-rueda/thumbnail_rueda_base.jpeg \
+  --base series/interviews/episodes/episode-one/thumbnail_rueda_base.jpeg \
   --title "LA RUEDA" \
   --subtitle "Mesopotamia · 3500 a.C." \
-  --badge "iNNtrevistas" \
-  --out series/inntrevistas/episodes/la-rueda/thumbnail_rueda.jpeg
+  --badge "Interviews" \
+  --out series/interviews/episodes/episode-one/thumbnail_rueda.jpeg
 ```
 
 ---

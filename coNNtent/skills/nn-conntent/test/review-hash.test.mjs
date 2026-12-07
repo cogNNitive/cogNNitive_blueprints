@@ -30,7 +30,7 @@ function view(overrides = {}) {
     language: 'es',
     narration: 'Hola mundo',
     layers: layers ?? [{ type: 'image', prompt: 'a hero', resolved: { asset: { name: 'hero', sha256: 'a'.repeat(64) } } }],
-    params: params ?? { voice: 'ana-es', avatar: 'lucas', captions: 'words' },
+    params: params ?? { voice: 'ana-es', avatar: 'alex', captions: 'words' },
     ...rest,
   };
 }
@@ -50,7 +50,7 @@ test('the script hash covers narration, layer fields, resolved params and langua
   const cases = [
     ['narration edit', view({ narration: 'Hola mundos' })],
     ['layer prompt edit', view({ layers: [{ type: 'image', prompt: 'another hero' }] })],
-    ['resolved parameter edit', view({ params: { voice: 'bea-es', avatar: 'lucas', captions: 'words' } })],
+    ['resolved parameter edit', view({ params: { voice: 'bea-es', avatar: 'alex', captions: 'words' } })],
     ['language edit', view({ language: 'en' })],
     ['layer order', view({ layers: [{ type: 'image' }, { type: 'text' }] })],
     ['layer order reversed', view({ layers: [{ type: 'text' }, { type: 'image' }] })],
