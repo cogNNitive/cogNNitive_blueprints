@@ -81,24 +81,35 @@ there is no second copy to drift.
 
 ## Publishing a package
 
-The owning domaiNN keeps the source under `specs/bluepriNNts/<name>/`. To publish:
+The owning domaiNN keeps the source under `specs/bluepriNNts/<name>/`. Publishing is a
+two-stage flow owned by the `domaiNN` procedures:
 
-1. Set `distribution_url` in `<domain>/specs/bluepriNNts/<name>/blueprint.json` to
-   `<base>/<name>`. That field travels inside the archive, so `status` can find the
-   published index from the installed copy.
-2. Run the publisher, which installs the candidate into a throwaway domaiNN,
-   validates its samples, creates one instance per distributed concept, and only
-   writes the zip and `versions.json` when `check_domain` is clean:
+1. **Package (`package-domain-as-blueprint`).** Run the packaging procedure in the owning
+   domaiNN. It ensures `distribution_url` in `specs/bluepriNNts/<name>/blueprint.json`
+   points to `<base>/<name>`, runs `skills-manager.js generate <name> --domain <path-to-domain>`
+   (which installs the candidate into a throwaway domaiNN, probes one instance per
+   distributed concept, and writes `<name>_<version>.zip` and `versions.json` to
+   `<parent of the domaiNN>/_packages/<slug>/` only when `check_domain` is clean), and
+   completes with a passing Showcase Check recorded under `executions/`.
+2. **Publish (`publish-blueprint-package`).** Preview the delivery without writing or
+   contacting GitHub:
 
    ```bash
    node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js publish <name> \
-     --domain <path-to-domain> --out <path-to-out-dir>
+     --domain <path-to-domain> --to curated --dry-run
    ```
 
-3. Copy the produced `<name>_<version>.zip` and `versions.json` into `<name>/`,
-   extract the zip into `<name>/`. Edit `catalog.json` only when the package is added to or
-   removed from the curated list. Keep every earlier
-   archive: a published version is immutable, so a new build is a new version.
+   Then run the same command without `--dry-run` (requires `gh` installed and
+   authenticated). `publish` verifies the candidate digest and the completed packaging
+   run's Showcase Check (no flag skips the gate), clones this repository on branch
+   `publish/<slug>-<version>`, adds `<name>/<name>_<version>.zip`, appends the new entry
+   to `<name>/versions.json`, refreshes the extracted `<name>/` tree, runs the repository
+   gate locally, pushes the branch, and opens a pull request to `main` — never pushing to
+   `main` or merging. For a third-party host, pass `--to third-party [--address <base-url>]`
+   to print the files to upload without contacting GitHub.
+3. **`catalog.json` and immutability.** `publish` never edits `catalog.json`; edit it by
+   hand only when a package is added to or removed from the curated list. Keep every
+   earlier archive: a published version is immutable, so a new build is a new version.
 
 ## Pull-request gate
 
