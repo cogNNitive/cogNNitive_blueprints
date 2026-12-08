@@ -16,7 +16,13 @@ summary:: Evaluate all declared Opportunities and Initiatives across the innovat
 inputs_required:: @active-innovation-model
 outputs_expected:: @innovation-portfolio-scoring-report
 
-Covers every declared Opportunity and Initiative of an innovation program, up to the portfolio scoring report. It does not cover funding the initiatives it ranks. It starts when an innovation model is loaded.
+Covers every declared Opportunity and Initiative of an innovation program, up to the portfolio
+scoring report. It does not cover funding the initiatives it ranks. It starts when an innovation
+model exists in the domaiNN with a `Program` element and at least one `Initiative` element.
+
+`active-innovation-model` is that model, read and never written here: a run only reads it. The
+three steps produce a ranking, a score set and a report, and the report is the only one a person
+keeps.
 
 ### NN Work: Triage Opportunity Pipeline
 slug:: triage-opportunity-pipeline
@@ -60,23 +66,38 @@ Format the innovation pipeline funnel, the stage-gate progression and the resour
 
 ## NN Artifact: Active Innovation Model
 slug:: active-innovation-model
-type:: input
-description:: The active level 3 innovation model.
+kind:: element
+at:: kNNowledge/<model>_innovation_NN.md
+verify:: element:Program
+The active level 3 innovation model of the domaiNN: its `Program` element, the `Person`
+elements who surface or sponsor opportunities, the `Opportunity` elements and the `Initiative`
+elements. This procedure reads it and never writes it.
 
 ## NN Artifact: Prioritized Opportunities
 slug:: prioritized-opportunities
-type:: intermediate
-description:: Evaluated funnel ranking of innovation opportunities.
+kind:: element
+at:: the section of the portfolio scoring report that ranks the opportunities
+verify:: human
+Evaluated funnel ranking of innovation opportunities, each with its strategic alignment and
+urgency, in the order the pipeline triage produced.
 
 ## NN Artifact: Initiative Health Scores
 slug:: initiative-health-scores
-type:: intermediate
-description:: Scoring of initiative progress and strategic milestones.
+kind:: element
+at:: the initiative section of the portfolio scoring report
+verify:: human
+Scoring of initiative progress and strategic milestones: budget, milestones, learnings and the
+Persevere, Pivot or Stop decision of every active initiative.
 
 ## NN Artifact: Innovation Portfolio Scoring Report
 slug:: innovation-portfolio-scoring-report
-type:: output
-description:: Final portfolio evaluation report in GitHub Flavored Markdown.
+kind:: file
+at:: reports/<program>_portfolio_scoring.md
+verify:: file:reports/*_portfolio_scoring.md
+Final portfolio evaluation report in GitHub Flavored Markdown: the innovation pipeline funnel,
+the stage-gate progression and the resource allocation recommendations, as an executive
+briefing.
+
 
 # NN Tools
 
@@ -88,6 +109,5 @@ description:: Cognitive agent computing stage-gate portfolio scores.
 # NN Roles
 
 ## NN Roles: Innovation Program Director
-slug:: innovation-program-director
-type:: maintainer
+slug:: innovation-program-directortype:: maintainer
 description:: Directs the innovation strategy and allocates portfolio funding.

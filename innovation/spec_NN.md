@@ -5,9 +5,15 @@ level: 2
 parent_spec:
   name: "iNNfo_V_0-6-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-6-0_NN.md"
-blueprint_version: "V_0-4-1"
+blueprint_version: "V_0-4-3"
 title: "Innovation App"
 procedures:
+  - id: "innovation-procedure-catalog"
+    name: "Innovation Procedure Catalog"
+    path: "procedures/procedures_catalog_NN.md"
+  - id: "usage"
+    name: "Using the Innovation Blueprint"
+    path: "procedures/usage_procedures_NN.md"
   - id: "score-innovation-pipeline"
     name: "Score Innovation Pipeline"
     path: "procedures/score_innovation_pipeline_procedures_NN.md"
@@ -390,9 +396,9 @@ title: "<Innovation Portfolio Title>"
 
 ## Examples
 
-### Canonical Sample
+### Worked Example
 
-The official sample for this template is at `specs/bluepriNNts/innovation/samples/Ghostbusters_V_0-3-4_innovation_NN.md`. It exercises R&D programs, personnel roles, opportunity pipelines, execution initiatives, and governance matrices.
+The package ships no sample. A worked example (the Brightwater Cooperative innovation portfolio, with a program, people, opportunities, initiatives and the governance matrices) lives in the showcase domaiNN.
 
 # Concept Guidance Documentation
 
