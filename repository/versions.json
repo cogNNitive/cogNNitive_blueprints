@@ -4,6 +4,12 @@
       "version": "V_0-3-2",
       "file": "repository_V_0-3-2.zip",
       "digest": "sha256:1070cba53a5f74487db85b07ee4aa7bdb161bcebfaeb5a72520bab0836bfa983"
+    },
+    {
+      "version": "V_0-3-3",
+      "file": "repository_V_0-3-3.zip",
+      "digest": "sha256:fbb84c8c14f30e8e636c3aa87c1c4c714128ffd516ca36c02b8b480ddb341ec0"
     }
-  ]
+  ],
+  "name": "repository"
 }
