@@ -1,12 +1,15 @@
 {
   "name": "business",
-  "version": "V_0-5-2",
+  "version": "V_0-5-3",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
+  "ship": [
+    "tests"
+  ],
   "contents": [
     {
       "path": "README.md",
-      "sha256": "e4489bbba4c73e581084bbfa76793f679330933dfa6806196684a24ea958e211"
+      "sha256": "d6e1a5ec34efc91ad6c2ab47c9ffe5e07c809ab33d80c5e20883bbb140ce87a2"
     },
     {
       "path": "procedures/model_a_business_procedures_NN.md",
@@ -17,36 +20,8 @@
       "sha256": "cdb1715fcbd607b4d2f786fd414a7cf029510c1ff14ee7ec978ea9a735f53033"
     },
     {
-      "path": "samples/Ghostbusters_V_0-5-2_business_NN.md",
-      "sha256": "9e4e9dbe2bfa82d894c4242928ed0ebb245229c63c929f2ab25c55547caff1ea"
-    },
-    {
-      "path": "samples/Ghostbusters_business_NN.md",
-      "sha256": "3379db51595de210ee511750fd71d43d90138299fdb190d2c0c584b3b3d6b9e2"
-    },
-    {
-      "path": "samples/assets/people/egon_spengler.png",
-      "sha256": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763"
-    },
-    {
-      "path": "samples/assets/people/janine_melnitz.png",
-      "sha256": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a"
-    },
-    {
-      "path": "samples/assets/people/peter_venkman.png",
-      "sha256": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714"
-    },
-    {
-      "path": "samples/assets/people/raymond_stantz.png",
-      "sha256": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c"
-    },
-    {
-      "path": "samples/assets/people/winston_zeddemore.png",
-      "sha256": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5"
-    },
-    {
       "path": "spec_NN.md",
-      "sha256": "18e6f0c4864673b184b8a69bb7455c2485d536992e92e30c4fc7d10d9b724a0c"
+      "sha256": "d6e9985e685c84102a71a8fbde62720b8f79742cb0ba4a7551dc84db053259a8"
     },
     {
       "path": "tests/repo/iNNfo/packages/nn-core/tests/business-decomposition-v2.test.ts",
