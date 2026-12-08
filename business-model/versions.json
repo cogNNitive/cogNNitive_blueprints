@@ -4,6 +4,12 @@
       "version": "V_0-4-3",
       "file": "business-model_V_0-4-3.zip",
       "digest": "sha256:1572146c52c28ca5846c0bcc0488029b7ea58f94153bb41cf8536f3ccf1ae617"
+    },
+    {
+      "version": "V_0-4-4",
+      "file": "business-model_V_0-4-4.zip",
+      "digest": "sha256:00f1aba2e78a0b9d7e5f12753ba46098fe8aba16ed138595a1073230b2c8425b"
     }
-  ]
+  ],
+  "name": "business-model"
 }
