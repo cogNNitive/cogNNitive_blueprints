@@ -5,7 +5,7 @@ level: 2
 parent_spec:
   name: "iNNfo_V_0-6-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-6-0_NN.md"
-blueprint_version: "V_0-5-2"
+blueprint_version: "V_0-5-3"
 title: "Business App"
 includes:
   - name: "business-model"
@@ -152,14 +152,9 @@ Concept / Field / Marker / Matrix Definition to validate and render the model.
 
 ## Examples
 
-### Canonical Sample
+### Worked Example
 
-The official sample for this template is
-`specs/bluepriNNts/business/samples/Ghostbusters_V_0-5-1_business_NN.md`, the
-`V_0-5-1` Ghostbusters sample. It resolves against the composed schema —
-`business-model` plus `analysis` plus the transitive `organization`, `projects`
-and `metrics` vocabularies — with the `Metrics-Organizational goals` matrix
-declared on the composite, where both endpoints meet.
+The package ships no sample. A worked example (a business model resolving against the composed schema: `business-model` plus `analysis` plus the transitive `organization`, `projects` and `metrics` vocabularies, with the `Metrics-Organizational goals` matrix declared on the composite where both endpoints meet) lives in the showcase domaiNN.
 
 Model consultation is no longer a per-template artifact. The former
 `Compile Model Viewer` / `Compile Model Console` procedures and the
@@ -172,7 +167,7 @@ projections render in place rather than in a separate dashboard.
 ## Parent Chain
 
 ```yaml
-# From the Ghostbusters V_0-5-1 sample:
+# From a business model of the showcase domaiNN:
 parent_spec:
   name: "business_V_0-5-1"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business/spec_NN.md"
