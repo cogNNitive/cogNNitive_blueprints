@@ -5,7 +5,7 @@ level: 2
 parent_spec:
   name: "iNNfo_V_0-6-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-6-0_NN.md"
-blueprint_version: "V_0-4-2"
+blueprint_version: "V_0-4-3"
 title: "Organization App"
 procedures:
   - id: "audit-skill-gaps"
@@ -269,9 +269,9 @@ validate and render your model.
 
 ## Examples
 
-### Canonical Sample
+### Worked Example
 
-The official sample for this template is at `specs/bluepriNNts/organization/samples/Ghostbusters_V_0-3-4_organization_NN.md`. It exercises all concept types, lists, and the positions-roles, persons-positions, and functions-positions matrices.
+The package ships no sample. A worked example (an organization exercising all concept types and lists, plus the positions-roles, persons-positions and functions-positions matrices) lives in the showcase domaiNN.
 
 # Concept Guidance Documentation
 
