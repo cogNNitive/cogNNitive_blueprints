@@ -4,6 +4,12 @@
       "version": "V_0-4-3",
       "file": "projects_V_0-4-3.zip",
       "digest": "sha256:077237ec0cd3a09c2d5f86df61be6d2f0f646d8e85287068444b4d56893b2897"
+    },
+    {
+      "version": "V_0-4-4",
+      "file": "projects_V_0-4-4.zip",
+      "digest": "sha256:49f708e2022c80e997a824cf4bdf9e7217a69fe078e57d40a5fb517e4060ad41"
     }
-  ]
+  ],
+  "name": "projects"
 }

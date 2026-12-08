@@ -5,7 +5,7 @@ level: 2
 parent_spec:
   name: "iNNfo_V_0-6-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-6-0_NN.md"
-blueprint_version: "V_0-4-3"
+blueprint_version: "V_0-4-4"
 title: "Projects App"
 procedures:
   - id: "calculate-critical-path"
@@ -344,9 +344,9 @@ scope:: internal
 
 ## Examples
 
-### Canonical Sample
+### Worked Example
 
-The official sample for this template is at `specs/bluepriNNts/projects/samples/Ghostbusters_V_0-3-4_projects_NN.md`. It exercises project phases, milestones, deliverables, task dependencies (`depends_on`), risk mitigation, and RACI matrices.
+The package ships no sample. A worked example (a project portfolio exercising project phases, milestones, deliverables, task dependencies (`depends_on`), risk mitigation and RACI matrices) lives in the showcase domaiNN.
 
 # Concept Guidance Documentation
 
