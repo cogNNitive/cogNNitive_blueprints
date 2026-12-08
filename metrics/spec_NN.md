@@ -5,7 +5,7 @@ level: 2
 parent_spec:
   name: "iNNfo_V_0-6-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-6-0_NN.md"
-blueprint_version: "V_0-5-3"
+blueprint_version: "V_0-5-4"
 title: "Metrics App"
 relationship_types:
   hierarchy:
@@ -235,14 +235,14 @@ title: "<Metrics Model Title>"
 
 ## Examples
 
-### Canonical Sample
+### Worked Example
 
-The official sample for this template is at `iNNfo/specs/bluepriNNts/metrics/samples/Ghostbusters_V_0-5-3_metrics_NN.md`. It exercises typed metric rows, input variables, evolution rules, scenarios, and the three evaluable matrices.
+The package ships no sample. A worked example (a typed metric set with metric rows, input variables, evolution rules, scenarios and the three evaluable matrices) lives in the showcase domaiNN.
 
 ### Parent Chain
 
 ```yaml
-# From the Ghostbusters metrics sample:
+# From a metrics model of the showcase domaiNN:
 parent_spec:
   name: "metrics_V_0-4-3"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/metrics/spec_NN.md"
