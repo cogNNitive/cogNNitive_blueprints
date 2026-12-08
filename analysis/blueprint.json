@@ -1,12 +1,12 @@
 {
   "name": "analysis",
-  "version": "V_0-4-2",
+  "version": "V_0-4-3",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/analysis",
   "contents": [
     {
       "path": "README.md",
-      "sha256": "7d12adaf9a95d1068dd960bba91d7a39ac916ab0b7534c9d041451c0d614e268"
+      "sha256": "8aaf63ae8a1f40d217e6ae161880b9aea177dca9a6e7f2887792b8d2cb626ba7"
     },
     {
       "path": "procedures/prioritize_experiments_procedures_NN.md",
@@ -21,16 +21,8 @@
       "sha256": "80ecc2d305a88bd786cec57a1173df8949b4ec5d4e71276abf8d982dcb184e34"
     },
     {
-      "path": "samples/Ghostbusters_V_0-4-2_analysis_NN.md",
-      "sha256": "a0cf2f6b9dac7a5829173338032cb79decc94435498d66aa66c2eeb3c0149f57"
-    },
-    {
-      "path": "samples/Ghostbusters_analysis_NN.md",
-      "sha256": "1e5b117767dbbd439f6a0bf3f663254690add2021851de9cb2d10b2be4fe2eb8"
-    },
-    {
       "path": "spec_NN.md",
-      "sha256": "206f07ff33d1edccb1b2823107a151c85eb7fd95682b6056167d7eecd04ab2d3"
+      "sha256": "230f8d6fe49c92da429477d58316e94e4217224c90164a290a0e2aa25c47ce43"
     }
   ]
 }
