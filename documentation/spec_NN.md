@@ -6,7 +6,7 @@ parent_spec:
   name: "iNNfo_V_0-6-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-6-0_NN.md"
 title: "Documentation Specification App"
-blueprint_version: "V_0-4-2"
+blueprint_version: "V_0-4-3"
 relationship_types:
   hierarchy:
     enabled: true
