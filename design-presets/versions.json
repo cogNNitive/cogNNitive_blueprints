@@ -4,6 +4,12 @@
       "version": "V_0-4-1",
       "file": "design-presets_V_0-4-1.zip",
       "digest": "sha256:764982b43509e7dae4ee5a7ade6c893c968515477341aa5d3fd8fd896a2390b1"
+    },
+    {
+      "version": "V_0-4-2",
+      "file": "design-presets_V_0-4-2.zip",
+      "digest": "sha256:d531bd09dc63bbfa848c79b2ed491fad06d10c23b3b79696d8e0e5b9efa12ba9"
     }
-  ]
+  ],
+  "name": "design-presets"
 }
