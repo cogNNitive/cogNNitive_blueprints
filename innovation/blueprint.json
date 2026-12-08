@@ -1,12 +1,12 @@
 {
   "name": "innovation",
-  "version": "V_0-4-1",
+  "version": "V_0-4-3",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/innovation",
   "contents": [
     {
       "path": "README.md",
-      "sha256": "c92b95bdb6d68102e41891e680657a6c0d994111024fbc1444a398c8ad04f482"
+      "sha256": "eb43050dd917e9870e14d2af828dd97ec368b912ca40f93812da047197f9d700"
     },
     {
       "path": "assets/console-view-portfolio-charts.js",
@@ -21,44 +21,20 @@
       "sha256": "3c7059dd58f2cff879fc3d00024e754ce579d6d2ee7948efb7e5f78996225cf7"
     },
     {
+      "path": "procedures/procedures_catalog_NN.md",
+      "sha256": "46b25dc149cfb73fb17215e5ece0a6d2c54b3cf0c89c3e99fa9e55b62e6d34b3"
+    },
+    {
       "path": "procedures/score_innovation_pipeline_procedures_NN.md",
-      "sha256": "a269b5f1a559bfbf82cdca84509eb914374fe26ddaf296a6c65c79c7d87031db"
+      "sha256": "58fec81150945a5daa70fb384e70f568e728b4ffee4380f1a9f80dab7fc76bb9"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "37fa60bd0435601b479d0b91b1cd60fbce547c1ea974bdf00f6ad3492ddcf720"
-    },
-    {
-      "path": "samples/Ghostbusters_V_0-4-1_innovation_NN.md",
-      "sha256": "8ffc615af2b3da62b8a140f724fefcf88154517e6d7734a1c4437af60ea5743b"
-    },
-    {
-      "path": "samples/Ghostbusters_innovation_NN.md",
-      "sha256": "bd6b4eca804464791efb730d32956d0119ab44df381ec8ee1b9fd874e53b840c"
-    },
-    {
-      "path": "samples/assets/people/egon_spengler.png",
-      "sha256": "787651ace8846ad4e0cfad0ca96c1d63335aac8f9f1254b3ac8950d452b83763"
-    },
-    {
-      "path": "samples/assets/people/janine_melnitz.png",
-      "sha256": "6343ae8f4bc92731a53ba6f634d96fa3c71c399a37a41df612cc5e338fc5397a"
-    },
-    {
-      "path": "samples/assets/people/peter_venkman.png",
-      "sha256": "34194355605e769826618f15c255fe84122cfbb3f0a41ddd89473faf32fcf714"
-    },
-    {
-      "path": "samples/assets/people/raymond_stantz.png",
-      "sha256": "f465882034f65a994066a2d6dc875a7f61f11bdbd04488e55ef3aec0e406b28c"
-    },
-    {
-      "path": "samples/assets/people/winston_zeddemore.png",
-      "sha256": "25cba08225db51f9918a05044512938c640b735778353e2d1f318ac6caac47a5"
+      "sha256": "259ba730df85b059a73cacbf7d530a2f60ac86f70924b753073f6016590db408"
     },
     {
       "path": "spec_NN.md",
-      "sha256": "77c4376f3873a24e926e9157586582bc564d5162eb55c4666aa0df8dff8fc9ad"
+      "sha256": "7c5cbcc1bb151e9d142aa9d3cd591d3e648f623afcc17264c1f1f54b938f5034"
     }
   ]
 }

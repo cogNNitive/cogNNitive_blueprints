@@ -14,9 +14,16 @@ slug:: using-the-innovation-blueprint
 short_name:: Build an innovation portfolio
 summary:: Getting started with the Innovation blueprint: create a Program, capture Opportunities, shape Initiatives, then score the pipeline.
 inputs_required:: @innovation-portfolio
-outputs_expected:: @scored-pipeline
+outputs_expected:: [@innovation-portfolio, @active-innovation-model, @scored-pipeline]
 
-Covers one innovation model from an empty blueprint to a ranked set of initiatives. It does not cover executing the initiatives it ranks. It starts when an innovation portfolio has to be run and ranked.
+Covers one innovation model from an empty blueprint to a ranked set of initiatives. It does not
+cover executing the initiatives it ranks. It starts when an innovation portfolio has to be run
+and ranked and no innovation model exists yet.
+
+`innovation-portfolio` and `active-innovation-model` are the same Level 3 document at two points
+of the walk: the walk builds it, and once it holds a Program, its opportunities and its
+initiatives, `score-innovation-pipeline` reads it. `scored-pipeline` is the report that procedure
+writes, so this guide owns no scoring of its own: its last step starts that run.
 
 ### NN Work: Create a Program
 slug:: create-a-program
@@ -63,19 +70,31 @@ output:: @scored-pipeline
 tool:: @ai-agent
 executor:: agent
 scope:: internal
-Start the `score-innovation-pipeline` procedure, which ranks the initiatives for investment.
+Start the `score-innovation-pipeline` procedure, which ranks the initiatives for investment, and
+let it own the scoring. Its input is `active-innovation-model`, which is this walk's
+`innovation-portfolio` once it holds a Program and at least one Initiative; its output is
+`innovation-portfolio-scoring-report`, which this walk names `scored-pipeline`. This step starts
+that run and never scores on its own.
 
 # NN Artifact
 
 ## NN Artifact: Innovation Portfolio
 slug:: innovation-portfolio
-type:: input
-description:: The active level 3 model built on the Innovation blueprint.
+kind:: element
+at:: kNNowledge/<model>_innovation_NN.md
+verify:: element:Program
+The active level 3 model built on the Innovation blueprint: the `Program` element that anchors
+the portfolio, the `Person`, `Opportunity` and `Initiative` elements it carries. This walk builds
+it, and `active-innovation-model` is the same document once it is ready to be scored.
 
 ## NN Artifact: Scored Pipeline
 slug:: scored-pipeline
-type:: output
-description:: Ranked set of initiatives with investment recommendations.
+kind:: file
+at:: reports/<program>_portfolio_scoring.md
+verify:: file:reports/*_portfolio_scoring.md
+Ranked set of initiatives with investment recommendations. It is the
+`innovation-portfolio-scoring-report` the `score-innovation-pipeline` procedure writes, named here
+as the outcome of the whole walk.
 
 # NN Tools
 

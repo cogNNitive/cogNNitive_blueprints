@@ -4,6 +4,12 @@
       "version": "V_0-4-1",
       "file": "innovation_V_0-4-1.zip",
       "digest": "sha256:2994a55cd372677e92b7ab703aed7548b400f3bfc1812790075443dad2b4e018"
+    },
+    {
+      "version": "V_0-4-3",
+      "file": "innovation_V_0-4-3.zip",
+      "digest": "sha256:0f7af0993f07ef804b433d20568d28985cb96c2087e0b1c76a98836f6f79726e"
     }
-  ]
+  ],
+  "name": "innovation"
 }
