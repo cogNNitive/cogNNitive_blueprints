@@ -1,28 +1,23 @@
 {
   "name": "metrics",
-  "version": "V_0-5-3",
+  "version": "V_0-5-4",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/metrics",
+  "ship": [
+    "tests"
+  ],
   "contents": [
     {
       "path": "README.md",
-      "sha256": "5b30098662583a0a3c73af196dd4dee42018fda7716762702aa7d26034fbcd8c"
+      "sha256": "02b1ad4ceb7147e6b3ab2ac238d94b594305d9f53e92aba0fc85886b6149cc83"
     },
     {
       "path": "assets/console-view-timeline.js",
       "sha256": "b7a9b9fd8c6ab4ed5efbd5d889de2a37be2b1fb02f4870f99a3994c6eae0e3ce"
     },
     {
-      "path": "samples/Ghostbusters_V_0-5-3_metrics_NN.md",
-      "sha256": "69abb9aa75b3001b5c90814e8feaa440d1f60e443764f973b28a15768e2aec5b"
-    },
-    {
-      "path": "samples/Ghostbusters_metrics_NN.md",
-      "sha256": "05f5f55b49fb60be6d2052a1cf305849ba7a42a5839c1cdea956fb74fea3fd47"
-    },
-    {
       "path": "spec_NN.md",
-      "sha256": "e89f1fa7eb6d57cd6f752563a086d5b21bed19a3130b0a02c634d20838998415"
+      "sha256": "99071961eac549bdb129852cbfd6db89b61b469eac85e4b6bf89a3c117e0c95c"
     },
     {
       "path": "tests/repo/test/console-timeline-view.test.mjs",
