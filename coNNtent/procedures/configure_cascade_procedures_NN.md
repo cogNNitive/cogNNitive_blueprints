@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-2-0"
-blueprint_version: "V_0-37-8"
 title: "Configure Cascade Parameters"
 ---
 
@@ -23,20 +22,21 @@ coNNtent bluepriNNt package).
 slug:: configure-cascade-parameters
 short_name:: Set a cascade parameter
 summary:: Sets one or more cascade parameters at the domain, series or video scope and proves the resolved values with the engine's dry run.
+inputs_required:: @domain-setup-changeset
 outputs_expected:: @cascade-change
 level:: domaiNN, series or episode
 
 Covers one or more cascade parameters from their chosen scope to their resolved values in a
 dry run. It does not cover a parameter's own grammar, which its Field Definition states. It
-starts when Set up the Domain is applied, and for the series or video scope when the Series
-document exists.
+starts when `domain-setup-changeset` is applied, and for the series or video scope when
+`series-document` is applied.
 
 ### NN Work: Choose the parameter and its scope
 slug:: choose-the-parameter-and-its-scope
 next:: @locate-the-scope-document
 step_type:: decision
 executor:: human
-decision:: the parameter, its value, and the scope that should own it — domain (every series), series (every episode of one series) or video (one episode)
+decision:: the parameter, its value, and the scope that should own it - domain (every series), series (every episode of one series) or video (one episode)
 scope:: internal
 The outermost scope true for every episode it covers owns the value. A value repeated in every
 episode belongs to the series; a value repeated in every series belongs to the domain.
@@ -48,7 +48,7 @@ slug:: locate-the-scope-document
 next:: @write-the-value-or-the-preset
 step_type:: task
 executor:: agent
-produces:: the target document and element — domain `video-defaults_coNNtent_NN.md` at the domaiNN root (its `Video Defaults` element), series `series/<series>/<series>_coNNtent_NN.md` (its `Series` element), or video `series/<series>/episodes/<episode>/<episode>_coNNtent_NN.md` (its `Video` element)
+produces:: the target document and element - domain `video-defaults_coNNtent_NN.md` at the domaiNN root (its `Video Defaults` element), series `series/<series>/<series>_coNNtent_NN.md` (its `Series` element), or video `series/<series>/episodes/<episode>/<episode>_coNNtent_NN.md` (its `Video` element)
 scope:: internal
 When the domain `video-defaults_coNNtent_NN.md` (or a legacy `video-defaults_NN.md`) is absent,
 the package baseline already applies; create a domain override through the console's
@@ -91,3 +91,10 @@ overrides the value is named there.
 
 ## NN Artifact: Cascade Change
 slug:: cascade-change
+kind:: changeset
+at:: changes/
+verify:: element:changes
+The applied changeset that sets the field at its scope, or adds a `## NN Preset:` element and
+appends its bare name to that element's `presets::` list. The dry run of an affected episode
+reports the new value with the intended scope as its source.
+

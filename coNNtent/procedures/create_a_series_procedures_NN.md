@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-2-0"
-blueprint_version: "V_0-37-8"
 title: "Create a Series"
 ---
 
@@ -15,11 +14,12 @@ slug:: create-a-series
 short_name:: Create a series
 summary:: The wizard that produces the Series anchor `series/<s>/<s>_coNNtent_NN.md` (premise, folders, Kinds, Chrome, Presets, `review_gates`, budgets) and a dry-run test episode, written field by field so the document validates against the coNNtent bluepriNNt.
 level:: series
+inputs_required:: @domain-setup-changeset
 outputs_expected:: @series-document
 Covers one series from its identity to a first test episode: its premise, its folders, its Scene
 Kinds, its Chrome, its Presets, its gates and its budgets. It does not cover the frame or the
 character a series uses, nor the episodes themselves or what their scenes contain. It starts
-when Set up the Domain is applied, the series slug is new in the domaiNN, and the package
+when `domain-setup-changeset` is applied, the series slug is new in the domaiNN, and the package
 `neutral` frame and no character are both valid. Every field it names is a Field Definition of
 the bluepriNNt, and a field the bluepriNNt does not define is never written. Each step declares
 its `executor`: `agent`, `engine` or `human`, a person deciding or acting in the console section
@@ -61,7 +61,7 @@ slug:: define-the-scene-kinds
 next:: @write-the-chrome-for-each-language
 step_type:: decision
 executor:: human
-decision:: confirm or adjust the consolidated Scene Kinds table (name, role, `max_duration`, `narration` on/off, Chrome slots, presets) in 1–2 turns
+decision:: confirm or adjust the consolidated Scene Kinds table (name, role, `max_duration`, `narration` on/off, Chrome slots, presets) in 1-2 turns
 scope:: internal
 Present a single consolidated table of proposed Scene Kinds with smart defaults (rather than
 asking one kind or field per turn), including explicit `max_duration` ceilings in seconds for
@@ -112,11 +112,25 @@ slug:: choose-the-gates-and-the-budgets
 next:: @deliver-the-series-proposal
 step_type:: decision
 executor:: human
-decision:: `review_gates` (default `[script, preview]`, `[]` for autopilot) and `budget` (USD) / `daily_budget` (USD)
+decision:: `review_gates` (default `[]` for no mandatory content gates; override with `[script, preview]`, `[script]` or `[preview]` when the series should stop for review), `review_origins` (default `[console, chat]` so approvals work in chat; override with `[console]` to require a sealed console export), `budget` (USD), and whether the domaiNN-level `daily_budget` (USD) is set here
 scope:: internal
+By default a series inherits `review_gates:: []` and `review_origins:: [console, chat]` from the
+blueprint: episodes produce without mandatory console review and any active gate (such as an
+over-budget stop) can be confirmed directly in the conversation with the agent. Offer those
+defaults explicitly and write `review_gates::` and/or `review_origins::` on the Series element
+whenever the person wants stricter review gates (for example `[script, preview]`) or console-only
+sign-off (`[console]`). An individual Video can still override either field later.
+
 State currency explicitly as `(USD)` when proposing `budget` (per-episode limit in USD) and
 `daily_budget` (rolling 24h domaiNN cap in USD). An unset `budget` makes the budget gate always
 ask. Set it when the series has a spending envelope.
+
+`budget` is a series-level field, so this step writes it on the Series element. `daily_budget`
+is not: its Field Definition lists it on `Video Defaults` alone, where its scope is `domain`, so
+it is never a series field. When the person wants a cap, this step proposes it on the domaiNN
+`Video Defaults` document in the same changeset (creating the domain override when the domaiNN
+has none), and the console shows it at `Domain > Config`. A `daily_budget` written on a Series
+is refused by the field's own `concept::`.
 
 ### NN Work: Deliver the series proposal
 slug:: deliver-the-series-proposal
@@ -128,7 +142,7 @@ scope:: internal
 The series document is the anchor `series/<s>/<s>_coNNtent_NN.md` with frontmatter `level: 3`,
 `scope: true` and `title`, and one `## NN Series: <title>` element carrying `slug::`, `title::`,
 `language::` and any series-level cascade field (`character`, `frame`, `presets`, `voice`,
-`budget`, `output_formats`, `review_gates`, `captions`), followed by its Scene Kind, Chrome and
+`budget`, `output_formats`, `review_gates`, `review_origins`, `captions`), followed by its Scene Kind, Chrome and
 Preset elements. The engine recognises the anchor by `scope: true`, never by file name, and a
 series folder holds at most one. Legacy names (`series_NN.md`, `<s>_scope_NN.md`) anchor
 nothing. With a host character, `character::` is set here and `voice` and `avatar` stay out of
@@ -140,7 +154,7 @@ slug:: approve-the-series-proposal
 next:: @run-the-dry-run-test-episode
 step_type:: decision
 executor:: human
-decision:: approve or reject the proposed changeset in the console (`Series > Config`) or by replying OK
+decision:: approve or reject the proposed changeset by replying OK in chat (default) or in the console (`Series > Config`)
 scope:: internal
 The apply is performed by the engine. The series and its test episode exist before the dry
 run.
@@ -178,3 +192,10 @@ step follows this one.
 
 ## NN Artifact: Series Document
 slug:: series-document
+kind:: file
+at:: series/<s>/<s>_coNNtent_NN.md
+verify:: element:<s>
+The series anchor: frontmatter `level: 3`, `scope: true` and `title`, one `## NN Series:`
+element, and its Scene Kind, Chrome and Preset elements. The engine recognises it by
+`scope: true`, never by file name, and a series folder holds at most one.
+

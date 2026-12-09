@@ -604,7 +604,7 @@ async function runStages({ scriptPath, rootDir, options, deps, log, warnings }) 
     ? gates.map(String)
     : gates
       ? [String(gates)]
-      : ['script', 'preview']
+      : []
   // A translation carries the original's scene hashes in its review subject, so the
   // console can tell the original moved on (capability conntent-domain-console).
   const sourceHashes = translationSourceHashes({ rootDir, scriptPath, model: episode.model })

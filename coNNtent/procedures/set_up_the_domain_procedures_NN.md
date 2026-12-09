@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
-blueprint_version: "V_0-37-8"
 title: "Set up the Domain"
 ---
 
@@ -15,6 +14,7 @@ slug:: set-up-the-domain
 short_name:: Set up the domaiNN
 summary:: The wizard that adopts the bluepriNNt on a domaiNN: layout check, defaults, catalog, voices, whisper, library and the managed gitignore block.
 level:: domaiNN
+inputs_required:: @domaiNN-root
 outputs_expected:: @domain-setup-changeset
 Covers the adoption of the coNNtent bluepriNNt on one domaiNN: the layout check, the defaults
 and the catalog. It also covers the voices, whisper, the library and the managed gitignore
@@ -54,15 +54,19 @@ slug:: choose-the-domainn-defaults
 next:: @check-the-provider-credentials
 step_type:: decision
 executor:: human
-decision:: confirm or adjust the consolidated domaiNN defaults proposal (`language`, `budget` (USD), `daily_budget` (USD), `review_gates`, models, `output_formats`) in 1–2 turns
+decision:: confirm or adjust the consolidated domaiNN defaults proposal (`language`, `budget` (USD), `daily_budget` (USD), `review_gates` (default `[]`), `review_origins` (default `[console, chat]`), models, `output_formats`) in 1-2 turns
 scope:: internal
 Present a single consolidated proposal table with smart defaults implied by the current domaiNN
-state (instead of interrogating one item per turn), confirmable or editable in 1–2 turns. State
+state (instead of interrogating one item per turn), confirmable or editable in 1-2 turns. State
 currency explicitly as `(USD)` on `budget` (per-episode limit in USD) and `daily_budget` (rolling
-24h ceiling in USD). An existing `video-defaults_coNNtent_NN.md` (or legacy `video-defaults_NN.md`)
-that sets `language: es` makes `es` the offered default in the table. The answers reach the domaiNN
-through a recorded change: the field on the document that owns it (a created Series or Video), or
-the console's `Domain > Config` edit when a domain override is created. No answer is written by
+24h ceiling in USD). By default the blueprint sets `review_gates:: []` (no mandatory script or
+preview stop; budget guards still apply) and `review_origins:: [console, chat]` (any active gate
+can be confirmed in conversation without opening the console); offer overrides (`review_gates::
+[script, preview]`, `review_origins:: [console]`) only if the person wants stricter gates. An
+existing `video-defaults_coNNtent_NN.md` (or legacy `video-defaults_NN.md`) that sets
+`language: es` makes `es` the offered default in the table. The answers reach the domaiNN through
+a recorded change: the field on the document that owns it (a created Series or Video), or the
+console's `Domain > Config` edit when a domain override is created. No answer is written by
 copying or editing a file outside a changeset.
 
 ### NN Work: Check the provider credentials
@@ -94,7 +98,7 @@ slug:: register-a-voice-per-language
 next:: @clone-the-chosen-voices
 step_type:: decision
 executor:: human
-decision:: the voice for each language the domaiNN will produce in — clone a sample, or pick an existing Voice whose `language` matches
+decision:: the voice for each language the domaiNN will produce in - clone a sample, or pick an existing Voice whose `language` matches
 scope:: internal
 Each chosen language needs at least one voice. A Voice whose `language` differs from the slot
 is refused, and another is asked for. The wizard reaches the proposal only when every chosen
@@ -169,7 +173,7 @@ It must pass before a person is asked to approve. It is never applied inside thi
 slug:: approve-the-setup-proposal
 step_type:: decision
 executor:: human
-decision:: approve or reject the proposed changeset in the console (`Domain > Config`) or by replying OK
+decision:: approve or reject the proposed changeset by replying OK in chat (default) or in the console (`Domain > Config`)
 scope:: internal
 The apply is performed by the engine, which regenerates the console. Only an applied change
 makes the new defaults, voices and references take effect. A library item that no applied
@@ -179,3 +183,10 @@ change references is not used for rendering.
 
 ## NN Artifact: Domain Setup Changeset
 slug:: domain-setup-changeset
+kind:: changeset
+at:: changes/
+verify:: element:changes
+The applied setup changeset: `domaiNN_NN.md` when the folder had none, one catalog Voice per
+cloned voice, and one `produce_artifact` record holding the sha256 of every file the wizard
+created. It becomes `validated` when a person applies it.
+

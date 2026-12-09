@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-3-0"
-blueprint_version: "V_0-37-8"
 title: "Produce Video"
 ---
 
@@ -23,13 +22,14 @@ acting in the console section the step names.
 slug:: produce-video
 short_name:: Route a video request
 summary:: Ends in a started run of the procedure the chosen series declares, with its slots taken from that series' scope document.
+inputs_required:: @domain-setup-changeset
 outputs_expected:: @production-hand-off
 level:: domaiNN
 
 Covers a video request that names no series and no scope. It follows the request from its
 goal to a started run of the procedure the chosen series declares. It does not cover
 production, sourcing or spend. Every spend happens inside the procedure it hands off to,
-behind that procedure's own gates. It starts when Set up the Domain is applied and a person
+behind that procedure's own gates. It starts when `domain-setup-changeset` is applied and a person
 asks for a video.
 
 ### NN Work: Clarify the goal
@@ -40,8 +40,9 @@ executor:: human
 decision:: a new episode in an existing series (new-episode, the default), a new series (new-series), or producing an episode that already exists (existing-episode)
 scope:: internal
 The default answer is a new episode in an existing series. A new series hands off to
-`Create a Series` in `usage_procedures_NN.md`, and this procedure ends there. An existing
-episode hands off to `Produce an Episode` with that episode.
+`create-a-series` (Create a Series), and this procedure ends there. An existing episode hands
+off to `produce-an-episode` (Produce an Episode) with that episode. Both ids are listed in
+`procedures_catalog_NN.md`.
 
 ### NN Work: List the series
 slug:: list-the-series
@@ -109,10 +110,10 @@ slug:: hand-off-to-create-a-series
 step_type:: task
 condition:: outcome == new-series
 executor:: agent
-produces:: a started run of `Create a Series`, the procedure of that name in `usage_procedures_NN.md`
+produces:: a started run of `create-a-series` (Create a Series), from `procedures_catalog_NN.md`
 scope:: internal
 A new series is authored before any of its episodes, so this procedure ends here. The
-`Create a Series` wizard decides what the series is. Ask for the next episode once that is
+`create-a-series` wizard decides what the series is. Ask for the next episode once that is
 applied.
 
 ### NN Work: Hand off to Produce an Episode
@@ -120,7 +121,7 @@ slug:: hand-off-to-produce-an-episode
 step_type:: task
 condition:: outcome == existing-episode
 executor:: agent
-produces:: a started run of `Produce an Episode`, the procedure of that name in `usage_procedures_NN.md`, with that episode as its `episode` slot
+produces:: a started run of `produce-an-episode` (Produce an Episode), from `procedures_catalog_NN.md`, with that episode as its `episode` slot
 scope:: internal
 The episode already exists, so there is no series to choose and no content to confirm. Ask
 which episode, by its folder, and never invent one. This procedure ends here.
@@ -129,4 +130,9 @@ which episode, by its folder, and never invent one. This procedure ends here.
 
 ## NN Artifact: Production Hand-off
 slug:: production-hand-off
-The started run of the procedure the chosen series declares, bound to that series' scope.
+kind:: element
+at:: the run the hand-off started, under executions/
+verify:: element:<run>
+The started run of the procedure the chosen series declares, bound to that series' scope: its
+run id, the procedure id, and the slot values its scope document filled.
+

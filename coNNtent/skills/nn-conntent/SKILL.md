@@ -137,20 +137,30 @@ Rules that follow from that table:
   or hands over an exported console file, call `nn-mcp.import_console` with its path. The
   import turns their choices into the changeset; never transcribe a console by hand.
 - **Provenance is never forged, and another session's changeset is never applied.**
-  `author_kind: human` and `origin: console` are what the console records when a person acts:
-  never write them into a changeset you author. A changeset you did not write is applied only
-  after an OK that names that file (its `changes/<name>_changes_NN.md`); a general "go on", or a
-  frustrated message, is not that OK. `produce` itself applies only this episode's console
-  changesets and lists every other pending file as `intake: foreign pending ...`: leave those
-  alone. A change under `~/.agents/` is never made silently (see the rule above).
-- **The agent never resolves a human gate.** The agent never writes a `review_gate` change, in
-  any form (`apply_change`, `propose_changeset`, a hand-written file, a script). When `produce`
-  reports a gate `open`, `needs-change` or `reopened`, print each scene's `cause` as `produce`
-  printed it, give the console deep link, and stop; the person decides in the console. A scene
-  you edited after its approval is `reopened` by design: say that you edited it, never
-  re-approve it. Never say a gate passed, or that a run "now passes", unless `produce` printed
-  `<gate> gate: approved` in this run. If a verdict was recorded wrongly, tell the person
-  which file and what it claims; fixing it is their decision.
+  `origin: console` and `console_seal` are what the console records when a person exports from
+  the UI: never write `origin: console` into a changeset you author. A changeset you did not
+  write is applied only after an OK that names that file (its `changes/<name>_changes_NN.md`); a
+  general "go on", or a frustrated message, is not that OK. `produce` itself applies only this
+  episode's pending human changesets and lists every other pending file as
+  `intake: foreign pending ...`: leave those alone. A change under `~/.agents/` is never made
+  silently (see the rule above).
+- **The agent never self-approves a gate.** By default the blueprint sets `review_gates:: []`
+  (no mandatory `script` or `preview` review; `budget` and `daily_budget` guards still apply)
+  and `review_origins:: [console, chat]` (any active gate — including an over-budget `budget`
+  gate, an inconclusive `qa` check, or gates enabled by a Series/Video override — can be
+  confirmed directly in the conversation without opening the console). When `produce` reports a
+  gate `open`, `needs-change` or `reopened`, print each scene's `cause` as `produce` printed it,
+  give the console deep link, and stop to ask the person:
+  - If `review_origins` includes `chat` (the default) and the person explicitly confirms in chat,
+    record their delegated verdict as a changeset in `changes/` with `author_kind: human`,
+    `origin: chat`, `reviewer: chat:<name>` and the exact `reviewed_hash` / `plan_hash` reported
+    by `produce` (never invent a hash, never act without explicit confirmation), then apply it
+    with `apply_change(changeset)` or let the next `produce` run apply it.
+  - If `review_origins` is `[console]`, only a sealed console export opens the gate.
+  A scene you edited after its approval is `reopened` by design: say that you edited it, never
+  re-approve it on your own. Never say a gate passed, or that a run "now passes", unless
+  `produce` printed `<gate> gate: approved` in this run. If a verdict was recorded wrongly, tell
+  the person which file and what it claims; fixing it is their decision.
 - **A blocked step opens with one question.** When the next step waits on a human decision
   (a gate, a spend, a file to apply), the turn opens with one question that offers the
   unblocking options (with the cost of each when there is one), asked with the question tool
@@ -256,25 +266,24 @@ console, or the next `produce`) and the episode carries the installed version wi
 change and leaves no record.
 
 1. **Author** the episode's Level-3 kNNowledge document (adopting the `coNNtent` blueprint, following the Series' `includes` blueprint and its scope document plus its `Preset` elements; see `references/series-template-convention.md`). Allowed Field names and `type::` values are read from the `coNNtent` blueprint at run time - never restated as prose. Every episode declares `blueprint_version` in its frontmatter and pins the installed blueprint; a `draft` or `idea` may omit it, but an episode that reaches `approved` without it is refused by name (`blueprint-version-missing`), because the pin is what makes a re-produce replayable. Move an older pin with `produce --repin`, which records a `repin_blueprint` changeset: editing the frontmatter by hand is not a change and leaves no record.
-1b. **Review Gate** (the Episode document is the record; the console view is the UI):
-   The episode declares `review::` (skip or required) and each scene carries its own approval.
-   `produce` refuses to spend while a scene is unapproved and, when a reviewer left a
-   `needs-change` comment, prints that comment verbatim. Two console views ship with the
-   blueprint:
-   - **Episode review** (`assets/console-view-episode-review.js`): the episode's Scenes in
-     order with kind, narration, a verdict control and a comment box, one ordered Preset
-     selector, and the estimate against the budget. Every edit is a changeset operation.
-   - **Series** (`assets/console-view-series.js`): the Series' episodes grouped by state,
-     their real cost from the ledger and their stage timings across machines.
-   Both read the exporter's facts through `ctx.viewData`; neither keeps a private copy of a
-   decision. There is no `draft.json`, `reviewed.json`, `review_console.html` or
-   `draft_thumbs/`: those artifacts are retired.
+1b. **Review Gates** (derived from applied `review_gate` verdicts; the console view is optional):
+   By default the blueprint sets `review_gates:: []` (no mandatory `script` or `preview` gate;
+   the budget guard still enforces `budget` and `daily_budget`) and
+   `review_origins:: [console, chat]` (any active gate can be approved in chat or in the
+   console). A domain, Series or Video can override `review_gates` (for example
+   `[script, preview]`) and `review_origins` (for example `[console]` to require a sealed
+   console export). When a gate is active, `produce` refuses to spend while a scene is
+   unapproved and, when a reviewer left a `needs-change` comment, prints that comment verbatim.
+   The Pipeline console view (`assets/console-view-conntent.js`) renders the scenes, presets,
+   estimate and verdict controls from `ctx.viewData`; every edit is a changeset operation.
+   There is no `draft.json`, `reviewed.json`, `review_console.html` or `draft_thumbs/`: those
+   artifacts are retired.
 2. **Validate**: the document is validated against the `coNNtent` blueprint (innfo-core `validate_knowledge` / the engine pre-compile guard); the engine refuses an invalid document with a named, non-zero error before any manifest.
 3. **Plan, Estimate & Consult Providers (Pre-Generation Gate)**:
    ```bash
    node scripts/asset-cost-estimator.mjs <script_NN.md> --out <episode-dir>/asset_plan.md
    ```
-   *Model ids come from the documents (layer, scene, video, Scene Kind presets, Series, domain): no flag supplies one, so the estimator and `compile` cannot disagree. The blueprint pins no vendor model: a domain plugs `image_model:: <api_id>` and `avatar_model:: <api_id>` (Models of the merged catalog) into its own `video-defaults_coNNtent_NN.md`, and an avatar job with no resolved model is refused before any spend. Present provider options (WaveSpeed AI, Replicate, OpenAI, Local/Free), quality tiers, and itemized per-scene cost estimates to the user before proceeding. Items already in the cache are priced $0 (marked `cached`), so the total is what the run will charge. The plan is stamped with a `plan_hash`, and it warns when a model price is older than the staleness threshold. Spend is authorized only by applied human console verdicts: the `script` and `preview` gates per scene, and an inserted episode-level `budget` gate when the plan exceeds `budget::` without a preview verdict. There is no `--approve` flag and no approval file: a price or model change produces a different hash, so a stale verdict cannot be replayed. A domain-level `daily_budget::` is a rolling 24h ceiling that no verdict bypasses. NEVER self-approve: the human decides in the console, and the agent never invents a hash. Talking avatars (InfiniteTalk lip-sync, the costliest call) MUST be produced with `scripts/synthesize-avatar.mjs`, never with ad-hoc API or MCP calls: only that script puts them under the budget, daily cap and ledger. Preview uncached billable work with `produce --dry-run`. Budget, the 24h cap, model allow/block lists and prices live in the catalog and cascade fields — see `references/cost-guardrails.md`.*
+   *Model ids come from the documents (layer, scene, video, Scene Kind presets, Series, domain): no flag supplies one, so the estimator and `compile` cannot disagree. The blueprint pins no vendor model: a domain plugs `image_model:: <api_id>` and `avatar_model:: <api_id>` (Models of the merged catalog) into its own `video-defaults_coNNtent_NN.md`, and an avatar job with no resolved model is refused before any spend. Present provider options (WaveSpeed AI, Replicate, OpenAI, Local/Free), quality tiers, and itemized per-scene cost estimates to the user before proceeding. Items already in the cache are priced $0 (marked `cached`), so the total is what the run will charge. The plan is stamped with a `plan_hash`, and it warns when a model price is older than the staleness threshold. Spend is authorized only by applied human verdicts (in chat when `review_origins` includes `chat`, the default, or in the console): the `script` and `preview` gates per scene when enabled in `review_gates`, and an inserted episode-level `budget` gate when the plan exceeds `budget::` without a preview verdict. There is no `--approve` flag and no approval file: a price or model change produces a different hash, so a stale verdict cannot be replayed. A domain-level `daily_budget::` is a rolling 24h ceiling that no verdict bypasses. NEVER self-approve: the human decides (in chat or in the console), and the agent never invents a hash. Talking avatars (InfiniteTalk lip-sync, the costliest call) MUST be produced with `scripts/synthesize-avatar.mjs`, never with ad-hoc API or MCP calls: only that script puts them under the budget, daily cap and ledger. Preview uncached billable work with `produce --dry-run`. Budget, the 24h cap, model allow/block lists and prices live in the catalog and cascade fields — see `references/cost-guardrails.md`.*
 4. **Ensure the Render Runtime (consent-gated, idempotent)**:
    ```bash
    node scripts/ensure-hyperframes.mjs

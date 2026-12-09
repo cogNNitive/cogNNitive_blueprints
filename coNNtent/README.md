@@ -1,4 +1,4 @@
-# coNNtent V_0-37-8
+# coNNtent V_0-38-0
 
 Plan, script and render video series as governed kNNowledge, from idea to delivered episode.
 
@@ -14,12 +14,12 @@ coNNtent models a series as kNNowledge: Series, Videos, Scenes and Layers with c
 
 Install the archive into a domaiNN with the cogNNitive skills manager:
 ```
-node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-37-8.zip
+node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-38-0.zip
 ```
 
 ## Usage
 
-Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, create a series, define its characters and frame, then plan and produce episodes. Each step ends in a proposed changeset that a person approves in the domaiNN console. The samples/ folder shows a small fictional series that exercises every concept and option of the specification.
+Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, create a series, define its characters and frame, then plan and produce episodes. By default, no console review is required (`review_gates:: []`, `review_origins:: [console, chat]`) and approvals work directly in the conversation with the agent while budget guards remain enforced; any domain, series or video can override `review_gates` or `review_origins` to require script, preview or sealed console sign-off.
 
 ## Contents
 
@@ -57,6 +57,7 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `procedures/define_a_frame_procedures_NN.md`
 - `procedures/draft_scene_visuals_procedures_NN.md`
 - `procedures/plan_an_episode_procedures_NN.md`
+- `procedures/procedures_catalog_NN.md`
 - `procedures/produce_an_episode_procedures_NN.md`
 - `procedures/produce_video_procedures_NN.md`
 - `procedures/set_up_the_domain_procedures_NN.md`
@@ -329,6 +330,7 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `skills/nn-conntent/test/render-thumbnail-series.test.mjs`
 - `skills/nn-conntent/test/render-thumbnail.test.mjs`
 - `skills/nn-conntent/test/repin.test.mjs`
+- `skills/nn-conntent/test/review-defaults-and-overrides.test.mjs`
 - `skills/nn-conntent/test/review-hash.test.mjs`
 - `skills/nn-conntent/test/review-subject.test.mjs`
 - `skills/nn-conntent/test/run-guarded.test.mjs`

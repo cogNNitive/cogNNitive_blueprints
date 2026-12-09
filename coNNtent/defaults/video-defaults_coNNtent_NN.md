@@ -4,7 +4,7 @@ parent_spec:
   name: "coNNtent"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent/spec_NN.md"
 knowledge_version: "V_0-1-0"
-blueprint_version: "V_0-37-8"
+blueprint_version: "V_0-38-0"
 title: "Video Defaults"
 ---
 
@@ -19,8 +19,8 @@ transition:: none
 fit:: [native=cover, mismatch=blur]
 frame:: neutral
 output_formats:: [1920x1080, 1080x1920, 1080x1080]
-review_gates:: [script, preview]
-review_origins:: [console]
+review_gates:: []
+review_origins:: [console, chat]
 captions:: off
 thumbnail_formats:: [2560x1440, 1080x1920]
 components:: [title=title, lower-third=lower-third, caption=caption, quote=quote, watermark=watermark, b-roll=b-roll]

@@ -75,6 +75,37 @@
 .nn-chevron {
   font-size: 12px;
   opacity: 0.7;
+  min-width: 14px;
+  text-align: center;
+}
+/* The chevron is the collapse/expand control, so it has to read as one: a boxed glyph that
+   rotates, and a header that reacts to hover and focus the way a control does. */
+.nn-scene-header .nn-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 6px;
+  opacity: 1;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.nn-scene-header:hover .nn-chevron,
+.nn-scene-header:focus-visible .nn-chevron {
+  background: rgba(148, 163, 184, 0.18);
+}
+.nn-scene-header[aria-expanded='true'] .nn-chevron {
+  transform: rotate(90deg);
+}
+.nn-scene-card[data-nn-scene-open='1'] {
+  border-color: var(--nn-accent, #2563eb);
+  box-shadow: 0 2px 12px rgba(37, 99, 235, 0.12);
+}
+.nn-scene-card[data-nn-scene-open='1'] > .nn-scene-header {
+  background: rgba(37, 99, 235, 0.06);
 }
 .nn-scene-title-group {
   display: flex;
@@ -1126,4 +1157,161 @@
   .nn-hierarchy-card > summary {
     padding: 12px;
   }
+}
+
+/* ── Cascade matrix (Parameters) ────────────────────────────────── */
+/* One row per field, one column per level the engine resolves. The winning cell is the only
+   cell with a value; a losing declaration is a marker, never a second value. */
+.nn-cascade-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 20px;
+  min-width: 0;
+}
+.nn-cascade-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nn-cascade-summary {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.nn-cascade-position {
+  font-size: 12.5px;
+  opacity: 0.8;
+  margin: 0 0 4px;
+}
+/* A matrix is wide, never full width: five to eight level columns plus the field name is
+   already more than a column of the production workspace holds comfortably, so it scrolls
+   inside its own box instead of squeezing every cell to a few characters. */
+.nn-cascade-matrix {
+  overflow-x: auto;
+}
+.nn-cascade-table {
+  width: auto;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  table-layout: auto;
+}
+.nn-cascade-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--nn-surface, #fff);
+  text-align: left;
+  vertical-align: bottom;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.45);
+  font-weight: 600;
+}
+.nn-cascade-table th:first-child,
+.nn-cascade-table td:first-child {
+  width: 200px;
+  min-width: 200px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--nn-surface, #fff);
+}
+.nn-cascade-table thead th:first-child {
+  z-index: 3;
+}
+.nn-cascade-level-name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.nn-cascade-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  vertical-align: top;
+}
+.nn-cascade-field-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.nn-cascade-field-scope {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.nn-cascade-cell {
+  padding: 6px 10px;
+  min-width: 96px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  border-left: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.nn-cascade-cell.is-winner {
+  background: rgba(37, 99, 235, 0.07);
+  font-weight: 600;
+}
+.nn-cascade-value {
+  display: block;
+}
+.nn-cascade-set {
+  opacity: 0.45;
+  font-size: 11.5px;
+}
+.nn-cascade-table tr[data-nn-cascade-unset] th,
+.nn-cascade-table tr[data-nn-cascade-unset] td {
+  opacity: 0.55;
+}
+.nn-cascade-matrix[data-nn-cascade-only-set='1'] tr[data-nn-cascade-unset] {
+  display: none;
+}
+.nn-domain-settings-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+/* ── Series review ────────────────────────────────────── */
+.nn-series-status,
+.nn-series-gate {
+  margin-left: 6px;
+}
+.nn-series-gate-open {
+  border-color: rgba(234, 88, 12, 0.5);
+}
+.nn-series-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.nn-series-review-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+.nn-series-review-text {
+  flex: 1;
+  min-width: 0;
+}
+.nn-series-episode-open {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(148, 163, 184, 0.6);
+}
+.nn-series-episode-open:hover,
+.nn-series-episode-open:focus-visible {
+  text-decoration-color: currentColor;
 }

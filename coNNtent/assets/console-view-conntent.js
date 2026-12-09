@@ -111,6 +111,152 @@ registerView({
       return box
     }
 
+    // How each cascade node reads in the matrix. A Preset node keeps the level it mentions
+    // and the Preset's own name, because "series:preset:Studio Warm" is the fact a reviewer
+    // needs: a Preset declared by the series beat the series' own explicit field.
+    // The one number a series reviewer wants from a row: does this episode wait on a person.
+    function gateSummary(episode) {
+      var states = (episode.gates || []).filter(function (g) { return g.gate !== 'qa' })
+      var open = states.filter(function (g) { return g.state !== 'approved' })
+      return { open: open.length, total: states.length, next: open[0] || null }
+    }
+    function episodeGateBadge(episode) {
+      var summary = gateSummary(episode)
+      if (!summary.total) return badge('no gates', 'nn-series-gate nn-series-gate-none')
+      if (!summary.open) return badge('all approved', 'nn-series-gate nn-series-gate-done')
+      var label = summary.open + ' to review' + (summary.next ? ' · next ' + summary.next.gate + (summary.next.scene ? ' · ' + summary.next.scene : '') : '')
+      return badge(label, 'nn-series-gate nn-series-gate-open')
+    }
+    function seriesStatusBadge(series, episodeCount) {
+      var open = 0
+      ;(series.episodes || []).forEach(function (episode) { open += gateSummary(episode).open })
+      if (!episodeCount) return badge('empty', 'nn-series-status')
+      return open ? badge(open + ' review item' + (open === 1 ? '' : 's'), 'nn-series-status nn-series-status-open') : badge('reviewed', 'nn-series-status')
+    }
+
+    var LEVEL_LABEL = {
+      layer: 'Layer',
+      scene: 'Scene',
+      video: 'Episode',
+      kind: 'Scene Kind',
+      series: 'Series',
+      domain: 'Domain',
+      blueprint: 'Blueprint',
+    }
+    function levelLabel(id) {
+      var parts = String(id || '').split(':')
+      if (parts[1] === 'preset') return (LEVEL_LABEL[parts[0]] || parts[0]) + ' Preset · ' + parts.slice(2).join(':')
+      if (parts[1] === 'character') return (LEVEL_LABEL[parts[0]] || parts[0]) + ' Character · ' + parts.slice(2).join(':')
+      return LEVEL_LABEL[parts[0]] || parts[0]
+    }
+
+    // One value, in the shortest shape that is unambiguous. Arrays join with a middot so a
+    // cell stays one line; objects fall back to their entry list.
+    function formatValue(value) {
+      if (value === null || value === undefined || value === '') return '—'
+      if (Array.isArray(value)) return value.length ? value.map(formatValue).join(' · ') : '[]'
+      if (typeof value === 'object') {
+        var parts = Object.keys(value).map(function (key) { return key + '=' + formatValue(value[key]) })
+        return parts.length ? parts.join(', ') : '{}'
+      }
+      return String(value)
+    }
+
+    // The cascade matrix. Columns are the engine's scope nodes, nearest first; a row is one
+    // field. The winning cell carries the value, a losing declaration reads "(set)" and an
+    // undeclared level is blank: that is what makes an override legible at a glance.
+    function renderCascadeMatrix(matrix, options) {
+      var opts = options || {}
+      var box = el('div', 'nn-cascade-matrix')
+      box.setAttribute('data-nn-cascade-matrix', opts.position || '')
+      var columns = (matrix && matrix.c) || []
+      if (!columns.length) {
+        box.appendChild(el('p', 'empty-state', 'No cascade levels apply at this position.'))
+        return box
+      }
+      var fields = (matrix && matrix.f) || []
+      var levels = (matrix && matrix.levels) || {}
+      var setNames = {}
+      ;((matrix && matrix.set) || []).forEach(function (name) { setNames[name] = true })
+      // The winning cell's value is the one `fields` already carries at this position: the
+      // matrix names the level, the payload never repeats the value once per field and level.
+      var values = (opts.values && typeof opts.values === 'object') ? opts.values : {}
+      function declaredValue(name) {
+        var entry = values[name]
+        return entry ? entry.value : undefined
+      }
+      var onlySet = false
+      var table = el('table', 'nn-cascade-table')
+      var thead = el('thead')
+      var headRow = el('tr')
+      var fieldHead = el('th')
+      fieldHead.textContent = 'Field'
+      fieldHead.scope = 'col'
+      headRow.appendChild(fieldHead)
+      var labels = (matrix && matrix.labels) || []
+      columns.forEach(function (id, index) {
+        var th = el('th', 'nn-cascade-level')
+        th.setAttribute('data-nn-cascade-level', id)
+        th.scope = 'col'
+        th.appendChild(el('span', 'nn-cascade-level-name', labels[index] || levelLabel(id)))
+        th.title = id
+        headRow.appendChild(th)
+      })
+      thead.appendChild(headRow)
+      table.appendChild(thead)
+      var tbody = el('tbody')
+      fields.forEach(function (name) {
+        var isSet = Boolean(setNames[name])
+        var tr = el('tr')
+        tr.setAttribute('data-nn-cascade-field', name)
+        if (!isSet) tr.setAttribute('data-nn-cascade-unset', '')
+        var nameCell = el('th', 'nn-cascade-field')
+        nameCell.scope = 'row'
+        var nameLabel = el('span', 'nn-cascade-field-name', name)
+        // The name reaches the value column: a matrix is WIDE::wide, not full width.
+        nameLabel.title = name
+        nameCell.appendChild(nameLabel)
+        tr.appendChild(nameCell)
+        // Every level that declares the field is marked; the one that wins also carries the
+        // value, so an override reads as "this lost to that" instead of two competing values.
+        columns.forEach(function (id) {
+          var state = Number(levels[id]) || 0
+          var td = el('td', 'nn-cascade-cell')
+          td.setAttribute('data-nn-cascade-cell', id)
+          if (state === 2) {
+            td.classList.add('is-winner')
+            td.appendChild(el('span', 'nn-cascade-value', declaredValue(name)))
+          } else if (state === 1) {
+            td.classList.add('is-set')
+            td.appendChild(el('span', 'nn-cascade-set', '(set)'))
+            td.title = name + ' is also declared at this level and lost to the nearest one'
+          } else {
+            td.appendChild(el('span', 'nn-cascade-none', ''))
+          }
+          tr.appendChild(td)
+        })
+        tbody.appendChild(tr)
+      })
+      table.appendChild(tbody)
+      box.appendChild(table)
+
+      var controls = el('div', 'nn-cascade-controls')
+      var toggle = el('button', 'btn btn-xs btn-outline', 'Only fields set somewhere')
+      toggle.type = 'button'
+      toggle.setAttribute('aria-pressed', 'false')
+      toggle.setAttribute('data-nn-cascade-only-set', '')
+      toggle.addEventListener('click', function () {
+        onlySet = !onlySet
+        toggle.setAttribute('aria-pressed', String(onlySet))
+        toggle.textContent = onlySet ? 'Show every field' : 'Only fields set somewhere'
+        box.setAttribute('data-nn-cascade-only-set', onlySet ? '1' : '0')
+      })
+      controls.appendChild(toggle)
+      controls.appendChild(el('span', 'nn-cascade-summary', (matrix.set || []).length + ' of ' + fields.length + ' fields resolve to a value'))
+      box.insertBefore(controls, box.firstChild)
+      return box
+    }
+
     function labelled(title) {
       var box = el('div', 'nn-form-section')
       box.appendChild(el('span', 'nn-section-label', title))
@@ -540,6 +686,41 @@ registerView({
     var catalog = labelled('Catalog and voices')
     catalog.appendChild(el('p', 'empty-state', 'Catalog prices and registered voices are in the Catalog tab.'))
     domain.appendChild(catalog)
+    // Every setting the domain (and each series) declares for the episodes it holds. This is
+    // the level an episode inherits first, so it belongs here rather than inside an episode.
+    var domainFields = (data.config && data.config.fields) || []
+    var domainSettings = labelled('Domain and series settings')
+    domainSettings.setAttribute('data-nn-domain-settings', '')
+    if (!domainFields.length) {
+      domainSettings.appendChild(el('p', 'empty-state', 'No settings are declared at the domain or series level: every episode starts from the blueprint defaults.'))
+    } else {
+      var settingsTable = el('table', 'nn-cascade-table nn-domain-settings-table')
+      var thead = el('thead')
+      var headRow = el('tr')
+      ;['Setting', 'Value', 'Declared by', 'Cascade'].forEach(function (label) {
+        var th = el('th')
+        th.textContent = label
+        th.scope = 'col'
+        headRow.appendChild(th)
+      })
+      thead.appendChild(headRow)
+      settingsTable.appendChild(thead)
+      var tbody = el('tbody')
+      domainFields.forEach(function (entry) {
+        var tr = el('tr')
+        tr.setAttribute('data-nn-domain-field', entry.name)
+        var nameCell = el('th', null, entry.name)
+        nameCell.scope = 'row'
+        tr.appendChild(nameCell)
+        tr.appendChild(el('td', 'nn-cascade-value', formatValue(entry.value)))
+        tr.appendChild(el('td', null, entry.series))
+        tr.appendChild(el('td', null, entry.cascading ? 'yes' : 'no'))
+        tbody.appendChild(tr)
+      })
+      settingsTable.appendChild(tbody)
+      domainSettings.appendChild(settingsTable)
+    }
+    domain.appendChild(domainSettings)
     root.appendChild(domain)
 
     // 3. Series.
@@ -550,13 +731,32 @@ registerView({
       var head = el('div', 'nn-episode-head')
       head.appendChild(el('h2', null, series.title))
       head.appendChild(badge(series.episodes.length + ' episode' + (series.episodes.length === 1 ? '' : 's')))
+      head.appendChild(seriesStatusBadge(series, (series.episodes || []).length))
+      var openBtn = el('button', 'btn btn-sm btn-outline', 'Review series')
+      openBtn.type = 'button'
+      openBtn.setAttribute('data-nn-open-series', series.slug)
+      openBtn.addEventListener('click', function () { openSeries(series) })
+      head.appendChild(openBtn)
       card.appendChild(head)
       var board = el('ul', 'nn-series-board')
       series.episodes.forEach(function (episode) {
         var row = el('li', 'nn-series-episode')
         row.setAttribute('data-nn-episode', episode.slug)
-        row.appendChild(el('span', 'nn-episode-title', episode.title))
+        var openRow = el('button', 'nn-series-episode-open', episode.title)
+        openRow.type = 'button'
+        openRow.setAttribute('data-nn-open-episode', episode.slug)
+        // Resolved on click, not now: the episode cards are built after the series board
+        // (episodeCards is still empty at this point in the mount).
+        openRow.addEventListener('click', function () {
+          var item = episodeCards.filter(function (entry) {
+            return entry.series.slug === series.slug && entry.episode.slug === episode.slug
+          })[0]
+          if (item) openEpisode(item, 'Overview')
+          else showMessage('Episode not ready', episode.title + ' is listed for the series but not part of the console export. Re-export the console.')
+        })
+        row.appendChild(openRow)
         row.appendChild(badge(episode.status || 'idea', 'nn-episode-status'))
+        row.appendChild(episodeGateBadge(episode))
         board.appendChild(row)
       })
       card.appendChild(board)
@@ -646,18 +846,21 @@ registerView({
                 : 'Approving the budget authorises the episode plan.'
           actions.appendChild(info)
           if (openScenes.length > 0) {
-            var approveAll = el('button', 'nn-btn nn-approve-gate', 'Approve ' + currentGate + ' for ' + openScenes.length + ' scene' + (openScenes.length === 1 ? '' : 's'))
+            // A bulk verdict signs the gate named in the strip, not whichever gate the card
+          // happens to show: in the Dashboard layout several episodes share this strip.
+          var approveAll = el('button', 'nn-btn nn-approve-gate', 'Approve ' + currentGate + ' for ' + openScenes.length + ' scene' + (openScenes.length === 1 ? '' : 's'))
+          approveAll.setAttribute('data-nn-approve-episode', episode.slug)
             approveAll.type = 'button'
             approveAll.setAttribute('data-nn-approve-gate', currentGate)
             approveAll.addEventListener('click', function () {
               var blocked = []
               openScenes.forEach(function (scene) {
-                if (verdictBlocked(episode, scene, currentGate)) {
+                if (verdictBlocked(episode, scene, gate)) {
                   blocked.push(scene.slug)
                   return
                 }
-                if (proposeVerdict(episode, scene, currentGate, 'approved')) {
-                  markApproved(episode, scene.slug, currentGate)
+                if (proposeVerdict(episode, scene, gate, 'approved')) {
+                  markApproved(episode, scene.slug, gate)
                 }
               })
               if (blocked.length > 0) editFirstMessage(blocked)
@@ -723,7 +926,10 @@ registerView({
           sceneHead.appendChild(pill)
           if (scene.scriptHash) sceneHead.appendChild(badge('script ' + scene.scriptHash.slice(0, 8), 'nn-src-badge'))
           if (scene.previewHash) sceneHead.appendChild(badge('preview ' + scene.previewHash.slice(0, 8), 'nn-src-badge'))
-          sceneHead.appendChild(el('span', 'nn-chevron', '⌄'))
+          var chevron = el('span', 'nn-chevron', '›')
+          chevron.setAttribute('aria-hidden', 'true')
+          chevron.setAttribute('data-nn-scene-chevron', '')
+          sceneHead.appendChild(chevron)
           sceneCard.appendChild(sceneHead)
 
           var sceneBody = el('div', 'nn-scene-body')
@@ -736,9 +942,9 @@ registerView({
           var scenePanels = {}
           var sceneTabs = {}
           ;[
-            { key: 'content', label: 'Content' },
-            { key: 'settings', label: 'Y' },
-            { key: 'layers', label: 'Layers' },
+            { key: 'content', label: 'Content', hint: 'Narration, media and verdict' },
+            { key: 'settings', label: 'Parameters', hint: 'Settings and the resolved cascade' },
+            { key: 'layers', label: 'Layers', hint: 'Overlays and their settings' },
           ].forEach(function (tab, index) {
             var panel = el('section', 'nn-scene-panel')
             panel.setAttribute('role', 'tabpanel')
@@ -752,6 +958,7 @@ registerView({
             tabButton.setAttribute('role', 'tab')
             tabButton.setAttribute('aria-selected', index === 0 ? 'true' : 'false')
             tabButton.setAttribute('aria-controls', 'nn-scene-' + scene.slug + '-' + tab.key)
+            if (tab.hint) tabButton.title = tab.hint
             panel.id = 'nn-scene-' + scene.slug + '-' + tab.key
             sceneTabs[tab.key] = tabButton
             tabButton.addEventListener('click', function () {
@@ -775,9 +982,18 @@ registerView({
               var otherBody = otherCard && otherCard.querySelector('.nn-scene-body')
               var isSelected = otherCard === sceneCard
               if (otherBody) otherBody.hidden = isSelected ? !shouldOpen : true
-              toggle.setAttribute('aria-expanded', isSelected && shouldOpen ? 'true' : 'false')
+              var openNow = isSelected && shouldOpen
+              toggle.setAttribute('aria-expanded', openNow ? 'true' : 'false')
+              var otherChevron = toggle.querySelector('[data-nn-scene-chevron]')
+              if (otherChevron) otherChevron.textContent = openNow ? '⌄' : '›'
+              if (otherCard) otherCard.setAttribute('data-nn-scene-open', openNow ? '1' : '0')
             })
           })
+
+          // A deep link (`showEpisode(..., sceneSlug)`) opens the scene it names, and only it.
+          sceneCard.openScene = function () {
+            if (sceneBody.hidden) sceneHead.click()
+          }
 
           // Media: a thumbnail that opens the console lightbox with the full image or a
           // playable video. Reuses nn-visual-card/nn-visual-thumb/nn-visual-details and
@@ -864,6 +1080,16 @@ registerView({
           sceneSettings.appendChild(renderSettings(scene, 'Scene', episode))
           if (scene.editable === false) sceneSettings.appendChild(el('p', 'text-xs text-base-content/60', 'Generated scene. Change its Scene Kind in the series configuration.'))
           scenePanels.settings.appendChild(sceneSettings)
+          // Every parameter this scene renders with, and which level supplies it. The Scene
+          // Kind is shown apart from the values: it is a label, not a cascade fact.
+          var paramsSection = labelled('Parameters')
+          if (scene.kind) {
+            var kindLine = el('p', 'nn-cascade-position', 'Scene Kind · ' + scene.kind)
+            kindLine.setAttribute('data-nn-cascade-kind', scene.kind)
+            paramsSection.appendChild(kindLine)
+          }
+          paramsSection.appendChild(renderCascadeMatrix(scene.cascade, { position: 'scene', values: scene.fields }))
+          scenePanels.settings.appendChild(paramsSection)
 
           // Verdict: only for the current gate, and only while it is not approved.
           var verdictBox = el('div', 'nn-form-section nn-verdict-box')
@@ -926,6 +1152,17 @@ registerView({
         configBox.setAttribute('data-nn-subsection', 'config')
         configBox.appendChild(renderSettings(episode, 'Video', episode))
         body.appendChild(configBox)
+
+        // Every parameter this episode renders with, level by level. The same matrix as a
+        // scene, at the episode position: what each scene inherits before its own overrides.
+        var episodeParams = labelled('Parameters')
+        episodeParams.hidden = true
+        episodeParams.setAttribute('data-nn-subsection', 'params')
+        episodeParams.appendChild(el('p', 'text-xs text-base-content/60', 'Each scene starts from these values; its own Scene Kind, scene and layer settings can override any of them. Use Parameters inside a scene to see its resolved matrix.'))
+        // The export keeps the episode position once, on the first scene (payload budget).
+        var episodeCascade = (episode.scenes || []).map(function (scene) { return scene.episodeCascade }).filter(Boolean)[0] || episode.cascade || null
+        episodeParams.appendChild(renderCascadeMatrix(episodeCascade, { position: 'episode', values: episode.fields }))
+        body.appendChild(episodeParams)
 
         var status = labelled('Status')
         status.setAttribute('data-nn-subsection', 'status')
@@ -1018,26 +1255,51 @@ registerView({
     episodeList.appendChild(rows)
     var deliveryPage = el('section', 'nn-conntent-section')
     deliveryPage.appendChild(el('h2', null, 'Deliveries'))
+    // Reviewing a series: every episode at once, with what each one still needs and where the
+    // series' own settings come from. One series at a time; the Episodes page stays the list.
+    var seriesPage = el('section', 'nn-conntent-section')
+    seriesPage.setAttribute('data-nn-series-page', '')
     var heading = el('div', 'nn-conntent-section')
+    heading.setAttribute('data-nn-episode-heading', '')
     var activePage = 'Home'
     var activeEpisode = null
+    var activeSeries = null
     var activeTab = 'Overview'
-    var navButtons = {}
-    function button(text, action, primary) {
-      var b = el('button', 'btn btn-sm' + (primary ? ' btn-primary' : ' btn-outline'), text)
-      b.type = 'button'
-      b.addEventListener('click', action)
-      return b
-    }
-    function showEpisode(item, tab, sceneSlug) {
+    // Opening one thing closes the other: an episode and a series card never both claim the
+    // right-hand pane, so `Back to Episodes` and the series breadcrumb stay truthful.
+    function openEpisode(item, tab, sceneSlug) {
+      activeSeries = null
       activeEpisode = item
       activeTab = tab || 'Overview'
       activePage = 'Episode'
       display()
-      if (sceneSlug) {
-        var scene = Array.prototype.find.call(item.node.querySelectorAll('[data-nn-scene]'), function (node) { return node.getAttribute('data-nn-scene') === sceneSlug })
-        if (scene) scene.scrollIntoView({ block: 'nearest' })
-      }
+      if (sceneSlug) focusScene(item, sceneSlug)
+    }
+    function openSeries(series) {
+      activeEpisode = null
+      activeSeries = series
+      activePage = 'Series'
+      display()
+    }
+    function focusScene(item, sceneSlug) {
+      var scene = Array.prototype.find.call(item.node.querySelectorAll('[data-nn-scene]'), function (node) { return node.getAttribute('data-nn-scene') === sceneSlug })
+      if (!scene) return
+      if (typeof scene.openScene === 'function') scene.openScene()
+      if (typeof scene.scrollIntoView === 'function') scene.scrollIntoView({ block: 'nearest' })
+    }
+    var navButtons = {}
+    // The episode tabs, in reading order: what it is, the script and its review, the
+    // parameters it will render with, then the settings that feed those parameters.
+    var EPISODE_TABS = ['Overview', 'Script & review', 'Parameters', 'Configuration', 'Deliveries']
+    function button(text, action, primary) {
+      var b = el('button', 'btn btn-sm' + (primary ? ' btn-primary' : ' btn-outline'), text)
+      b.type = 'button'
+      b.setAttribute('data-nn-pipeline-action', '')
+      b.addEventListener('click', action)
+      return b
+    }
+    function showEpisode(item, tab, sceneSlug) {
+      openEpisode(item, tab, sceneSlug)
     }
     function episodeRow(item, target) {
       var row = el('article', 'nn-pipeline-row')
@@ -1048,6 +1310,7 @@ registerView({
         model: item.episode.knowledgeId, id: item.episode.slug, label: item.episode.title,
         concept: 'Video',
       }, { doc: doc }) : el('span', null, item.episode.title))
+      text.appendChild(badge(item.episode.status || 'idea'))
       text.appendChild(title)
       text.appendChild(badge(item.episode.status || 'idea'))
       row.appendChild(text)
@@ -1126,8 +1389,7 @@ registerView({
     })
     root.insertBefore(navigation, root.firstChild)
     root.appendChild(workspace)
-    ;[home, episodeList, deliveryPage, changesPage, heading, domain, episodeSection].forEach(function (node) { workspace.appendChild(node) })
-    seriesSection.hidden = true
+    ;[home, episodeList, seriesPage, deliveryPage, changesPage, heading, domain, episodeSection].forEach(function (node) { workspace.appendChild(node) })
     // Move the existing episode cards between layouts; editors and drafts stay shared.
     var layout = 'Dashboard'
     var layoutTabs = el('div', 'nn-pipeline-layout-tabs flex gap-2')
@@ -1166,7 +1428,7 @@ registerView({
         var tabs = el('div', 'flex gap-2 flex-wrap my-4')
         item.hierarchyTab = 'Script & review'
         item.hierarchyButtons = {}
-        ;['Overview', 'Script & review', 'Configuration', 'Deliveries'].forEach(function (name) {
+        EPISODE_TABS.forEach(function (name) {
           var tab = button(name, function () { item.hierarchyTab = name; display() })
           item.hierarchyButtons[name] = tab
           tabs.appendChild(tab)
@@ -1184,6 +1446,66 @@ registerView({
       hierarchy.appendChild(branch)
     })
     if (!data.series.length) hierarchy.appendChild(el('p', 'empty-state', 'No series yet.'))
+    function renderSeriesPage() {
+      seriesPage.textContent = ''
+      if (!activeSeries) return
+      var series = activeSeries
+      var episodes = episodeCards.filter(function (item) { return item.series.slug === series.slug })
+      seriesPage.appendChild(button('← All series', function () { activePage = 'Episodes'; activeSeries = null; display() }))
+      var head = el('div', 'nn-series-review-head')
+      head.appendChild(el('h2', null, series.title))
+      head.appendChild(seriesStatusBadge(series, (series.episodes || []).length))
+      seriesPage.appendChild(head)
+      var items = episodes.map(function (item) { return gateSummary(item.episode) })
+      var openTotal = items.reduce(function (sum, summary) { return sum + summary.open }, 0)
+      var metrics = el('div', 'nn-params-grid')
+      metrics.appendChild(param('Episodes', String(episodes.length)))
+      metrics.appendChild(param('Reviews waiting', String(openTotal)))
+      metrics.appendChild(param('Delivered', String(episodes.filter(function (item) { return (item.episode.deliveries || []).length > 0 }).length)))
+      seriesPage.appendChild(metrics)
+      var listBox = labelled('Episodes')
+      if (!episodes.length) listBox.appendChild(el('p', 'empty-state', 'This series has no episodes yet.'))
+      episodes.forEach(function (item) {
+        var summary = gateSummary(item.episode)
+        var row = el('div', 'nn-series-review-row')
+        row.setAttribute('data-nn-series-review-episode', item.episode.slug)
+        var text = el('div', 'nn-series-review-text')
+        text.appendChild(el('strong', null, item.episode.title))
+        text.appendChild(el('div', 'text-xs text-base-content/60', item.episode.status || 'idea' + ' · ' + (item.episode.scenes || []).length + ' scenes'))
+        row.appendChild(text)
+        row.appendChild(episodeGateBadge(item.episode))
+        var reviewBtn = button(summary.open ? 'Review' : 'Open', function () {
+          openEpisode(item, summary.open ? 'Script & review' : 'Overview', summary.next ? summary.next.scene : undefined)
+        }, Boolean(summary.open))
+        reviewBtn.setAttribute('data-nn-series-review-open', item.episode.slug)
+        row.appendChild(reviewBtn)
+        listBox.appendChild(row)
+      })
+      seriesPage.appendChild(listBox)
+      var settings = labelled('Settings this series declares')
+      settings.setAttribute('data-nn-series-settings', '')
+      var declarations = ((data.config && data.config.fields) || []).filter(function (entry) { return entry.series === series.slug })
+      if (!declarations.length) {
+        settings.appendChild(el('p', 'empty-state', 'This series declares no settings of its own: its episodes inherit from the domain.'))
+      } else {
+        var table = el('table', 'nn-cascade-table nn-domain-settings-table')
+        var tbody = el('tbody')
+        declarations.forEach(function (entry) {
+          var tr = el('tr')
+          tr.setAttribute('data-nn-series-field', entry.name)
+          var nameCell = el('th', null, entry.name)
+          nameCell.scope = 'row'
+          tr.appendChild(nameCell)
+          tr.appendChild(el('td', 'nn-cascade-value', formatValue(entry.value)))
+          tr.appendChild(el('td', null, entry.cascading ? 'cascade' : 'record'))
+          tbody.appendChild(tr)
+        })
+        table.appendChild(tbody)
+        settings.appendChild(table)
+      }
+      seriesPage.appendChild(settings)
+    }
+
     function display() {
       var isHierarchy = layout === 'Hierarchy'
       navigation.hidden = workspace.hidden = !isHierarchy ? false : true
@@ -1191,6 +1513,15 @@ registerView({
       Object.keys(layoutButtons).forEach(function (name) { layoutButtons[name].setAttribute('aria-selected', String(layout === name)) })
       home.hidden = activePage !== 'Home'
       episodeList.hidden = activePage !== 'Episodes'
+      // The series board lives inside the Episodes page: the console shell re-homes a
+      // section named `series` at export time, and a page needs to own its own content.
+      // It stays out of the way of the episode list it sits next to.
+      if (seriesSection.parentNode !== episodeList) episodeList.insertBefore(seriesSection, filters)
+      seriesSection.removeAttribute('data-nn-section')
+      seriesSection.setAttribute('data-nn-series-board', '')
+      seriesSection.hidden = false
+      if (activePage === 'Series') renderSeriesPage()
+      seriesPage.hidden = activePage !== 'Series'
       deliveryPage.hidden = activePage !== 'Deliveries'
       changesPage.hidden = activePage !== 'Changes'
       domain.hidden = activePage !== 'Configuration'
@@ -1199,9 +1530,12 @@ registerView({
       heading.textContent = ''
       if (activePage === 'Episode' && activeEpisode) {
         heading.appendChild(button('← All episodes', function () { activePage = 'Episodes'; display() }))
+        var seriesLink = button(activeEpisode.series.title + ' →', function () { openSeries(activeEpisode.series) })
+        seriesLink.setAttribute('data-nn-episode-series-link', activeEpisode.series.slug)
+        heading.appendChild(seriesLink)
         heading.appendChild(el('p', 'text-sm text-base-content/60 my-2', activeEpisode.series.title))
         var tabs = el('div', 'flex gap-2 flex-wrap my-4')
-        ;['Overview', 'Script & review', 'Configuration', 'Deliveries'].forEach(function (name) {
+        EPISODE_TABS.forEach(function (name) {
           var b = button(name, function () { activeTab = name; display() }, name === activeTab)
           b.setAttribute('aria-pressed', String(name === activeTab))
           tabs.appendChild(b)
@@ -1216,7 +1550,12 @@ registerView({
         Object.keys(item.hierarchyButtons).forEach(function (name) { item.hierarchyButtons[name].setAttribute('aria-pressed', String(item.hierarchyTab === name)) })
         Array.prototype.forEach.call(item.node.querySelectorAll('.nn-conntent-body > [data-nn-subsection]'), function (section) {
           var id = section.getAttribute('data-nn-subsection')
-          section.hidden = selectedTab === 'Overview' ? ['review', 'status'].indexOf(id) === -1 : selectedTab === 'Script & review' ? ['review', 'script'].indexOf(id) === -1 : selectedTab === 'Configuration' ? id !== 'config' : id !== 'deliveries'
+          section.hidden =
+            selectedTab === 'Overview' ? ['review', 'status'].indexOf(id) === -1
+            : selectedTab === 'Script & review' ? ['review', 'script'].indexOf(id) === -1
+            : selectedTab === 'Parameters' ? id !== 'params'
+            : selectedTab === 'Configuration' ? id !== 'config'
+            : id !== 'deliveries'
         })
         if (item.node.hidden) Array.prototype.forEach.call(item.node.querySelectorAll('audio,video'), function (media) { media.pause() })
       })

@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
-blueprint_version: "V_0-37-8"
 slots:
   - { name: episode, kind: value, required: false, type: string, label: Episode, description: "The episode Produce an Episode runs on, for example series/<s>/episodes/<slug>." }
 title: "Produce an Episode"
@@ -17,10 +16,11 @@ slug:: produce-an-episode
 short_name:: Produce an episode
 summary:: The procedure that runs the pipeline through its gates to a delivered episode.
 level:: episode
+inputs_required:: @sealed-scene-draft
 outputs_expected:: @delivered-episode
 Covers one episode from a sealed scene draft to a delivered episode, through every gate
 `review_gates` declares. It does not cover the draft itself, and it approves no gate: every
-approval is performed by a person. It starts when a sealed scene draft exists, or a content
+approval is performed by a person. It starts when `sealed-scene-draft` is validated, or a content
 change re-opened an episode, and the declared gates are open.
 
 ### NN Work: Run produce to the script gate
@@ -71,12 +71,16 @@ step_type:: decision
 executor:: human
 decision:: `approved` or `needs-change` with a reason for every scene
 scope:: internal
-Approve a scene whose narration and Kind read as intended. Send it back with a reason when a
-change is needed. The verdict is a `review_gate` changeset carrying the scene's `reviewed_hash`.
-Approval happens in the console or by replying OK, never by an agent (never forge
-`author_kind: human` or `origin: console`). A verdict signs the scene on disk. A scene with a
-pending edit in the same draft therefore offers no verdict. Apply the edit first, reopen the
-console, then approve.
+Only runs when `script` is in `review_gates`. Approve a scene whose narration and Kind read as
+intended. Send it back with a reason when a change is needed. The verdict is a `review_gate`
+changeset carrying the scene's `reviewed_hash`. When `chat` is in `review_origins` (the default),
+the person can confirm directly in the conversation (and the agent records a delegated changeset
+with `author_kind: human`, `origin: chat`, `reviewer: chat:<name>` and the exact `reviewed_hash`
+from `produce`) or approve in the console; when `review_origins` is `[console]`, approval happens
+only via a sealed console export. Never forge `origin: console`, never invent a hash, and never
+record a verdict without the person's explicit confirmation. A verdict signs the scene on disk. A
+scene with a pending edit in the same draft therefore offers no verdict. Apply the edit first,
+reopen the console or rerun `--dry-run`, then approve.
 
 ### NN Work: Run produce to the preview gate
 slug:: run-produce-to-the-preview-gate
@@ -112,7 +116,9 @@ executor:: human
 decision:: approve the `preview` gate (each scene slice hash) or the `budget` gate (`plan_hash`) that `produce` lists
 scope:: internal
 With `preview` on, the preview approval authorizes the avatar spend and no second approval is
-asked. A `budget` gate appears only when the plan exceeds `budget` (USD).
+asked. With `review_gates:: []` (the default), a `budget` gate still appears whenever the plan
+exceeds `budget` (USD). When `chat` is in `review_origins` (the default), either gate can be
+confirmed in the conversation (`origin: chat`, `reviewer: chat:<name>`) or in the console.
 
 ### NN Work: Run produce to delivered
 slug:: run-produce-to-delivered
@@ -142,17 +148,29 @@ delivered episode changes, the first changed gate re-opens for the affected scen
 stops there again.
 
 A gate absent from `review_gates` is skipped, and the stages around it still run in order.
-With `review_gates:: []` and a plan within `budget`, the run reaches `delivered` with no human step.
-Every gate approval is a `review_gate` changeset performed by a person: an agent never approves,
-never forges `author_kind: human` / `origin: console`, and never invents a hash.
+The blueprint defaults to `review_gates:: []` and `review_origins:: [console, chat]`: with
+`review_gates:: []` and a plan within `budget`, the run reaches `delivered` with no human step
+and no console visit. Every gate approval is a `review_gate` changeset authorized by a person:
+an agent never self-approves, never forges `origin: console` or `console_seal`, and never invents
+a hash. When `chat` is in `review_origins` and the person explicitly confirms a gate in the
+conversation, the agent may record that delegated verdict (`author_kind: human`, `origin: chat`,
+`reviewer: chat:<name>`) with the exact hashes reported by `produce` and apply it via
+`apply_change` (or let the next `produce` run apply it).
 
-The agent never writes a `review_gate` change and never says a gate passed unless `produce`
-printed `<gate> gate: approved` in this run. On an `open`, `needs-change` or `reopened` gate,
-print each scene's `cause` as `produce` printed it, give the console deep link, and stop. A
-blocked turn opens with one question that offers the unblocking options; it does not repeat
-the explanation.
+The agent never writes an unconfirmed `review_gate` change and never says a gate passed unless
+`produce` printed `<gate> gate: approved` in this run. On an `open`, `needs-change` or `reopened`
+gate, print each scene's `cause` as `produce` printed it, give the console deep link (plus the
+chat confirmation option when `chat` is in `review_origins`), and stop. A blocked turn opens with
+one question that offers the unblocking options; it does not repeat the explanation.
 
 # NN Artifact
 
 ## NN Artifact: Delivered Episode
 slug:: delivered-episode
+kind:: file
+at:: series/<s>/episodes/<slug>/deliveries/v<N>/
+verify:: file:series/*/episodes/*/deliveries/v*/
+One delivered version of the episode: the rendered output of every entry in `output_formats`,
+the thumbnails and the description, written under `deliveries/v<N>/` once QA passed. The
+`Video` element carries `delivered_version` and `status:: delivered` for it.
+
