@@ -25,10 +25,11 @@ export const DEFAULT_REVIEWER = 'reviewer';
 
 /**
  * Which origins may carry a `review_gate` verdict is the domaiNN's `review_origins` policy
- * (default `[console]`), and the engine's `apply_change` enforces it when it applies the
- * verdict: a console verdict must carry a valid console seal, any other origin must be
- * listed and signed `<origin>:<name>`. This skill only reads verdicts that were applied,
- * so it checks the shape the engine guarantees instead of a hard-coded origin list.
+ * (blueprint default `[console, chat]`; nn-core fallback `[console]` when undeclared), and
+ * the engine's `apply_change` enforces it when it applies the verdict: a console verdict
+ * must carry a valid console seal, any other origin must be listed and signed
+ * `<origin>:<name>`. This skill only reads verdicts that were applied, so it checks the
+ * shape the engine guarantees instead of a hard-coded origin list.
  */
 
 /** The human name behind a reviewer: `chat:Ana` → `Ana`, `Ana` (console) → `Ana`. */

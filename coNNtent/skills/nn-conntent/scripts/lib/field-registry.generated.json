@@ -1005,7 +1005,7 @@
       ],
       "multiple": true,
       "cascade": true,
-      "description": "The gates that stop the run before spend, in order. Defaults to `[script, preview]`. Replaces the retired single script-review flag."
+      "description": "The gates that stop the run before spend, in order. Defaults to `[]` (no mandatory script or preview gate; the budget guard still applies). Override at domain, Series or Video level (for example `[script, preview]`) to require sign-off before synthesis or avatar spend. Replaces the retired single script-review flag."
     },
     "review_origins": {
       "concepts": [
@@ -1026,7 +1026,7 @@
       ],
       "multiple": true,
       "cascade": true,
-      "description": "The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console]`: only a sealed console export opens a gate. Adding `chat` lets the user confirm a gate in the conversation; the agent then writes the verdict with `author_kind: human`, `origin: chat` and `reviewer: chat:<name>`, carrying the `reviewed_hash` the user reviewed. A chat verdict carries no console seal, so it rests on the user's word."
+      "description": "The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console, chat]`: a verdict may come from a sealed console export or from a person's confirmation in the conversation (`author_kind: human`, `origin: chat`, `reviewer: chat:<name>`, carrying the `reviewed_hash` they reviewed). Set `[console]` at domain, Series or Video level to require a sealed console export. A chat verdict carries no console seal, so it rests on the user's word."
     },
     "role": {
       "concepts": [

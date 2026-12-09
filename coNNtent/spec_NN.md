@@ -3,13 +3,19 @@ spec_version: "V_0-5-0"
 spec_url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/coNNtent/spec_NN.md"
 level: 2
 parent_spec:
-  name: "iNNfo_V_0-7-0"
-  url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-7-0_NN.md"
+  name: "iNNfo_V_0-9-0"
+  url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/iNNfo_V_0-9-0_NN.md"
 blueprint_name: "coNNtent"
-blueprint_version: "V_0-37-8"
+blueprint_version: "V_0-38-0"
 title: "coNNtent App"
 catalog: catalog/model-catalog_coNNtent_NN.md
 procedures:
+  - id: "set-up-the-domain"
+    name: "Set up the Domain"
+    path: "procedures/set_up_the_domain_procedures_NN.md"
+  - id: "define-a-frame"
+    name: "Define a Frame"
+    path: "procedures/define_a_frame_procedures_NN.md"
   - id: "create-a-series"
     name: "Create a Series"
     path: "procedures/create_a_series_procedures_NN.md"
@@ -19,12 +25,21 @@ procedures:
   - id: "define-a-character"
     name: "Define a Character"
     path: "procedures/define_a_character_procedures_NN.md"
-  - id: "draft-scene-visuals"
-    name: "Draft Scene Visuals"
-    path: "procedures/draft_scene_visuals_procedures_NN.md"
+  - id: "plan-an-episode"
+    name: "Plan an Episode"
+    path: "procedures/plan_an_episode_procedures_NN.md"
+  - id: "produce-an-episode"
+    name: "Produce an Episode"
+    path: "procedures/produce_an_episode_procedures_NN.md"
   - id: "produce-video"
     name: "Produce Video"
     path: "procedures/produce_video_procedures_NN.md"
+  - id: "draft-scene-visuals"
+    name: "Draft Scene Visuals"
+    path: "procedures/draft_scene_visuals_procedures_NN.md"
+  - id: "usage"
+    name: "Using the coNNtent Blueprint"
+    path: "procedures/usage_procedures_NN.md"
 relationship_types:
   hierarchy:
     enabled: true
@@ -539,7 +554,7 @@ scope:: video
 type:: select
 multiple:: true
 options:: [script, preview]
-description:: The gates that stop the run before spend, in order. Defaults to `[script, preview]`. Replaces the retired single script-review flag.
+description:: The gates that stop the run before spend, in order. Defaults to `[]` (no mandatory script or preview gate; the budget guard still applies). Override at domain, Series or Video level (for example `[script, preview]`) to require sign-off before synthesis or avatar spend. Replaces the retired single script-review flag.
 
 ## NN Field Definition: review_origins
 concept:: [Video, Series, Video Defaults]
@@ -547,7 +562,7 @@ scope:: video
 type:: select
 multiple:: true
 options:: [console, chat]
-description:: The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console]`: only a sealed console export opens a gate. Adding `chat` lets the user confirm a gate in the conversation; the agent then writes the verdict with `author_kind: human`, `origin: chat` and `reviewer: chat:<name>`, carrying the `reviewed_hash` the user reviewed. A chat verdict carries no console seal, so it rests on the user's word.
+description:: The origins a `review_gate` verdict may come from, read by the engine's `apply_change` at the verdict's target model. Defaults to `[console, chat]`: a verdict may come from a sealed console export or from a person's confirmation in the conversation (`author_kind: human`, `origin: chat`, `reviewer: chat:<name>`, carrying the `reviewed_hash` they reviewed). Set `[console]` at domain, Series or Video level to require a sealed console export. A chat verdict carries no console seal, so it rests on the user's word.
 
 ## NN Field Definition: captions
 concept:: [Video, Series, Video Defaults]
@@ -840,8 +855,13 @@ Review state is derived, never stored. Each verdict is a `review_gate` changeset
 `(scene, gate)` pair and carries that scene's content hash. Editing a scene changes its hash,
 so only that scene's verdict stops counting and only that scene returns to review; every
 other scene keeps its approval. A text fix therefore reopens one scene, not the episode.
-`review_gates:: []` on the Series or Video turns the gates off entirely (autopilot); it is
-not a draft mode, because with it nothing stops before spend except the budget gate.
+The blueprint defaults to `review_gates:: []` (autopilot: no mandatory `script` or `preview`
+pause; nothing stops before spend except the budget guard and hard daily ceiling) and
+`review_origins:: [console, chat]` (any active gate — including an inserted `budget` gate or
+an inconclusive `qa` check — can be confirmed in chat without opening the console). A domain,
+Series or Video can override `review_gates` (for example `[script, preview]`) and
+`review_origins` (for example `[console]`) whenever stricter review or sealed console sign-off
+is wanted.
 
 A verdict counts only when a named human stands behind it. A `console` verdict is the
 human's own save. A `chat` verdict is a delegated approval the agent records on the human's

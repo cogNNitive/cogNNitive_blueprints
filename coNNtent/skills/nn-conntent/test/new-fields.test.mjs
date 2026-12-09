@@ -67,10 +67,11 @@ test('script_review is retired: absent from registry and from the blueprint', ()
   assert.deepEqual(offenders, [], 'no blueprint file may still reference script_review');
 });
 
-test('the shipped defaults carry review_gates and captions and no package voice', () => {
+test('the shipped defaults carry review_gates, review_origins and captions and no package voice', () => {
   const defaultsPath = path.resolve(bpsRoot, 'defaults/video-defaults_coNNtent_NN.md');
   const text = fs.readFileSync(defaultsPath, 'utf8');
-  assert.match(text, /review_gates::\s*\[script, preview\]/, 'defaults declare review_gates [script, preview]');
+  assert.match(text, /review_gates::\s*\[\]/, 'defaults declare review_gates [] (no mandatory content gates)');
+  assert.match(text, /review_origins::\s*\[console, chat\]/, 'defaults declare review_origins [console, chat]');
   assert.match(text, /captions::\s*off/, 'defaults declare captions off');
   assert.match(text, /thumbnail_formats::\s*\[2560x1440, 1080x1920\]/, 'defaults declare thumbnail_formats');
   assert.doesNotMatch(text, /(^|\n)voice::/, 'the package ships no default voice (Q4)');

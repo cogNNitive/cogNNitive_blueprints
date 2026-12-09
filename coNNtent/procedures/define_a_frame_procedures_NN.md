@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
-blueprint_version: "V_0-37-8"
 title: "Define a Frame"
 ---
 
@@ -15,17 +14,19 @@ slug:: define-a-frame
 short_name:: Define a frame
 summary:: The wizard that produces `library/frames/<name>/FRAME.md` at the domaiNN or the series level.
 level:: domaiNN or series
+inputs_required:: @domain-setup-changeset
 outputs_expected:: @frame-folder
 Covers one frame from its starting point to its applied proposal, at the domaiNN or the
-series level. It does not cover layout, which no frame owns. It starts when Set up the Domain
-is applied; a series that ships no frame of its own renders with the package `neutral` frame.
+series level. It does not cover layout, which no frame owns. It starts when
+`domain-setup-changeset` is applied; a series that ships no frame of its own renders with the
+package `neutral` frame.
 
 ### NN Work: Choose the frame level and source
 slug:: choose-the-frame-level-and-source
 next:: @build-the-frame
 step_type:: decision
 executor:: human
-decision:: the level (domaiNN or series) and the starting point — one of the thirteen HyperFrames frame presets, `hyperframes capture <url>`, or scratch
+decision:: the level (domaiNN or series) and the starting point - one of the thirteen HyperFrames frame presets, `hyperframes capture <url>`, or scratch
 scope:: internal
 A series-level frame lives in `series/<s>/library/frames/` and serves that series only. A
 domaiNN-level frame serves every series. Any of the thirteen HyperFrames frame presets is a
@@ -76,3 +77,10 @@ frame only after the change is applied.
 
 ## NN Artifact: Frame Folder
 slug:: frame-folder
+kind:: file
+at:: library/frames/<name>/
+verify:: file:library/frames/*/FRAME.md
+One frame folder: `FRAME.md` with its normative frontmatter (`colors`, `typography`, `spacing`,
+`components`) and its intent prose, plus `caption-skin.html` and `fonts/` when the frame names
+them. At the series level the same folder lives under `series/<s>/library/frames/<name>/`.
+

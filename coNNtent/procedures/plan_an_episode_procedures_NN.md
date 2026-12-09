@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
-blueprint_version: "V_0-37-8"
 title: "Plan an Episode"
 ---
 
@@ -15,10 +14,12 @@ slug:: plan-an-episode
 short_name:: Plan an episode
 summary:: The procedure that turns an idea into a sealed scene draft, reading the active character's prose first.
 level:: episode
+inputs_required:: @series-document
 outputs_expected:: @sealed-scene-draft
 Covers one episode from its idea to a sealed scene draft, after the active character's prose is
-read. It does not cover producing the episode or its spend gates. It starts when a series
-exists, and when the episode is not sealed yet or one scene was sent back with a reason.
+read. It does not cover producing the episode or its spend gates. It starts when
+`series-document` is applied, and when the episode is not sealed yet or one scene was sent back
+with a reason.
 
 ### NN Work: State the idea
 slug:: state-the-idea
@@ -37,11 +38,11 @@ with a consolidated table of smart defaults:
    introduction of at most the hook kind's `max_duration`: it MAY be written even in `literal`
    mode, and it introduces the text rather than summarising it.
 3. **Hook / outro max duration**: explicit maximum duration in seconds for opening hook and closing outro scenes.
-4. **Budget & changeset policy**: maximum episode budget in **USD** and how proposed changesets will be reviewed.
+4. **Budget & changeset policy**: maximum episode budget in **USD**, whether this episode keeps the inherited `review_gates` (default `[]`) and `review_origins` (default `[console, chat]`) or overrides them on the `Video` element (for example `[script, preview]` or `[console]`), and how proposed changesets will be reviewed (OK in chat by default, or in the console).
 
 When the person supplies one or more source URLs (or a feed/index of candidate stories), present
 a **numbered episode selection table** (number, candidate title/topic, source URL, proposed angle,
-recommended default) so the person picks by number in a single reply — never ask ambiguous
+recommended default) so the person picks by number in a single reply - never ask ambiguous
 either/or questions as yes/no prompts. The idea names the subject and the angle, and the series
 supplies the format.
 
@@ -125,3 +126,10 @@ untouched scenes are not reopened.
 
 ## NN Artifact: Sealed Scene Draft
 slug:: sealed-scene-draft
+kind:: element
+at:: the episode document under series/<s>/episodes/<slug>/
+verify:: element:<episode>
+The sealed `proposed` changeset of the episode's Scenes and Layers, one `add_element` each with
+an `evidence::` line per change, approved by a person. It becomes `validated` when the
+changeset is applied and the episode document carries the scenes.
+

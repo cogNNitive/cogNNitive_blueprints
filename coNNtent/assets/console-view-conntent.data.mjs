@@ -1,9 +1,9 @@
-/**
+﻿/**
  * coNNtent/assets/console-view-conntent.data.mjs
  *
  * Export-time facts for the unified `conntent` view (capability conntent-domain-console;
- * design D-C3; tasks 4b.1/4b.2). It calls the engine modules — layout, cascade, gates,
- * review-hash, library — and never re-implements them, so the console shows the same
+ * design D-C3; tasks 4b.1/4b.2). It calls the engine modules â€” layout, cascade, gates,
+ * review-hash, library â€” and never re-implements them, so the console shows the same
  * effective value, source level and hash the engine uses.
  *
  * The exporter calls `collect({ rootDir, models })` and hands the JSON to the view as
@@ -15,7 +15,7 @@ import fs from 'node:fs'
 import { join } from 'node:path'
 
 import { loadKnowledgeModel } from '../skills/nn-conntent/scripts/lib/knowledge-model.mjs'
-import { bagsToChain } from '../skills/nn-conntent/scripts/lib/video-scope.mjs'
+import { bagsToChain, SCOPE_ORDER } from '../skills/nn-conntent/scripts/lib/video-scope.mjs'
 import { resolve as resolveScope } from '../skills/nn-conntent/scripts/lib/nn-core.generated.cjs'
 import { createCascade, resolveFit } from '../skills/nn-conntent/scripts/lib/cascade.mjs'
 import { kindBagOf, loadSeriesGrammar } from '../skills/nn-conntent/scripts/lib/kinds.mjs'
@@ -101,6 +101,10 @@ function fieldsFor(cascade, scene, layer, bags) {
   for (const [name, def] of Object.entries(registry.fields || {})) {
     if (!def || !def.cascade) continue
     const resolved = at.get(name)
+    // A portion only names itself in the payload when it resolves: most fields are unset at
+    // any one position, and `{"value":null,"source":null}` twice per scene is payload the
+    // console never reads.
+    if (resolved.value === null || resolved.value === undefined) continue
     out[name] = { value: resolved.value, source: resolved.source }
     if (bags && (name === 'components' || name === 'sounds')) {
       const union = resolveScope(bagsToChain(bags), name, 'union')
@@ -126,6 +130,99 @@ function fieldsFor(cascade, scene, layer, bags) {
     }
   }
   return out
+}
+
+/** How a scope node reads in the matrix: its level, plus the Preset or Character it names. */
+function columnLabel(column) {
+  const parts = String(column || "").split(":")
+  const base = {
+    layer: "Layer", scene: "Scene", video: "Episode", kind: "Scene Kind",
+    series: "Series", domain: "Domain", blueprint: "Blueprint",
+  }
+  const head = base[parts[0]] || parts[0]
+  if (parts[1] === "preset") return head + " Preset \u00b7 " + parts.slice(2).join(":")
+  if (parts[1] === "character") return head + " Character \u00b7 " + parts.slice(2).join(":")
+  return head
+}
+
+/**
+ * The cascade matrix: every cascading field with the value each level contributed and the
+ * level whose value wins, at one position (a scene, or the episode itself).
+ *
+ * Column order is the engine's own scope order (nearest first, `blueprint` the floor):
+ * `bagsToChain` expands each level's `presets` list into `series:preset:<Name>` nodes just
+ * before that level's explicit node, so the columns are exactly the nodes the resolver sees
+ * and no source the engine honours can be missing from the matrix. The Scene Kind and its
+ * active Character are folded in as the two extra nodes `cascade.at()` adds per position.
+ *
+ * `render` only keeps the fields a render decision actually reads; `all` adds every field
+ * the registry marks as cascading, including render-independent ones such as `slug`.
+ *
+ * Payload size: this runs for every scene of every episode, so the shape is three compact
+ * entries instead of a cell object per field and level (a 50-episode domaiNN would otherwise
+ * double its payload):
+ *   - `levels[id]` = 1 declared a value, 2 the value that won, 0 not declared;
+ *   - `set` / `unset` list the field names, in `fields` order.
+ *
+ * @param {{ bags: object, scene?: string, layer?: string, scope?: 'render'|'all', kind?: object, character?: string|null }} input
+ */
+function cascadeMatrix({ bags, scene, layer, scope = 'render', kind, character = null }) {
+  const chainBags = {
+    ...(bags || {}),
+    scene: scene ? (bags && bags.scene) || {} : undefined,
+    layer: layer ? (bags && bags.layer) || {} : undefined,
+    kind: { ...((bags && bags.kind) || {}) },
+  }
+  if (chainBags.kind.music !== undefined && chainBags.kind.background_audio === undefined) {
+    chainBags.kind.background_audio = chainBags.kind.music
+  }
+  const loaded = bagsToChain(chainBags)
+  const rank = (id) => {
+    const depth = SCOPE_ORDER.indexOf(String(id || "").split(":")[0])
+    return depth === -1 ? 99 : depth
+  }
+  // Nearest first: the resolver wins the first node that sets a field.
+  const nodes = []
+  for (const node of [...loaded.nodes].sort((a, b) => rank(a.id) - rank(b.id) || String(a.id).localeCompare(String(b.id)))) {
+    const level = String(node.id)
+    const bag = chainBags[level]
+    const name = bag && typeof bag.character === "string" && bag.character.trim() !== "" ? bag.character.trim() : null
+    if (name && name === character) nodes.push({ id: level + ":character:" + name, values: {} })
+    nodes.push(node)
+  }
+  if (loaded.floor) nodes.push({ id: "blueprint", values: loaded.floor.values })
+  const columns = nodes.map((node) => node.id)
+
+  const valuesOf = (node) => (node && node.values) || {}
+  // undefined and null both mean "not declared here", exactly like the engine's usable().
+  const declares = (values, name) => values[name] !== undefined && values[name] !== null
+
+  // The label per column, resolved once: every scene of every episode of a series shares the
+  // same level set, so the view never rebuilds a label per render.
+  const labels = columns.map(columnLabel)
+
+  const at = createCascade({ model: null, bags: chainBags })
+  const position = at.at(scene, layer)
+  const fields = []
+  // Only declared levels are named: an absent key is "nothing at this level" (level 0).
+  const levels = {}
+  const set = []
+  const unset = []
+  for (const [name, def] of Object.entries(registry.fields || {})) {
+    if (!def || !def.cascade) continue
+    if (scope === "render" && def.scope !== "render") continue
+    fields.push(name)
+    const resolved = position.get(name)
+    const winner = resolved.value !== null && resolved.value !== undefined ? resolved.source : null
+    let any = false
+    nodes.forEach((node) => {
+      if (!declares(valuesOf(node), name)) return
+      any = true
+      levels[node.id] = node.id === winner ? 2 : 1
+    })
+    ;(any ? set : unset).push(name)
+  }
+  return { c: columns, labels, f: fields, levels, set, unset }
 }
 
 /** A path inside the domaiNN, addressed relative to the console at the domaiNN root. */
@@ -272,7 +369,7 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
   const grammar = loadSeriesGrammar(episode.dir)
   const language = previewContext.language
   const reviewGates = cascade.at().get('review_gates').value
-  const gateList = Array.isArray(reviewGates) ? reviewGates.map(String) : reviewGates ? [String(reviewGates)] : ['script', 'preview']
+  const gateList = Array.isArray(reviewGates) ? reviewGates.map(String) : reviewGates ? [String(reviewGates)] : []
 
   const parsed = previewContext.parsed
   const scriptEntries = previewContext.scriptEntries
@@ -311,14 +408,16 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
 
   const outputs = await episodeOutputs(rootDir, episode.dir, slug, cascade.at().get('output_formats').value)
   const rendered = await renderedScenes(rootDir, episode.dir, outputs[0])
+  const episodeCharacter = typeof cascadeBags.video?.character === "string" ? cascadeBags.video.character : null
   const sourceScenes = model.elements?.Scene || []
   const layerBuckets = assignLayersToScenes(sourceScenes, model.elements?.Layer || [])
-  const sceneViews = (parsed.scenes || []).map((scene) => {
+  const sceneViews = (parsed.scenes || []).map((scene, index) => {
     const sceneSlug = scene.slug || scene.id
     const entry = scriptEntries.find((e) => e.scene === sceneSlug)
     const preview = previewEntries.find((e) => e.scene === sceneSlug)
     const sceneEl = (model.elements?.Scene || []).find((s) => s.slug === sceneSlug) || {}
     const sceneBags = { ...cascadeBags, kind: kindBagOf(grammar, sceneEl.fields?.kind) || {}, scene: sceneEl.fields || {} }
+    const sceneCharacter = typeof sceneBags.scene?.character === "string" ? sceneBags.scene.character : null
     const sceneCascade = createCascade({ bags: sceneBags })
     const fields = fieldsFor(sceneCascade, sceneSlug, undefined, sceneBags)
     const layers = layersOf(layerBuckets[sourceScenes.indexOf(sceneEl)], sceneSlug, episode.dir, rootDir, knowledgeId, sceneBags)
@@ -350,6 +449,13 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
       planHash: preview ? preview.planHash || null : null,
       fields,
       sources: inheritedSources(fields),
+      // The render cascade at this position, column by column (see cascadeMatrix).
+      cascade: cascadeMatrix({ bags: sceneBags, scene: sceneSlug, kind: sceneEl.fields || {}, character: sceneCharacter }),
+      // The episode position, for a series with scenes: what every scene inherits before its
+      // own Scene Kind, scene and layer overrides. Kept once per episode on the first scene,
+      // because repeating it per episode of a 50-episode domaiNN is what the payload budget
+      // cannot afford.
+      episodeCascade: index === 0 ? cascadeMatrix({ bags: cascadeBags, character: episodeCharacter }) : undefined,
       layers,
       still: (layers.find((l) => l.still) || {}).still || null,
       // Last rendered composition, falling back to an individual video layer.
@@ -406,6 +512,31 @@ async function episodeFacts({ rootDir, series, episode, sourceHashes = {} }) {
   }
 }
 
+/**
+ * The Domain configuration, as the console reads it: which settings every episode starts
+ * from, and how many cascade fields each domain-level document actually declares. A count of
+ * zero is the useful signal (a level that carries nothing), so it is shown, not hidden.
+ */
+function domainConfig(series, groups) {
+  const fields = []
+  for (const group of groups) {
+    const bag = group.seriesFields || {}
+    for (const [name, value] of Object.entries(bag)) {
+      if (value === undefined || value === null || value === '') continue
+      const def = registry.fields?.[name] || {}
+      fields.push({
+        name,
+        value,
+        type: String(def.type || "string"),
+        series: group.series.slug,
+        cascading: Boolean(def.cascade),
+      })
+    }
+  }
+  fields.sort((a, b) => a.name.localeCompare(b.name) || a.series.localeCompare(b.series))
+  return { fields }
+}
+
 export async function collect({ rootDir } = {}) {
   const root = String(rootDir || '.')
   const groups = []
@@ -450,7 +581,11 @@ export async function collect({ rootDir } = {}) {
   const pending = series.flatMap((s) =>
     s.episodes.flatMap((e) => e.pending.map((gate) => ({ series: s.slug, episode: e.slug, ...gate }))),
   )
-  return { tree: { domain: root, series }, pending, fieldDefinitions: registry.fields }
+  return {
+    tree: { domain: root, series, config: domainConfig(series, groups) },
+    pending,
+    fieldDefinitions: registry.fields,
+  }
 }
 
 /**

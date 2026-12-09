@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-2-0"
-blueprint_version: "V_0-37-8"
 title: "Define a Character"
 ---
 
@@ -15,12 +14,13 @@ slug:: define-a-character
 short_name:: Define a character
 summary:: The wizard that produces `library/characters/<name>/` with `CHARACTER.md`, its source photo, its corrected master, its poses and avatar stills, optional avatar clips and any newly registered or cloned catalog Voice entries.
 level:: domaiNN or series
+inputs_required:: @domain-setup-changeset
 outputs_expected:: @character-folder
 Covers one character from its name and level to its applied proposal: `library/characters/<name>/`
 (or `series/<s>/library/characters/<name>/`) with `CHARACTER.md`, the original source, the
 corrected master, the avatar poses, the optional avatar clips and any new catalog Voice per
 language. It does not cover the narration a character speaks, which Plan an Episode writes, nor
-how a series or a scene uses the character. It starts when Set up the Domain is applied and the
+how a series or a scene uses the character. It starts when `domain-setup-changeset` is applied and the
 character name is new at the chosen level.
 
 **A character is independent of any Series or Episode.** Every step here runs with no series in
@@ -205,7 +205,7 @@ slug:: describe-the-character-appearance
 next:: @produce-the-character-stills
 step_type:: task
 executor:: agent
-produces:: the `Apariencia` block of `CHARACTER.md`, the physical traits observed in the master
+produces:: the appearance block of `CHARACTER.md`, the physical traits observed in the master
 scope:: internal
 Write down what the master shows, not what the character "would be": age range, build, skin,
 scalp and hair, brow, nose, mouth, the glasses and their frame, the garment and its colour, and
@@ -226,7 +226,7 @@ Every pose is generated from the corrected master, never from the original and n
 other: that is what keeps one lighting and one face across the set. The engine has no
 image-editing stage, so a still is produced and saved as a file before it becomes a pose,
 exactly like a prompt-generated pose. Produce it with the domaiNN's `image_model` (catalog
-`capability:: image`) or by hand, and prompt it with the `Apariencia` block rather than with a
+`capability:: image`) or by hand, and prompt it with the appearance block rather than with a
 fresh description. Keep the white background pure, the head centred with air above the scalp
 and the mouth unobstructed. A generated `semi-profile` or `profile` is an invention of that face
 seen from the side: it is listed in the proposal as a generated still, never as a supplied
@@ -279,8 +279,9 @@ Quote real prices per resolution from the merged catalog (`prices_by_resolution`
 A *talking avatar* is a Layer with `type:: avatar`, a paid lip-sync clip of the character
 speaking the Scene narration; it is a concept, not a model name. Quality is chosen by
 **avatar quality tier** (`high`, `medium`, `low` in the catalog, aliases `alta`, `media`, `baja`), each
-naming one `avatar_model` + `avatar_resolution` pair. "Calidad alta" names the tier, never a model
-to search for.
+naming one `avatar_model` + `avatar_resolution` pair. A person saying "high quality" (or its
+equivalent in their own language, such as "calidad alta") names the tier, never a model to
+search for.
 
 `resolution` is advisory on fast models. The clip name carries the measured resolution (the
 short side of the returned pixels), not the declared one.
@@ -301,7 +302,7 @@ a file name in `avatars/` without extension. Optionally it declares `avatar_mode
 `avatar_resolution` and `default_background`, a file name in `backgrounds/` without extension.
 Never write a field the engine does not read: there is no `variant`. Write the prose: the
 speaking and narrative style, the things the character never says, a few examples and the
-`Apariencia` block. Plan an Episode reads that prose before writing any narration. Copy the
+appearance block. Plan an Episode reads that prose before writing any narration. Copy the
 images from the paths supplied for them. Store derived non-pose variants (`-alpha`, `-frame`,
 `-ring`) clearly named or in a dedicated exports folder so they are never selected as lip-sync
 poses.
@@ -353,3 +354,12 @@ is not used by any episode.
 
 ## NN Artifact: Character Folder
 slug:: character-folder
+kind:: file
+at:: library/characters/<name>/
+verify:: file:library/characters/*/CHARACTER.md
+One character folder: `CHARACTER.md` (frontmatter `name`, `voices`, `default_pose`,
+`avatar_model`, `avatar_resolution`, `default_background`, plus the prose and the appearance
+block), `Original/`, `avatars/` with the master and the aspect-matched poses, optional
+`backgrounds/` and `voice/`. At the series level the same folder lives under
+`series/<s>/library/characters/<name>/`.
+

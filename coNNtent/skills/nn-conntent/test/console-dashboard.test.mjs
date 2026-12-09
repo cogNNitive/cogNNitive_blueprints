@@ -37,12 +37,12 @@ function fixture({ emptyEpisode = false, outputs = null } = {}) {
       sources: [], fields: { voice_speed: { value: '1.2', source: 'scene' } } }],
     deliveries: [],
   })
-  const episodes = [episode('one'), episode('two')]
+  const episodes = withCascade([episode('one'), episode('two')])
   if (emptyEpisode) episodes[0].scenes = []
   if (outputs) episodes[0].outputs = outputs
   const container = window.document.getElementById('view')
   const mounted = views[0].mount({ container, ui: window.nnUI, payload: { model: { meta: {} } },
-    viewData: { tree: { series: [{ slug: 'series', title: 'Test series', episodes }] },
+    viewData: { tree: { series: [{ slug: 'series', title: 'Test series', episodes }], config: { fields: [{ name: 'voice', value: 'domain-voice', type: 'select', series: 'series', cascading: true }] } },
       pending: episodes.map(e => ({ series: 'series', episode: e.slug, gate: 'script', scene: 'shared', state: 'open' })),
       fieldDefinitions: registry.fields },
     store: { drafts: () => drafts,
@@ -89,9 +89,121 @@ test('dashboard selects an episode, filters the list and exposes scene media', {
   assert.ok(cards[1].querySelector('.nn-source-from[data-nn-source-from]'))
   assert.equal(cards[1].querySelector('audio').getAttribute('src'), 'two/voice.mp3')
   assert.equal(cards[1].querySelector('[data-nn-subsection="config"]').hidden, true)
-  container.querySelector('button[aria-pressed="false"]').parentNode.querySelectorAll('button')[2].click()
+  click(container.querySelector('[data-nn-episode-heading]'), 'Configuration')
   assert.equal(cards[1].querySelector('[data-nn-subsection="script"]').hidden, true)
   assert.equal(cards[1].querySelector('[data-nn-subsection="config"]').hidden, false)
+  dom.window.close()
+})
+
+
+// The cascade matrix, exactly as console-view-conntent.data.mjs emits it for one position:
+// columns and their labels, the field names in order, only declared levels, and the
+// winning level flagged 2. `voice` is set by the series and overridden by the episode Kind.
+const CASCADE = {
+  c: ['kind', 'video', 'blueprint'],
+  labels: ['Scene Kind', 'Episode', 'Blueprint'],
+  f: ['avatar', 'focus_audio', 'voice'],
+  // One winner per field: 2 = the value wins, 1 = declared here and lost, absent = nothing.
+  levels: { kind: 1, video: 2, blueprint: 1 },
+  set: ['focus_audio', 'voice'],
+  unset: ['avatar'],
+}
+function withCascade(episodes) {
+  for (const episode of episodes) {
+    episode.cascade = CASCADE
+    for (const scene of episode.scenes || []) scene.cascade = CASCADE
+  }
+  return episodes
+}
+
+test('Parameters shows every field against the level that supplies it', { skip }, () => {
+  const { container, dom } = fixture()
+  openEpisodeTwo(container)
+  const card = container.querySelectorAll('[data-nn-episode-config]')[1]
+  click(container.querySelector('[data-nn-episode-heading]'), 'Parameters')
+  const params = card.querySelector('[data-nn-subsection="params"]')
+  assert.equal(params.hidden, false)
+  const table = params.querySelector('[data-nn-cascade-matrix="episode"]')
+  assert.ok(table, 'the episode position gets a matrix')
+  assert.deepEqual(
+    [...table.querySelectorAll('[data-nn-cascade-level]')].map((th) => th.textContent),
+    ['Scene Kind', 'Episode', 'Blueprint'],
+  )
+  const voice = table.querySelector('[data-nn-cascade-field="voice"]')
+  assert.equal(voice.querySelector('[data-nn-cascade-cell="video"]').getAttribute('class'), 'nn-cascade-cell is-winner')
+  assert.match(voice.querySelector('[data-nn-cascade-cell="video"]').textContent, /episode-voice/)
+  assert.match(voice.querySelector('[data-nn-cascade-cell="kind"]').textContent, /\(set\)/)
+  assert.match(voice.querySelector('[data-nn-cascade-cell="blueprint"]').textContent, /\(set\)/)
+  // The other tabs do not smuggle the matrix in.
+  click(container.querySelector('[data-nn-episode-heading]'), 'Configuration')
+  assert.equal(params.hidden, true)
+  dom.window.close()
+})
+
+test('a scene carries its own matrix, and the chevron states whether it is open', { skip }, () => {
+  const { container, dom } = fixture()
+  const cards = openEpisodeTwo(container)
+  const scene = cards[1].querySelector('[data-nn-scene]')
+  const head = scene.querySelector('[data-nn-scene-header], .nn-scene-header')
+  const chevron = head.querySelector('[data-nn-scene-chevron]')
+  assert.equal(head.getAttribute('aria-expanded'), 'false')
+  assert.equal(chevron.textContent, '\u203a', 'a closed scene points right')
+  head.click()
+  assert.equal(head.getAttribute('aria-expanded'), 'true')
+  assert.equal(chevron.textContent, '\u2304', 'an open scene points down')
+  assert.equal(scene.getAttribute('data-nn-scene-open'), '1')
+  const params = scene.querySelector('[data-nn-cascade-matrix="scene"]')
+  assert.ok(params, 'the scene settings tab carries the scene matrix')
+  click(scene, 'Parameters')
+  assert.equal(scene.querySelector('[data-nn-tab-panel="settings"]').hidden, false)
+  dom.window.close()
+})
+
+test('the series page reviews its episodes and shows what the series declares', { skip }, () => {
+  const { container, dom } = fixture()
+  click(container, 'Episodes')
+  // The board is anchored inside the Episodes page on mount, so every card is on screen.
+  const openSeries = container.querySelector('[data-nn-open-series]')
+  assert.ok(openSeries, 'a series can be opened for review')
+  openSeries.click()
+  const page = container.querySelector('[data-nn-series-page]')
+  assert.equal(page.hidden, false)
+  assert.match(page.textContent, /Test series/)
+  const rows = page.querySelectorAll('[data-nn-series-review-episode]')
+  assert.equal(rows.length, 2, 'every episode of the series is listed')
+  assert.match(rows[0].textContent, /to review/, 'an open gate is named')
+  // Reviewing an episode from the series page opens it on the review tab.
+  rows[0].querySelector('[data-nn-series-review-open]').click()
+  assert.equal(page.hidden, true)
+  assert.equal(container.querySelector('[data-nn-episode-heading]').querySelector('button[aria-pressed="true"]').textContent, 'Script & review')
+  dom.window.close()
+})
+
+test('the domain configuration lists what the domain and series declare', { skip }, () => {
+  const { container, dom } = fixture()
+  click(container, 'Configuration')
+  const settings = container.querySelector('[data-nn-domain-settings]')
+  assert.ok(settings, 'domain settings have their own table')
+  dom.window.close()
+})
+
+test('a deep link to a scene opens that scene instead of leaving it collapsed', { skip }, () => {
+  const { container, dom } = fixture()
+  click(container, 'Episodes')
+  click(container, 'Open episode')
+  click(container, 'Script & review')
+  // The pending list names a scene; only a scene that is really on screen can be deep-linked.
+  const target = container.querySelectorAll('[data-nn-episode-config]')[1].querySelector('[data-nn-scene]')
+  assert.ok(target.closest('[data-nn-scene]'), 'the review link points at a scene')
+  // The pending list on Home links straight to the scene that waits on a person.
+  click(container, 'Home')
+  const review = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Review scene')
+  review.click()
+  // The link names the scene it reviews: that card opens, and the others stay closed.
+  const opened = [...container.querySelectorAll('[data-nn-episode-config]')].find((card) => !card.hidden)
+  const heads = [...opened.querySelectorAll('.nn-scene-header')]
+  assert.equal(heads[0].getAttribute('aria-expanded'), 'true')
+  assert.equal(heads[0].querySelector('[data-nn-scene-chevron]').textContent, '\u2304')
   dom.window.close()
 })
 

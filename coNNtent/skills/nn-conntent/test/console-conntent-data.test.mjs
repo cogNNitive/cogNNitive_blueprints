@@ -96,6 +96,50 @@ test('the data module builds Domain -> Series -> Episode', async () => {
   }
 });
 
+test('a scene carries the cascade matrix: columns, the winning level and what is set', async () => {
+  const ws = workspace()
+  try {
+    const data = await collect({ rootDir: ws.root })
+    const scene = data.tree.series[0].episodes[0].scenes[0]
+    const matrix = scene.cascade
+    // Columns are the engine's scope nodes, nearest first, ending at the blueprint floor.
+    // Nearest first: the scene, the episode, its Scene Kind, the series, the blueprint floor.
+    assert.deepEqual(matrix.c, ['scene', 'video', 'kind', 'series', 'blueprint'])
+    assert.equal(matrix.c.length, matrix.labels.length, 'every column has a label')
+    assert.ok(matrix.labels.includes('Scene Kind'))
+    assert.ok(matrix.labels.includes('Scene'))
+    // A row per cascading field, each either set somewhere or listed as unset: no third state.
+    assert.equal(matrix.f.length, matrix.set.length + matrix.unset.length)
+    assert.ok(matrix.set.includes('voice'), 'the series sets the voice')
+    assert.ok(!matrix.set.includes('avatar'), 'a field no level sets is listed as unset')
+    // The winner is flagged, and it is the level the engine names for that field.
+    assert.equal(matrix.levels.series, 2)
+    const voiceLevels = matrix.c.filter((id) => matrix.levels[id] === 2 && id.startsWith('series'))
+    assert.equal(voiceLevels.length, 1)
+    assert.equal(scene.fields.voice.source, 'series')
+    assert.equal(scene.fields.voice.value, 'series-voice')
+    // The episode position travels once, on the first scene, for the episode Parameters tab.
+    assert.ok(scene.episodeCascade, 'the first scene carries the episode position')
+    assert.equal(scene.episodeCascade.c.includes('scene'), false, 'the episode position has no scene level')
+  } finally {
+    ws.cleanup()
+  }
+})
+
+test('the domain configuration lists what the domain and each series declare', async () => {
+  const ws = workspace()
+  try {
+    const data = await collect({ rootDir: ws.root })
+    const voice = data.tree.config.fields.find((entry) => entry.name === 'voice')
+    assert.ok(voice, 'a series-level setting is exported for the Configuration page')
+    assert.equal(voice.series, 's')
+    assert.equal(voice.value, 'series-voice')
+    assert.equal(voice.cascading, true)
+  } finally {
+    ws.cleanup()
+  }
+})
+
 test('every field carries its effective value and source level', async () => {
   const ws = workspace()
   try {

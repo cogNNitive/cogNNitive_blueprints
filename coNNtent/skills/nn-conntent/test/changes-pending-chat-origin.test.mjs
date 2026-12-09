@@ -86,9 +86,12 @@ function workspace({ seriesOrigins = null } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-pending-origin-'));
   fs.writeFileSync(path.join(root, 'domaiNN_NN.md'), '---\nname: "Probe"\nworkspace_id: "probe"\n---\n\n# NN DomaiNN\n', 'utf8');
   const specDir = path.join(root, 'specs', 'bluepriNNts', 'coNNtent');
-  fs.mkdirSync(path.join(specDir, BLUEPRINT_VERSION), { recursive: true });
+  fs.mkdirSync(path.join(specDir, BLUEPRINT_VERSION, 'defaults'), { recursive: true });
+  fs.mkdirSync(path.join(specDir, 'defaults'), { recursive: true });
   fs.copyFileSync(path.join(BLUEPRINT, 'spec_NN.md'), path.join(specDir, 'spec_NN.md'));
   fs.copyFileSync(path.join(BLUEPRINT, 'spec_NN.md'), path.join(specDir, BLUEPRINT_VERSION, 'spec_NN.md'));
+  fs.copyFileSync(path.join(BLUEPRINT, 'defaults', 'video-defaults_coNNtent_NN.md'), path.join(specDir, 'defaults', 'video-defaults_coNNtent_NN.md'));
+  fs.copyFileSync(path.join(BLUEPRINT, 'defaults', 'video-defaults_coNNtent_NN.md'), path.join(specDir, BLUEPRINT_VERSION, 'defaults', 'video-defaults_coNNtent_NN.md'));
   fs.copyFileSync(path.join(BLUEPRINT, 'defaults', 'video-defaults_coNNtent_NN.md'), path.join(root, 'video-defaults_coNNtent_NN.md'));
   fs.writeFileSync(
     path.join(root, 'specs', 'defiNNe_V_0-1-0_NN.md'),
@@ -125,21 +128,21 @@ async function intake(proposal, options) {
 
 const codes = (outcome) => (outcome?.errors || []).map((e) => e.code);
 
-test('a chat verdict is refused while the domaiNN keeps the default console-only policy', async () => {
+test('a chat verdict opens the gate under the blueprint default [console, chat] policy', async () => {
   const { outcome, verdicts } = await intake(changeset({ origin: 'chat', reviewer: 'chat:Ana' }));
-  assert.equal(outcome.success, false);
-  assert.ok(codes(outcome).includes('GATE_ORIGIN_NOT_ALLOWED'), JSON.stringify(outcome.errors));
-  assert.equal(verdicts.filter(countsAsVerdict).length, 0);
-});
-
-test('a chat verdict opens the gate once the series lists chat in review_origins', async () => {
-  const { outcome, verdicts } = await intake(changeset({ origin: 'chat', reviewer: 'chat:Ana' }), {
-    seriesOrigins: '[console, chat]',
-  });
   assert.equal(outcome.success, true, JSON.stringify(outcome.errors));
   const counted = verdicts.filter(countsAsVerdict);
   assert.equal(counted.length, 1);
   assert.equal(counted[0].reviewer, 'chat:Ana');
+});
+
+test('a chat verdict is refused when the series restricts review_origins to [console]', async () => {
+  const { outcome, verdicts } = await intake(changeset({ origin: 'chat', reviewer: 'chat:Ana' }), {
+    seriesOrigins: '[console]',
+  });
+  assert.equal(outcome.success, false);
+  assert.ok(codes(outcome).includes('GATE_ORIGIN_NOT_ALLOWED'), JSON.stringify(outcome.errors));
+  assert.equal(verdicts.filter(countsAsVerdict).length, 0);
 });
 
 test('a chat verdict without the chat: reviewer prefix is refused even when chat is allowed', async () => {

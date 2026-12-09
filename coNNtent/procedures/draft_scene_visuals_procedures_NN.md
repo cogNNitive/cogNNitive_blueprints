@@ -4,7 +4,6 @@ parent_spec:
   name: "procedures_V_0-9-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-3-0"
-blueprint_version: "V_0-37-8"
 title: "Draft Scene Visuals"
 slots:
   - { name: series_profile, kind: value, required: false, step: split-the-story-into-single-visual-scenes, default: "Keep the structure and style the series document declares: its Scene Kinds, its fixed scenes and its premise." }
@@ -29,12 +28,13 @@ exists, never about promises. A series adopts this procedure by filling its slot
 slug:: draft-scene-visuals
 short_name:: Draft scene visuals
 summary:: Produces a sealed scene draft whose every visual scene points at a file that already exists in the episode's `media/` folder.
+inputs_required:: @series-document
 outputs_expected:: @scene-visuals-draft
 level:: episode
 Covers one episode's scenes from the story split to an approved sealed draft. Every visual is
 backed by a file that already exists in the episode's `media/` folder. It does not cover
-producing the episode, which is the `Produce an Episode` procedure of
-`usage_procedures_NN.md`. It starts when a series exists and the episode exists at
+producing the episode, which is the `produce-an-episode` procedure listed in
+`procedures_catalog_NN.md`. It starts when a series exists and the episode exists at
 `series/<s>/episodes/<slug>/` with its `language`. The story is chosen and its sources are
 normalized in the domaiNN.
 
@@ -151,9 +151,9 @@ slug:: hand-off-to-produce-an-episode
 step_type:: task
 condition:: outcome == approve
 executor:: agent
-produces:: a started run of `Produce an Episode`, the procedure of that name in `usage_procedures_NN.md`, for this episode
+produces:: a started run of `produce-an-episode`, from `procedures_catalog_NN.md`, for this episode
 scope:: internal
-The approved changeset is applied, so the episode continues with `Produce an Episode`, where
+The approved changeset is applied, so the episode continues with `produce-an-episode`, where
 the spend gates stay with a person. This procedure ends here.
 
 ### NN Work: Redraft the flagged scene
@@ -172,5 +172,11 @@ first. The new proposal returns to the approval.
 
 ## NN Artifact: Scene Visuals Draft
 slug:: scene-visuals-draft
+kind:: element
+at:: the episode document under series/<s>/episodes/<slug>/
+verify:: element:<episode>
+The sealed `proposed` changeset of the episode's scenes, each visual scene pointing at an
+existing screenshot or clip in `media/`, approved by a human.
+
 The sealed `proposed` changeset of the episode's scenes, each visual scene pointing at an
 existing screenshot or clip in `media/`, approved by a human.
