@@ -1,4 +1,4 @@
-# coNNtent V_0-38-0
+# coNNtent V_0-38-1
 
 Plan, script and render video series as governed kNNowledge, from idea to delivered episode.
 
@@ -14,7 +14,7 @@ coNNtent models a series as kNNowledge: Series, Videos, Scenes and Layers with c
 
 Install the archive into a domaiNN with the cogNNitive skills manager:
 ```
-node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-38-0.zip
+node ~/.agents/skills/nn-skills-lifecycle/scripts/skills-manager.js install --blueprint-file conntent_V_0-38-1.zip
 ```
 
 ## Usage

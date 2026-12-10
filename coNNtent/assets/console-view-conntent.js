@@ -855,12 +855,12 @@ registerView({
             approveAll.addEventListener('click', function () {
               var blocked = []
               openScenes.forEach(function (scene) {
-                if (verdictBlocked(episode, scene, gate)) {
+                if (verdictBlocked(episode, scene, currentGate)) {
                   blocked.push(scene.slug)
                   return
                 }
-                if (proposeVerdict(episode, scene, gate, 'approved')) {
-                  markApproved(episode, scene.slug, gate)
+                if (proposeVerdict(episode, scene, currentGate, 'approved')) {
+                  markApproved(episode, scene.slug, currentGate)
                 }
               })
               if (blocked.length > 0) editFirstMessage(blocked)
