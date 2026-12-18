@@ -1,15 +1,37 @@
 {
   "name": "business",
-  "version": "V_0-5-3",
+  "version": "V_0-5-4",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
+  "dependencies": [
+    {
+      "name": "analysis",
+      "version": "^V_0-4-3"
+    },
+    {
+      "name": "business-model",
+      "version": "^V_0-4-4"
+    },
+    {
+      "name": "metrics",
+      "version": "^V_0-5-4"
+    },
+    {
+      "name": "organization",
+      "version": "^V_0-4-3"
+    },
+    {
+      "name": "projects",
+      "version": "^V_0-4-4"
+    }
+  ],
   "ship": [
     "tests"
   ],
   "contents": [
     {
       "path": "README.md",
-      "sha256": "d6e1a5ec34efc91ad6c2ab47c9ffe5e07c809ab33d80c5e20883bbb140ce87a2"
+      "sha256": "f743e0a9a7aea4f3c7f1da00f0618cd047ca9c5886334bf816ba72cf9709c169"
     },
     {
       "path": "procedures/model_a_business_procedures_NN.md",
@@ -21,7 +43,7 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "d6e9985e685c84102a71a8fbde62720b8f79742cb0ba4a7551dc84db053259a8"
+      "sha256": "02c27f2353b40d3f869f04d3e271506f45a8b869e210dbbaebafda2d1258cec6"
     },
     {
       "path": "tests/repo/iNNfo/packages/nn-core/tests/business-decomposition-v2.test.ts",
