@@ -655,7 +655,7 @@ async function runStages({ scriptPath, rootDir, options, deps, log, warnings }) 
     new ProduceStop(
       'review-required',
       `Review required: ${scriptPending.length} scene(s) are not approved.\n${pendingLines(scriptPending).join('\n')}\n` +
-        `Open the console, approve the script gate, then run produce again.`,
+        `Open the console, approve the script gate and save the approval. If you exported a console file, import it with import_console. Then run produce again to apply the approval.`,
       { exitCode: EXIT_REVIEW, details: { pending: scriptPending, gate: 'script' } },
     )
 
@@ -817,7 +817,7 @@ async function runStages({ scriptPath, rootDir, options, deps, log, warnings }) 
     new ProduceStop(
       'preview-required',
       `Review required: ${previewOpen.length} scene(s) are not approved for preview.\n${pendingLines(previewOpen).join('\n')}\n` +
-        `Open the console, approve the preview gate, then run produce again.`,
+        `Open the console, approve the preview gate and save the approval. If you exported a console file, import it with import_console. Then run produce again to apply the approval.`,
       { exitCode: EXIT_REVIEW, details: { pending: previewOpen, planHash, gate: 'preview' } },
     )
 

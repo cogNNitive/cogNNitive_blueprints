@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
 title: "Plan an Episode"
@@ -21,7 +21,7 @@ read. It does not cover producing the episode or its spend gates. It starts when
 `series-document` is applied, and when the episode is not sealed yet or one scene was sent back
 with a reason.
 
-### NN Work: State the idea
+### NN Step: State the idea
 slug:: state-the-idea
 next:: @ingest-the-source
 step_type:: decision
@@ -46,7 +46,7 @@ recommended default) so the person picks by number in a single reply - never ask
 either/or questions as yes/no prompts. The idea names the subject and the angle, and the series
 supplies the format.
 
-### NN Work: Ingest the source
+### NN Step: Ingest the source
 slug:: ingest-the-source
 next:: @confirm-the-source-entry
 step_type:: task
@@ -60,9 +60,9 @@ them, with each entry's title and first line. Never pick one silently, and never
 or guess "the latest". With no source URL (an original idea), this step records that the
 episode has no `source` and the next step is skipped.
 
-### NN Work: Confirm the source entry
+### NN Step: Confirm the source entry
 slug:: confirm-the-source-entry
-next:: @create-the-episode-with-its-language
+next:: [confirmed → @create-the-episode-with-its-language]
 step_type:: decision
 executor:: human
 decision:: the one entry of the ingested source the episode narrates, by its number in the page-order list
@@ -71,7 +71,7 @@ The confirmed entry becomes `source:: <source path>#<entry>` on the Video. With
 `narration_mode:: literal` the Scene bodies quote that entry verbatim, so a wrong pick is a wrong
 episode: ask once with the numbered list, and do not draft until the person answers.
 
-### NN Work: Create the episode with its language
+### NN Step: Create the episode with its language
 slug:: create-the-episode-with-its-language
 next:: @verify-the-translation-prerequisites
 step_type:: task
@@ -81,7 +81,7 @@ scope:: internal
 The episode is created at `series/<s>/episodes/<slug>/`. An existing episode is never
 overwritten by this step.
 
-### NN Work: Verify the translation prerequisites
+### NN Step: Verify the translation prerequisites
 slug:: verify-the-translation-prerequisites
 next:: @read-the-character-prose
 step_type:: task
@@ -91,7 +91,7 @@ scope:: internal
 Check that the Chrome for the translation's `language` exists. Also check that the active
 character has a Voice for that language. A missing item stops the procedure and is named.
 
-### NN Work: Read the character prose
+### NN Step: Read the character prose
 slug:: read-the-character-prose
 next:: @draft-the-scenes
 step_type:: task
@@ -102,7 +102,7 @@ Read `CHARACTER.md` for the active character: the host set by the series, plus a
 scene brings. Its prose is binding, covering the speaking and narrative style, the things never
 said and a few examples. The narration never uses a phrase that prose forbids.
 
-### NN Work: Draft the scenes
+### NN Step: Draft the scenes
 slug:: draft-the-scenes
 next:: @deliver-the-sealed-scene-draft
 step_type:: task
@@ -113,10 +113,11 @@ Draft the scenes as creative work only. The draft carries no `status`, `review::
 its content and the agent boundary are owned by `conntent-skill` "Draft Procedure Emits A
 Proposed Changeset".
 
-### NN Work: Deliver the sealed scene draft
+### NN Step: Deliver the sealed scene draft
 slug:: deliver-the-sealed-scene-draft
 step_type:: task
 executor:: agent
+output:: @sealed-scene-draft
 produces:: a sealed `proposed` changeset written with `writeProposedChangeset`, one `add_element` per Scene and Layer and an `evidence::` line per change
 scope:: internal
 Redraft only the flagged scene. A scene sent back with a reason gets its own proposal, and the
