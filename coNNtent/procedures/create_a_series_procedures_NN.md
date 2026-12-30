@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-2-0"
 title: "Create a Series"
@@ -26,7 +26,7 @@ its `executor`: `agent`, `engine` or `human`, a person deciding or acting in the
 the step names. Engine commands are relative to the installed `nn-conntent` skill folder
 (`skills/nn-conntent/` in the coNNtent bluepriNNt package).
 
-### NN Work: Choose the series identity and language
+### NN Step: Choose the series identity and language
 slug:: choose-the-series-identity-and-language
 next:: @choose-the-host-character-and-the-frame
 step_type:: decision
@@ -37,7 +37,7 @@ The chosen language drives the Chrome lookup, the voice check and the whisper mo
 is kebab-case and unique in the domaiNN, and it names the folder and the anchor file. The
 premise is prose in the Series element body and guides every episode an agent drafts.
 
-### NN Work: Choose the host character and the frame
+### NN Step: Choose the host character and the frame
 slug:: choose-the-host-character-and-the-frame
 next:: @create-the-series-folders
 step_type:: decision
@@ -46,7 +46,7 @@ decision:: the `character::` host and the `frame::` of the series, or the packag
 scope:: internal
 A scene may later bring a guest character, but the series has one host.
 
-### NN Work: Create the series folders
+### NN Step: Create the series folders
 slug:: create-the-series-folders
 next:: @define-the-scene-kinds
 step_type:: task
@@ -56,7 +56,7 @@ scope:: internal
 Episodes never live under `series/<s>/assets/`, a legacy layout the folder-contract check
 rejects. Chrome media resolve as logical names under `series/<s>/library/media/`.
 
-### NN Work: Define the Scene Kinds
+### NN Step: Define the Scene Kinds
 slug:: define-the-scene-kinds
 next:: @write-the-chrome-for-each-language
 step_type:: decision
@@ -77,7 +77,7 @@ the body must be empty, and the scene takes its length from its media or animati
 every kind the series uses: an episode never invents one. The reserved `Libre` takes no chrome,
 so no watermark, and is the only escape hatch.
 
-### NN Work: Write the Chrome for each language
+### NN Step: Write the Chrome for each language
 slug:: write-the-chrome-for-each-language
 next:: @define-the-presets
 step_type:: decision
@@ -90,7 +90,7 @@ language is `es` needs `es` Chrome. A kind may list a chrome item the Chrome ele
 resolved language does not declare. The dry run then fails before spend and names the item and
 the language.
 
-### NN Work: Define the Presets
+### NN Step: Define the Presets
 slug:: define-the-presets
 next:: @choose-the-gates-and-the-budgets
 step_type:: decision
@@ -107,7 +107,7 @@ beat its own Presets. With a host character, never set `voice` or `avatar` in a 
 either raises `CHARACTER_OVERRIDDEN`, and the warning is shown before the proposal. Quality
 Presets MAY set both `avatar_model` and `avatar_resolution`.
 
-### NN Work: Choose the gates and the budgets
+### NN Step: Choose the gates and the budgets
 slug:: choose-the-gates-and-the-budgets
 next:: @deliver-the-series-proposal
 step_type:: decision
@@ -132,11 +132,12 @@ it is never a series field. When the person wants a cap, this step proposes it o
 has none), and the console shows it at `Domain > Config`. A `daily_budget` written on a Series
 is refused by the field's own `concept::`.
 
-### NN Work: Deliver the series proposal
+### NN Step: Deliver the series proposal
 slug:: deliver-the-series-proposal
 next:: @approve-the-series-proposal
 step_type:: task
 executor:: agent
+output:: @series-document
 produces:: one sealed `proposed` changeset written with `writeProposedChangeset` holding the series document and the dry-run test episode document
 scope:: internal
 The series document is the anchor `series/<s>/<s>_coNNtent_NN.md` with frontmatter `level: 3`,
@@ -149,7 +150,7 @@ nothing. With a host character, `character::` is set here and `voice` and `avata
 every Preset. One `add_element` covers each Scene Kind, Chrome and Preset, and one
 `produce_artifact` covers each created file. Dry-run the changeset. This step never applies it.
 
-### NN Work: Approve the series proposal
+### NN Step: Approve the series proposal
 slug:: approve-the-series-proposal
 next:: @run-the-dry-run-test-episode
 step_type:: decision
@@ -159,7 +160,7 @@ scope:: internal
 The apply is performed by the engine. The series and its test episode exist before the dry
 run.
 
-### NN Work: Run the dry-run test episode
+### NN Step: Run the dry-run test episode
 slug:: run-the-dry-run-test-episode
 next:: @keep-or-discard-the-test-episode
 step_type:: task
@@ -178,7 +179,7 @@ grammar, so a green preflight is not proof. A missing item fails and is named: c
 Chrome or Preset the finding names, through a new sealed `proposed` changeset a person approves,
 and run the dry run again. The procedure does not complete while the dry run fails.
 
-### NN Work: Keep or discard the test episode
+### NN Step: Keep or discard the test episode
 slug:: keep-or-discard-the-test-episode
 step_type:: decision
 executor:: human

@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-3-0"
 title: "Draft Scene Visuals"
@@ -38,7 +38,7 @@ producing the episode, which is the `produce-an-episode` procedure listed in
 `series/<s>/episodes/<slug>/` with its `language`. The story is chosen and its sources are
 normalized in the domaiNN.
 
-### NN Work: Split the story into single-visual scenes
+### NN Step: Split the story into single-visual scenes
 slug:: split-the-story-into-single-visual-scenes
 next:: @capture-the-clean-screenshots
 step_type:: task
@@ -51,7 +51,7 @@ the narration behind it. A fixed scene the series declares carries none.
 {{slot:series_profile}} Read the active character's `CHARACTER.md` prose before writing
 narration; it is binding.
 
-### NN Work: Capture the clean screenshots
+### NN Step: Capture the clean screenshots
 slug:: capture-the-clean-screenshots
 next:: @render-the-hyperframes-clips
 step_type:: task
@@ -63,7 +63,7 @@ never a generated image. A screenshot is clean when the cookie consent is accept
 banner, pop-up or overlay covers the content. Reuse a screenshot that already exists as it is,
 without capturing it again.
 
-### NN Work: Render the HyperFrames clips
+### NN Step: Render the HyperFrames clips
 slug:: render-the-hyperframes-clips
 next:: @prepare-the-presenter-image
 step_type:: task
@@ -75,7 +75,7 @@ the primary output format. Give an image without an animation of its own a discr
 chosen deterministically from the scene slug. Reuse a clip that already exists as it is, and
 never render it again, so it costs nothing.
 
-### NN Work: Prepare the presenter image
+### NN Step: Prepare the presenter image
 slug:: prepare-the-presenter-image
 next:: @check-the-media-gate
 step_type:: task
@@ -86,7 +86,7 @@ Fix the presenter image before the draft, so the review shows it with the rest o
 material. {{slot:presenter_recipe}} When the series has a host character, its character folder
 supplies the portrait, and no new image is made.
 
-### NN Work: Check the media gate
+### NN Step: Check the media gate
 slug:: check-the-media-gate
 next:: @draft-the-scenes
 step_type:: task
@@ -101,7 +101,7 @@ and its `build-draft-html.mjs` view in a domaiNN that still drafts that way. A m
 stops the procedure here and names the file and its scene. The capture or render step for that
 file runs again. No draft is written while a file is missing, and this check spends nothing.
 
-### NN Work: Draft the scenes
+### NN Step: Draft the scenes
 slug:: draft-the-scenes
 next:: @attribute-the-third-party-material
 step_type:: task
@@ -114,7 +114,7 @@ presenter. The narration body of every scene is clean prose. It carries no `key:
 and no heading, because the voice would read it aloud. The draft carries no `status`, `review::`
 or verdict.
 
-### NN Work: Attribute the third-party material
+### NN Step: Attribute the third-party material
 slug:: attribute-the-third-party-material
 next:: @deliver-the-sealed-draft
 step_type:: task
@@ -124,19 +124,20 @@ scope:: internal
 Third-party material (an article screenshot, a chart, a press clip) is never published without
 visible credit and a link. Without third-party material this step changes nothing.
 
-### NN Work: Deliver the sealed draft
+### NN Step: Deliver the sealed draft
 slug:: deliver-the-sealed-draft
 next:: @approve-the-draft
 step_type:: task
 executor:: agent
+output:: @scene-visuals-draft
 produces:: a sealed `proposed` changeset written with `writeProposedChangeset`, one `add_element` per Scene and Layer and an `evidence::` line per change
 scope:: internal
 Redraft only the flagged scene. A scene sent back with a reason gets its own proposal
 (`Redraft the flagged scene`), and the untouched scenes are not reopened.
 
-### NN Work: Approve the draft
+### NN Step: Approve the draft
 slug:: approve-the-draft
-next:: [@hand-off-to-produce-an-episode, @redraft-the-flagged-scene]
+next:: [approve → @hand-off-to-produce-an-episode, send-back → @redraft-the-flagged-scene]
 step_type:: decision
 executor:: human
 decision:: approve the proposed changeset (approve), or send one scene back with a reason (send-back)
@@ -146,22 +147,21 @@ reason. The review is about real material: every screenshot, clip and the presen
 already exist. An agent never approves and never applies the changeset. Approving applies it, a
 redrafted scene returns here, and the runner bounds how many times the draft is reviewed.
 
-### NN Work: Hand off to Produce an Episode
+### NN Step: Hand off to Produce an Episode
 slug:: hand-off-to-produce-an-episode
 step_type:: task
-condition:: outcome == approve
 executor:: agent
 produces:: a started run of `produce-an-episode`, from `procedures_catalog_NN.md`, for this episode
 scope:: internal
 The approved changeset is applied, so the episode continues with `produce-an-episode`, where
 the spend gates stay with a person. This procedure ends here.
 
-### NN Work: Redraft the flagged scene
+### NN Step: Redraft the flagged scene
 slug:: redraft-the-flagged-scene
 next:: @approve-the-draft
 step_type:: task
-condition:: outcome == send-back
 executor:: agent
+output:: @scene-visuals-draft
 produces:: a sealed `proposed` changeset that redrafts only the scene sent back, following its reason, with an `evidence::` line per change
 scope:: internal
 Redraft only the flagged scene, on the material already in `media/`, and leave the untouched

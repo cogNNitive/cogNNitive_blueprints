@@ -18,11 +18,23 @@
   "contents": [
     {
       "path": "README.md",
-      "sha256": "7fec4e1e410a6400eb2ad24de5bfa9dbf648f79ac5c4fec74f3667c5509297c9"
+      "sha256": "31e7965f1226bc22f259ba0a49bbcfc6ce9d0efc2eace95e3660e4fab3d30491"
+    },
+    {
+      "path": "assets/console-sheet-scene.js",
+      "sha256": "5ed1f1a6760dbccb7a01d367b6f0158c594a2cb0831731fc4434ec5901363ec6"
+    },
+    {
+      "path": "assets/console-sheet-series.js",
+      "sha256": "69b4557ea139a25a26a34361a1c3b6451d2f4b0ba4fc31e2497c3bfe1481a97e"
+    },
+    {
+      "path": "assets/console-sheet-video.js",
+      "sha256": "b038d877b78be824585e9d4f94b82a681959f5b6530f51e5bead7f3cb842c2bd"
     },
     {
       "path": "assets/console-view-conntent.css",
-      "sha256": "e645a0863de5455348670c4924e26e2ede239fc67d6455415a956a5976ee239f"
+      "sha256": "b0d752b9859943952b2825a99e1b747a30da078b2e9c23dd3c53b9c50c593ef6"
     },
     {
       "path": "assets/console-view-conntent.data.mjs",
@@ -30,7 +42,7 @@
     },
     {
       "path": "assets/console-view-conntent.js",
-      "sha256": "576ac63c1734b578bb435ee597fb480389ce7b9b4f0dbcb644e7d6d24db973ec"
+      "sha256": "3f123c96cccac514b19e84b2a3829aa354a5c32b5a49659b703c31de4d3f5da2"
     },
     {
       "path": "catalog/model-catalog_coNNtent_NN.md",
@@ -49,20 +61,12 @@
       "sha256": "cb6cba1a53bb540525ce18468ab2631c805826ccd2069a76d633d28b04223116"
     },
     {
-      "path": "library/components/b-roll/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
-    },
-    {
       "path": "library/components/caption/COMPONENT.md",
       "sha256": "191faca047d80a15c15b198d2fd573c7ed25af12a630fa92c06ed03f5b937ac5"
     },
     {
       "path": "library/components/caption/index.html",
       "sha256": "e0d0308349207458743e41c3ab9d18f4a4bb87f11bc5bfb55f665d96ae9054f7"
-    },
-    {
-      "path": "library/components/caption/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
     },
     {
       "path": "library/components/lower-third/COMPONENT.md",
@@ -73,20 +77,12 @@
       "sha256": "a84144216bf534d9615109d08ef112f3df7ad74ca7cd113230fa7a6d67283b9f"
     },
     {
-      "path": "library/components/lower-third/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
-    },
-    {
       "path": "library/components/quote/COMPONENT.md",
       "sha256": "8192ad95a7dcf2877ef6c539eea85d11e9319f539c9232edd76478bcf84ce0f2"
     },
     {
       "path": "library/components/quote/index.html",
       "sha256": "a8ac46ba2abe59273c7421c6cd1fc81e6f37c85f5787754eb408dc10e3fececd"
-    },
-    {
-      "path": "library/components/quote/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
     },
     {
       "path": "library/components/split-screen/COMPONENT.md",
@@ -97,20 +93,12 @@
       "sha256": "3e25a5d95c7db9b924828b0db8d0d9af06e006fb9bd5c6d37636ca8926229e09"
     },
     {
-      "path": "library/components/split-screen/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
-    },
-    {
       "path": "library/components/title/COMPONENT.md",
       "sha256": "6037c793a742488d8c435b64afc57100ada343410320be63fd27c733879d50c2"
     },
     {
       "path": "library/components/title/index.html",
       "sha256": "1e79102414e30632174154b16f589cce8f86cef49081e8d1b024d89e287c1e31"
-    },
-    {
-      "path": "library/components/title/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
     },
     {
       "path": "library/components/watermark/COMPONENT.md",
@@ -121,36 +109,32 @@
       "sha256": "eb8a0291af97cdf4f375de5573c7ba106a89d3bd0d427ef2285142c488f62fe9"
     },
     {
-      "path": "library/components/watermark/preview.mp4",
-      "sha256": "eb36e911acb9a401f1a1621e57a470fc535a4043e6766e9ad31d4b7f9c29b89d"
-    },
-    {
       "path": "library/frames/neutral/FRAME.md",
       "sha256": "bd85aa8c652a4b5c779ff4d4888298fd1868a3b9007c4c6fbd761206fc067e92"
     },
     {
       "path": "procedures/configure_cascade_procedures_NN.md",
-      "sha256": "1b23616a2a9578d82195e797461b02e6b74f197509f47713b46766b7fb2b47a8"
+      "sha256": "00834a50a387a9bee4c1fb504f9dfe1b717d6f9510d306567291e07a579972f5"
     },
     {
       "path": "procedures/create_a_series_procedures_NN.md",
-      "sha256": "352d6c3fc702f1dfa0b9f12886edf0ec1bc3cd4670070ce155c658a77c1bf474"
+      "sha256": "01255d20bbb46da85aebaf877e44b782c36fbb384139b0cedc04ff7ef6e93503"
     },
     {
       "path": "procedures/define_a_character_procedures_NN.md",
-      "sha256": "ea4e949ce0edefe1a4d21ed54555d778df71563f5b019ec8d2a24301eaffe7bb"
+      "sha256": "0cf3b0f5315a67077e4fb9a21ab7a5abda31002857fe194bcf3598039f356462"
     },
     {
       "path": "procedures/define_a_frame_procedures_NN.md",
-      "sha256": "2c34ff9a4111135c14cc55a2e5946392521bcd730428ab837a499dcbd6061b4f"
+      "sha256": "535ed701ea7879a251b80262142e84c0a77b0416a6c76adc8e7298b1ab913981"
     },
     {
       "path": "procedures/draft_scene_visuals_procedures_NN.md",
-      "sha256": "14c286a70fe341c00a4f2099bb86214f6bbf40ca9fdc8beb9f053ca14f3c8a0d"
+      "sha256": "fc7c6640c16eaabeb4a65e8e6b1ab8535b703c4cd04ace5c94a833d6f9559feb"
     },
     {
       "path": "procedures/plan_an_episode_procedures_NN.md",
-      "sha256": "b57c75080cc177a28c20bc9eed4559d875a2f33609b5b7bc7e73cbf4774a95a1"
+      "sha256": "2b098f4e96e91c6a0fc55c705edaee1f680c4375b42fd88b16b7a1d309dd0a16"
     },
     {
       "path": "procedures/procedures_catalog_NN.md",
@@ -158,19 +142,19 @@
     },
     {
       "path": "procedures/produce_an_episode_procedures_NN.md",
-      "sha256": "5bd4eb0553fa2077644ff3d08081dca2245e5b714917663d471ef16d869e6d4f"
+      "sha256": "02e2ecada4e628586c6d8fa7da3b30294bdfde506a42e758fb2fd9bf448f5d12"
     },
     {
       "path": "procedures/produce_video_procedures_NN.md",
-      "sha256": "ef6c0df3d799a579bc77a6ff52a37f869cdff22a501d900a97619034c1049c57"
+      "sha256": "d85127791938bae049fecd35dab7e551711de50c07c99b5d4df43c7a8eca8105"
     },
     {
       "path": "procedures/set_up_the_domain_procedures_NN.md",
-      "sha256": "91ab412673ace940442173563ae08d7fa01ad5b502804d85be1db35c1aa85a8c"
+      "sha256": "98c87f6fd7c44954954e1da7d970ffeea6ac9191de9bf47e130d6929eb634535"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "9a4e5856a024dbed1e9b78288fc37cdb392d846607c8162988914ccbb24ff179"
+      "sha256": "d9968b6cf2e5dbe698d8c79cd6171ca03f85686d6d687b7e2a5639920272dd2a"
     },
     {
       "path": "skills/nn-conntent/SKILL.md",
@@ -438,7 +422,7 @@
     },
     {
       "path": "skills/nn-conntent/scripts/lib/pipeline.mjs",
-      "sha256": "b60dc9a9d06eba6ae3509e9683ca2e3515ecebafa0e280d98312dba70efd2628"
+      "sha256": "8df6dd5197fcb80c376d6fe81ce81b27caf3721297607df2bc81e0091412d092"
     },
     {
       "path": "skills/nn-conntent/scripts/lib/plan.mjs",
@@ -1182,7 +1166,7 @@
     },
     {
       "path": "skills/nn-conntent/test/produce.test.mjs",
-      "sha256": "8fa8f33d3d95217421abf018af86b66fde36e168d4e1d1787f6f94e59491fefe"
+      "sha256": "0f73082a4e57c21012ae761446ef788116084c3d0ebc66ad55f5f2b1458a6c97"
     },
     {
       "path": "skills/nn-conntent/test/production-hierarchy.test.mjs",
@@ -1402,7 +1386,7 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "944269a4f89e265a2331a3917de2b264db9cb5f34343106058fe146d67b779d0"
+      "sha256": "4e9b15080ccee7f5906e17b1ad90cff89551fe47f21efe70c127b28120f6c043"
     }
   ]
 }

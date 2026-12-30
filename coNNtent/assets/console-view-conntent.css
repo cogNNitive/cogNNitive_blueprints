@@ -1315,3 +1315,375 @@
 .nn-series-episode-open:focus-visible {
   text-decoration-color: currentColor;
 }
+
+/* ── Video Studio (Pipeline 2) ────────────────────────────────────────────── */
+/* Pipeline 2 supplies layout and console-aligned badge/button primitives using the
+   console's --nn-* design tokens (avoiding DaisyUI's solid fills and stripped borders). */
+
+.nn-pipeline2-view {
+  min-width: 0;
+  color: var(--nn-text, inherit);
+}
+
+.nn-pipeline2-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+.nn-pipeline2-head h1 {
+  margin: 0;
+  font-size: var(--nn-text-title, 1.25rem);
+  font-weight: 650;
+}
+.nn-pipeline2-head .nn-card-badges { align-items: center; }
+.nn-pipeline2-head .nn-ku[data-ku-kind='element'] .nn-ku-label {
+  color: var(--nn-text);
+  font-size: var(--nn-text-title, 1.25rem);
+  font-weight: 650;
+}
+.nn-pipeline2-view .nn-scene-title-group .nn-card-badges { align-items: center; }
+.nn-pipeline2-view .nn-scene-title-group .nn-ku[data-ku-kind='element'] .nn-ku-label {
+  color: var(--nn-text);
+  font-size: var(--nn-text-body, 1rem);
+  font-weight: 600;
+}
+
+/* The console's own global view-tab strip. */
+.nn-pipeline2-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--nn-border);
+}
+.nn-pipeline2-nav .nn-view-tab { flex: 0 0 auto; }
+
+.nn-pipeline2-section + .nn-pipeline2-section { margin-top: 20px; }
+.nn-pipeline2-section > h2 {
+  margin: 0 0 10px;
+  font-size: var(--nn-text-title, 1.2rem);
+  font-weight: 650;
+}
+.nn-pipeline2-section > h3 {
+  margin: 18px 0 8px;
+  font-size: var(--nn-text-body, 1rem);
+  font-weight: 600;
+}
+.nn-pipeline2-meta {
+  color: var(--nn-muted);
+  font-size: var(--nn-text-small, 14px);
+}
+.nn-pipeline2-grow { flex: 1 1 auto; min-width: 0; }
+
+/* Console-aligned status badges and action buttons (soft semantic pills & bordered
+   light controls matching the console's --nn-* tokens and nn-summary/nn-review styles). */
+.nn-p2-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--nn-border, #e5e5e5);
+  background: var(--nn-surface-2, #f4f4f5);
+  color: var(--nn-muted, #666666);
+  font-size: var(--nn-text-micro, 12px);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.nn-p2-badge--warn {
+  background: var(--nn-status-pending-bg, #fef3c7);
+  color: var(--nn-status-pending, #92400e);
+  border-color: color-mix(in srgb, var(--nn-status-pending, #92400e) 26%, var(--nn-border, #e5e5e5));
+}
+.nn-p2-badge--ok {
+  background: var(--nn-status-applied-bg, #dcfce7);
+  color: var(--nn-status-applied, #166534);
+  border-color: color-mix(in srgb, var(--nn-status-applied, #166534) 26%, var(--nn-border, #e5e5e5));
+}
+.nn-p2-badge--error {
+  background: var(--nn-status-rejected-bg, #fef2f2);
+  color: var(--nn-status-rejected, #b91c1c);
+  border-color: color-mix(in srgb, var(--nn-status-rejected, #b91c1c) 26%, var(--nn-border, #e5e5e5));
+}
+.nn-p2-badge--info {
+  background: var(--nn-status-unsent-bg, #eff6ff);
+  color: var(--nn-status-unsent, #1e40af);
+  border-color: color-mix(in srgb, var(--nn-status-unsent, #1e40af) 26%, var(--nn-border, #e5e5e5));
+}
+[data-theme='dark'] .nn-p2-badge--warn,
+.dark .nn-p2-badge--warn {
+  background: color-mix(in srgb, var(--nn-status-pending, #f59e0b) 16%, var(--nn-surface, #18181b));
+}
+[data-theme='dark'] .nn-p2-badge--ok,
+.dark .nn-p2-badge--ok {
+  background: color-mix(in srgb, var(--nn-status-applied, #22c55e) 16%, var(--nn-surface, #18181b));
+}
+[data-theme='dark'] .nn-p2-badge--error,
+.dark .nn-p2-badge--error {
+  background: color-mix(in srgb, var(--nn-status-rejected, #ef4444) 16%, var(--nn-surface, #18181b));
+}
+[data-theme='dark'] .nn-p2-badge--info,
+.dark .nn-p2-badge--info {
+  background: color-mix(in srgb, var(--nn-status-unsent, #3b82f6) 16%, var(--nn-surface, #18181b));
+}
+
+.nn-p2-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 4px 11px;
+  border-radius: var(--nn-radius-sm, 6px);
+  border: 1px solid var(--nn-border, #e5e5e5);
+  background: var(--nn-surface, #ffffff);
+  color: var(--nn-text, #0a0a0a);
+  font: inherit;
+  font-size: var(--nn-text-micro, 12px);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.nn-p2-btn:hover:not(:disabled) {
+  background: var(--nn-surface-2, #f4f4f5);
+  border-color: color-mix(in srgb, var(--nn-text, #0a0a0a) 24%, var(--nn-border, #e5e5e5));
+}
+.nn-p2-btn:focus-visible {
+  outline: 2px solid var(--nn-accent, #171717);
+  outline-offset: 1px;
+}
+.nn-p2-btn--action {
+  background: var(--nn-surface-2, #f4f4f5);
+  border-color: color-mix(in srgb, var(--nn-text, #0a0a0a) 22%, var(--nn-border, #e5e5e5));
+  color: var(--nn-text, #0a0a0a);
+}
+.nn-p2-btn--action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--nn-text, #0a0a0a) 8%, var(--nn-surface-2, #f4f4f5));
+  border-color: color-mix(in srgb, var(--nn-text, #0a0a0a) 36%, var(--nn-border, #e5e5e5));
+}
+.nn-p2-btn--sm {
+  padding: 3px 9px;
+  color: var(--nn-muted, #52525b);
+  box-shadow: none;
+}
+.nn-p2-btn--sm:hover:not(:disabled) {
+  color: var(--nn-text, #0a0a0a);
+}
+.nn-p2-btn--back {
+  padding: 3px 10px;
+  background: var(--nn-surface-2, #f4f4f5);
+  color: var(--nn-text, #0a0a0a);
+  box-shadow: none;
+}
+.nn-p2-btn--back:hover:not(:disabled) {
+  background: var(--nn-surface, #ffffff);
+  border-color: color-mix(in srgb, var(--nn-text, #0a0a0a) 24%, var(--nn-border, #e5e5e5));
+}
+.nn-p2-btn--ghost {
+  padding: 2px 8px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--nn-muted, #666666);
+  box-shadow: none;
+}
+.nn-p2-btn--ghost:hover:not(:disabled) {
+  background: var(--nn-surface-2, #f4f4f5);
+  border-color: var(--nn-border, #e5e5e5);
+  color: var(--nn-text, #0a0a0a);
+}
+.nn-p2-btn--chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: var(--nn-muted, #52525b);
+  box-shadow: none;
+}
+.nn-p2-btn--chip:hover:not(:disabled) {
+  color: var(--nn-text, #0a0a0a);
+}
+
+/* Reuse the console card surface; this class only lays out its contents. */
+.nn-pipeline2-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.nn-pipeline2-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.nn-pipeline2-row .nn-mini { flex: 1 1 auto; }
+.nn-pipeline2-view .nn-mini .nn-ku[data-ku-kind='element'] { min-width: 0; }
+.nn-pipeline2-view .nn-mini .nn-ku[data-ku-kind='element'] > .nn-ku-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nn-pipeline2-pending-identity .nn-card-badges {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.nn-pipeline2-pending-identity .nn-card-badges > .nn-ku-wrap:last-child {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+.nn-pipeline2-pending-identity .nn-ku[data-ku-kind='element'] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.nn-pipeline2-pending-identity .nn-ku[data-ku-kind='element'] > .nn-ku-label {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nn-pipeline2-episodes {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--nn-border);
+}
+.nn-pipeline2-episode-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nn-pipeline2-episode-row .nn-mini { flex: 1 1 auto; }
+.nn-pipeline2-series-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.nn-pipeline2-series-head .nn-mini { flex: 1 1 auto; }
+
+.nn-pipeline2-sheet-host { min-width: 0; }
+.nn-pipeline2-sheet-host .nn-sheet-tabs { margin: 0 0 10px; }
+.nn-pipeline2-sheet-tabs { margin: 0 0 10px; }
+.nn-pipeline2-view .nn-card-fields {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--nn-border, #e5e5e5);
+  border-radius: var(--nn-radius, 8px);
+  overflow: hidden;
+  background: var(--nn-surface, #fff);
+}
+.nn-pipeline2-view .nn-card-fields > .nn-ku-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  border-bottom: 1px solid var(--nn-border, #e5e5e5);
+  padding: 8px 14px;
+}
+.nn-pipeline2-view .nn-card-fields > .nn-ku-wrap:last-child { border-bottom: 0; }
+.nn-pipeline2-view .nn-card-fields > .nn-ku-wrap > .nn-ku[data-ku-pair='field'] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* DaisyUI collapse disclosure with the console card as its surface. */
+.nn-pipeline2-scene {
+  padding: 0;
+  overflow: hidden;
+}
+.nn-pipeline2-scene > .collapse-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-height: 0;
+  padding: 10px 42px 10px 14px;
+  cursor: pointer;
+}
+.nn-pipeline2-scene > .collapse-content { min-width: 0; padding: 0 14px 14px; }
+.nn-pipeline2-scene[open] > .collapse-title { border-bottom: 1px solid var(--nn-border); }
+.nn-pipeline2-scene-head .nn-scene-thumb {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid var(--nn-border);
+  border-radius: var(--nn-radius-sm, 6px);
+}
+.nn-pipeline2-scene-head .nn-scene-thumb img,
+.nn-pipeline2-scene-head .nn-scene-thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nn-pipeline2-scene-head .nn-card-badges { min-width: 0; }
+.nn-pipeline2-scene-head .nn-ku[data-ku-kind='element'] { max-width: min(52vw, 36rem); }
+.nn-pipeline2-scene-body h4 {
+  margin: 14px 0 6px;
+  font-size: var(--nn-text-small, 14px);
+  font-weight: 650;
+}
+.nn-pipeline2-scene-body .nn-review-media { margin-top: 10px; }
+
+.nn-pipeline2-view .nn-layer-media { width: 100%; max-width: 480px; }
+.nn-pipeline2-view .nn-layer-media .nn-visual-thumb video,
+.nn-pipeline2-view .nn-layer-media .nn-visual-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The shared nnUI grid owns table styling; only the cascade needs intrinsic width. */
+.nn-pipeline2-cascade-scroll { max-width: 100%; min-width: 0; }
+.nn-pipeline2-cascade-table { width: max-content; min-width: 100%; }
+.nn-pipeline2-cascade-table th,
+.nn-pipeline2-cascade-table td { white-space: nowrap; }
+.nn-pipeline2-cascade-table .nn-ku { max-width: 24rem; }
+.nn-pipeline2-verdicts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+
+.nn-pipeline2-tab .nn-output-row,
+.nn-pipeline2-tab .nn-delivery-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--nn-border);
+}
+.nn-pipeline2-tab .nn-output-row:last-child,
+.nn-pipeline2-tab .nn-delivery-row:last-child { border-bottom: 0; }
+.nn-pipeline2-view .empty-state { padding: 18px 0; }
+
+@media (max-width: 640px) {
+  .nn-pipeline2-row { align-items: flex-start; flex-wrap: wrap; }
+  .nn-pipeline2-row > .nn-mini { flex: 1 1 100%; width: 100%; }
+  .nn-pipeline2-row > .nn-pipeline2-pending-identity { flex: 1 1 100%; width: 100%; }
+  .nn-pipeline2-row > .btn,
+  .nn-pipeline2-row > .nn-p2-btn { margin-left: auto; }
+  .nn-pipeline2-episode-row { flex-wrap: wrap; }
+  .nn-pipeline2-episode-row > .btn,
+  .nn-pipeline2-episode-row > .nn-p2-btn { margin-left: auto; }
+  .nn-pipeline2-scene > .collapse-title { padding-left: 10px; }
+  .nn-pipeline2-scene > .collapse-content { padding-right: 10px; padding-left: 10px; }
+}

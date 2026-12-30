@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-5-0"
 title: "Using the coNNtent Blueprint"
@@ -44,49 +44,50 @@ and `produce_video_procedures_NN.md` routes a video request that names no series
 also declare a drafting procedure of its own, which `produce-video` hands off to; this guide
 covers the default, `plan-an-episode`.
 
-### NN Work: Set up the Domain
+### NN Step: Set up the Domain
 slug:: run-set-up-the-domain
-call:: set_up_the_domain_procedures_NN.md
+call:: set-up-the-domain
 next:: @run-define-a-frame
 inputs_required:: @domaiNN-root
 outputs_expected:: @domain-setup-changeset
 Start a run of Set up the Domain on its own procedure document. This guide only orders the six.
 
-### NN Work: Define a Frame
+### NN Step: Define a Frame
 slug:: run-define-a-frame
-call:: define_a_frame_procedures_NN.md
+call:: define-a-frame
 next:: @run-define-a-character
 inputs_required:: @domain-setup-changeset
 outputs_expected:: @frame-folder
 Start a run of Define a Frame on its own procedure document. This guide only orders the six.
 
-### NN Work: Define a Character
+### NN Step: Define a Character
 slug:: run-define-a-character
-call:: define_a_character_procedures_NN.md
+call:: define-a-character
 next:: @run-create-a-series
 inputs_required:: @domain-setup-changeset
 outputs_expected:: @character-folder
 Start a run of Define a Character on its own procedure document. This guide only orders the six.
 
-### NN Work: Create a Series
+### NN Step: Create a Series
 slug:: run-create-a-series
-call:: create_a_series_procedures_NN.md
+call:: create-a-series
 next:: @run-plan-an-episode
 inputs_required:: @domain-setup-changeset
 outputs_expected:: @series-document
 Start a run of Create a Series on its own procedure document. This guide only orders the six.
 
-### NN Work: Plan an Episode
+### NN Step: Plan an Episode
 slug:: run-plan-an-episode
-call:: plan_an_episode_procedures_NN.md
+call:: plan-an-episode
 next:: @run-produce-an-episode
 inputs_required:: @series-document
 outputs_expected:: @sealed-scene-draft
 Start a run of Plan an Episode on its own procedure document. This guide only orders the six.
 
-### NN Work: Produce an Episode
+### NN Step: Produce an Episode
 slug:: run-produce-an-episode
-call:: produce_an_episode_procedures_NN.md
+call:: produce-an-episode
+output:: @first-episode-walk
 inputs_required:: @sealed-scene-draft
 outputs_expected:: @delivered-episode
 Start a run of Produce an Episode on its own procedure document. This guide only orders the six.

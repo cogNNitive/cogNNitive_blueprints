@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-3-0"
 title: "Produce Video"
@@ -32,9 +32,9 @@ production, sourcing or spend. Every spend happens inside the procedure it hands
 behind that procedure's own gates. It starts when `domain-setup-changeset` is applied and a person
 asks for a video.
 
-### NN Work: Clarify the goal
+### NN Step: Clarify the goal
 slug:: clarify-the-goal
-next:: [@list-the-series, @hand-off-to-create-a-series, @hand-off-to-produce-an-episode]
+next:: [new-episode → @list-the-series, new-series → @hand-off-to-create-a-series, existing-episode → @hand-off-to-produce-an-episode]
 step_type:: decision
 executor:: human
 decision:: a new episode in an existing series (new-episode, the default), a new series (new-series), or producing an episode that already exists (existing-episode)
@@ -44,11 +44,10 @@ The default answer is a new episode in an existing series. A new series hands of
 off to `produce-an-episode` (Produce an Episode) with that episode. Both ids are listed in
 `procedures_catalog_NN.md`.
 
-### NN Work: List the series
+### NN Step: List the series
 slug:: list-the-series
 next:: @choose-the-series
 step_type:: task
-condition:: outcome == new-episode
 executor:: agent
 produces:: the list of series of the domaiNN, one entry per scope document, each with its slug, `title` and `language`
 scope:: internal
@@ -57,7 +56,7 @@ carries `scope: true`, canonically `<s>_coNNtent_NN.md`. A folder without a scop
 not a series. A folder name or a file name alone therefore never lists one. Read the series
 list from the documents at every run, never from a list remembered from an earlier one.
 
-### NN Work: Choose the series
+### NN Step: Choose the series
 slug:: choose-the-series
 next:: @read-the-procedure-the-series-declares
 step_type:: decision
@@ -67,7 +66,7 @@ scope:: internal
 When the domaiNN has exactly one series, it is offered as the default, and a person still
 confirms it.
 
-### NN Work: Read the procedure the series declares
+### NN Step: Read the procedure the series declares
 slug:: read-the-procedure-the-series-declares
 next:: @confirm-the-content-source
 step_type:: task
@@ -82,7 +81,7 @@ its scope document, as `fills: { <procedure-id>: { <slot>: <value> } }`. One dec
 that procedure. Several mean a person picks one. None means the bluepriNNt's
 `draft-scene-visuals` is offered as the default.
 
-### NN Work: Confirm the content source
+### NN Step: Confirm the content source
 slug:: confirm-the-content-source
 next:: @hand-off-to-the-declared-procedure
 step_type:: decision
@@ -93,10 +92,11 @@ Sources still to be acquired belong to a procedure of the domaiNN that acquires 
 that one first, then return with its normalized sources. This procedure never fetches or
 selects sources itself.
 
-### NN Work: Hand off to the declared procedure
+### NN Step: Hand off to the declared procedure
 slug:: hand-off-to-the-declared-procedure
 step_type:: task
 executor:: agent
+output:: @production-hand-off
 produces:: a started run of the declared procedure, from `procedure_start` with its id and `path` set to the series folder
 scope:: internal
 `procedure_start` applies the scope document's fills and the slot defaults. It refuses a
@@ -105,10 +105,9 @@ On a refusal, ask for the missing value or the right procedure, and never invent
 here the declared procedure owns the run, its reviews and its spend gates, and this router
 spends nothing.
 
-### NN Work: Hand off to Create a Series
+### NN Step: Hand off to Create a Series
 slug:: hand-off-to-create-a-series
 step_type:: task
-condition:: outcome == new-series
 executor:: agent
 produces:: a started run of `create-a-series` (Create a Series), from `procedures_catalog_NN.md`
 scope:: internal
@@ -116,11 +115,11 @@ A new series is authored before any of its episodes, so this procedure ends here
 `create-a-series` wizard decides what the series is. Ask for the next episode once that is
 applied.
 
-### NN Work: Hand off to Produce an Episode
+### NN Step: Hand off to Produce an Episode
 slug:: hand-off-to-produce-an-episode
 step_type:: task
-condition:: outcome == existing-episode
 executor:: agent
+output:: @production-hand-off
 produces:: a started run of `produce-an-episode` (Produce an Episode), from `procedures_catalog_NN.md`, with that episode as its `episode` slot
 scope:: internal
 The episode already exists, so there is no series to choose and no content to confirm. Ask

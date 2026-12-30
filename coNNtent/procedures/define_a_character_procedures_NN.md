@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-2-0"
 title: "Define a Character"
@@ -33,7 +33,7 @@ Each step declares its `executor`: `agent`, `engine` or `human`, a person decidi
 the console section the step names. Engine commands resolve from `<SKILL_DIR>`
 (`~/.agents/skills/nn-conntent/` expanded via `$HOME` / `os.homedir()` on Windows).
 
-### NN Work: Choose the character name and level
+### NN Step: Choose the character name and level
 slug:: choose-the-character-name-and-level
 next:: @collect-the-source-images
 step_type:: decision
@@ -51,7 +51,7 @@ later moves the folder as it is (the bytes and shas do not change), but it inval
 already written into a pending proposal, so write a new proposal instead of editing its
 notes.
 
-### NN Work: Collect the source images
+### NN Step: Collect the source images
 slug:: collect-the-source-images
 next:: @ask-for-a-file-path
 step_type:: decision
@@ -62,7 +62,7 @@ Every pose is one image file on disk. A prompt-generated pose is produced first 
 file before it becomes a pose. One frontal photo is enough to start: the other poses are
 produced from it.
 
-### NN Work: Ask for a file path
+### NN Step: Ask for a file path
 slug:: ask-for-a-file-path
 next:: @choose-a-voice-per-language
 step_type:: decision
@@ -74,7 +74,7 @@ in the chat needs the path of its original file, saved first. The image is never
 recreated or guessed in place of the file. Without the answer about a real person's photo
 nothing is copied.
 
-### NN Work: Choose a voice per language
+### NN Step: Choose a voice per language
 slug:: choose-a-voice-per-language
 next:: @clone-the-character-voices
 step_type:: decision
@@ -87,7 +87,7 @@ before any narration. Verify the selected Voice before the first episode depends
 system voice IDs (`Friendly_Person`, `Deep_Voice_Man`) carry no language suffix (`_Es` fails
 with HTTP 400), so confirm that any overlay override uses the provider's exact `voice_id`.
 
-### NN Work: Clone the character voices
+### NN Step: Clone the character voices
 slug:: clone-the-character-voices
 next:: @choose-the-appearance-defaults
 step_type:: task
@@ -104,7 +104,7 @@ Voice slug. A re-clone of an existing name needs `--force`, which is never assum
 existing catalog Voice was chosen instead of cloning, skip cloning and do not add a duplicate
 `Voice` element.
 
-### NN Work: Choose the appearance defaults
+### NN Step: Choose the appearance defaults
 slug:: choose-the-appearance-defaults
 next:: @keep-the-character-original
 step_type:: decision
@@ -126,7 +126,7 @@ shipped catalog is `pruna-ai/p-image/upscale`; a detail-reimagining upscaler is 
 photo of a real person. Quote the price before the call, and skip the upscale when the stills
 already exceed the canvas that reads them.
 
-### NN Work: Keep the character original
+### NN Step: Keep the character original
 slug:: keep-the-character-original
 next:: @correct-the-character-master
 step_type:: task
@@ -138,7 +138,7 @@ cropped or overwritten afterwards. It is the only copy the person does not have 
 of, and the sha256 recorded by Deliver the character proposal proves which file every still
 came from. A second supplied source gets its own file in the same folder.
 
-### NN Work: Correct the character master
+### NN Step: Correct the character master
 slug:: correct-the-character-master
 next:: @describe-the-character-appearance
 step_type:: task
@@ -200,7 +200,7 @@ head centred and level, with air above the scalp;
 
 pure-white background: no vignette, gradient, shadow, colour cast or stray dot.
 
-### NN Work: Describe the character appearance
+### NN Step: Describe the character appearance
 slug:: describe-the-character-appearance
 next:: @produce-the-character-stills
 step_type:: task
@@ -215,7 +215,7 @@ It is observed from the master and never invented: anything the master does not 
 out instead of guessed, and a trait taken from the original photograph rather than from the
 generated master says so.
 
-### NN Work: Produce the character stills
+### NN Step: Produce the character stills
 slug:: produce-the-character-stills
 next:: @sample-the-character-models
 step_type:: task
@@ -233,7 +233,7 @@ seen from the side: it is listed in the proposal as a generated still, never as 
 photograph. Always look at what came back: every pose passes the acceptance checklist of
 Correct the character master before it is recorded.
 
-### NN Work: Sample the character models
+### NN Step: Sample the character models
 slug:: sample-the-character-models
 next:: @build-the-character-folder
 step_type:: task
@@ -289,11 +289,12 @@ short side of the returned pixels), not the declared one.
 Verify required model inputs before batching (some models require a `prompt` field); test one
 clip before running a full sweep.
 
-### NN Work: Build the character folder
+### NN Step: Build the character folder
 slug:: build-the-character-folder
 next:: @deliver-the-character-proposal
 step_type:: task
 executor:: agent
+output:: @character-folder
 produces:: `CHARACTER.md` (frontmatter `name`, `voices: {<lang>: <Voice slug>}`, `default_pose`, `avatar_model`, `avatar_resolution`, `default_background`) plus `Original/`, `avatars/` with the master and the aspect-matched poses (`front` for 16:9, `front-square` for 1:1, optional `front-vertical` for 9:16) and any sample clips, optional `backgrounds/<name>.<ext>`, `voice/` holding the voice samples, and the prose
 scope:: internal
 `CHARACTER.md` frontmatter declares `name`, equal to the folder slug. `voices` is a map of ISO
@@ -316,7 +317,7 @@ pre-compile guard refuses one in a Scene with no narration (`avatar-requires-nar
 character who appears but does not speak is a `type:: media` Layer with `asset::` pointing at the
 pose file, `placement:: full` and `timing:: scene`.
 
-### NN Work: Deliver the character proposal
+### NN Step: Deliver the character proposal
 slug:: deliver-the-character-proposal
 next:: @approve-the-character-proposal
 step_type:: task
@@ -341,7 +342,7 @@ already uses the character, you may also verify resolution with
 `node ~/.agents/skills/nn-conntent/scripts/produce.mjs <episode> --dry-run`. The changeset is
 never applied inside this step.
 
-### NN Work: Approve the character proposal
+### NN Step: Approve the character proposal
 slug:: approve-the-character-proposal
 step_type:: decision
 executor:: human

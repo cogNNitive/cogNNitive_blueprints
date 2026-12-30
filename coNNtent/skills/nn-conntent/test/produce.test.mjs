@@ -241,6 +241,11 @@ const assertStop = async (promise, code, exitCode) => {
     assert.ok(err instanceof ProduceStop, `expected ProduceStop, got ${err?.name}: ${err?.message}`)
     assert.equal(err.code, code)
     assert.equal(err.exitCode, exitCode)
+    if (code === 'review-required' || code === 'preview-required') {
+      assert.match(err.message, /save.*approval/i)
+      assert.match(err.message, /import_console/)
+      assert.match(err.message, /apply/i)
+    }
     return true
   })
 }

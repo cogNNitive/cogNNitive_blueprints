@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
 title: "Set up the Domain"
@@ -22,7 +22,7 @@ block. It does not cover any series, frame or character the domaiNN later holds.
 when a folder will hold the domaiNN, the bluepriNNt is installed and Node.js is available. The
 folder carries no legacy layout and no applied setup.
 
-### NN Work: Confirm the domaiNN root
+### NN Step: Confirm the domaiNN root
 slug:: confirm-the-domainn-root
 next:: @adopt-the-blueprint-defaults
 step_type:: task
@@ -34,7 +34,7 @@ Run the folder-contract check on the chosen root. Any legacy path stops setup. T
 `video-guard.json` and the old `video-ledger.jsonl`. Report every finding and name the new
 location each message gives. Propose a new folder instead of adapting the old one.
 
-### NN Work: Adopt the blueprint defaults
+### NN Step: Adopt the blueprint defaults
 slug:: adopt-the-blueprint-defaults
 next:: @choose-the-domainn-defaults
 step_type:: task
@@ -49,7 +49,7 @@ still hold its own `video-defaults_coNNtent_NN.md` (or a legacy `video-defaults_
 an existing one untouched and offer its values as the defaults. The baseline carries no
 `language` and no `budget`, so both are asked for.
 
-### NN Work: Choose the domaiNN defaults
+### NN Step: Choose the domaiNN defaults
 slug:: choose-the-domainn-defaults
 next:: @check-the-provider-credentials
 step_type:: decision
@@ -69,7 +69,7 @@ a recorded change: the field on the document that owns it (a created Series or V
 console's `Domain > Config` edit when a domain override is created. No answer is written by
 copying or editing a file outside a changeset.
 
-### NN Work: Check the provider credentials
+### NN Step: Check the provider credentials
 slug:: check-the-provider-credentials
 next:: @review-the-catalog-and-its-prices
 step_type:: task
@@ -82,7 +82,7 @@ path. A bare `~` is never expanded by `node`, so it is not used. Running it veri
 HyperFrames CLI and GSAP and reports the provider keys the bluepriNNt declares. A missing key is
 named. Nothing is installed and nothing is spent.
 
-### NN Work: Review the catalog and its prices
+### NN Step: Review the catalog and its prices
 slug:: review-the-catalog-and-its-prices
 next:: @register-a-voice-per-language
 step_type:: task
@@ -93,7 +93,7 @@ Read the merged catalog, `model-catalog_coNNtent_NN.md` over the package catalog
 requested and missing from the catalog is proposed as a `Model` element. A price is never
 invented.
 
-### NN Work: Register a voice per language
+### NN Step: Register a voice per language
 slug:: register-a-voice-per-language
 next:: @clone-the-chosen-voices
 step_type:: decision
@@ -104,7 +104,7 @@ Each chosen language needs at least one voice. A Voice whose `language` differs 
 is refused, and another is asked for. The wizard reaches the proposal only when every chosen
 language has a voice, or when a recorded choice defers the language.
 
-### NN Work: Clone the chosen voices
+### NN Step: Clone the chosen voices
 slug:: clone-the-chosen-voices
 next:: @check-whispercpp
 step_type:: task
@@ -119,7 +119,7 @@ carrying its `language`. A re-clone of an existing name needs the explicit force
 never assumed. The script refuses a name or a sample already cloned and ledgers every attempt, so
 a repeated call never pays twice.
 
-### NN Work: Check whisper.cpp
+### NN Step: Check whisper.cpp
 slug:: check-whispercpp
 next:: @decide-on-the-whisper-install
 step_type:: task
@@ -132,7 +132,7 @@ Run through `node` with the same double-quoted `"$HOME/..."` form (see Check the
 models; whisper is an optional prerequisite. When whisper or its models are missing and the chosen
 `captions` is not `off`, the install offer is raised before the proposal.
 
-### NN Work: Decide on the whisper install
+### NN Step: Decide on the whisper install
 slug:: decide-on-the-whisper-install
 next:: @create-the-library-skeleton
 step_type:: decision
@@ -143,7 +143,7 @@ One prompt lists what will be installed and the approximate download size. Nothi
 silently, and `produce` never installs as a side effect. Declining leaves setup valid, and
 `captions:: off` remains a valid choice.
 
-### NN Work: Create the library skeleton
+### NN Step: Create the library skeleton
 slug:: create-the-library-skeleton
 next:: @summarise-and-deliver-the-setup-proposal
 step_type:: task
@@ -155,11 +155,12 @@ which entries in `.gitignore` already exist, report them, and create or append o
 missing. Append the managed block when absent: `.cognnitive/cache/`, `.cognnitive/video/`,
 `hyperframes/` and the animatic. Verify that `library/` is not ignored.
 
-### NN Work: Summarise and deliver the setup proposal
+### NN Step: Summarise and deliver the setup proposal
 slug:: summarise-and-deliver-the-setup-proposal
 next:: @approve-the-setup-proposal
 step_type:: task
 executor:: agent
+output:: @domain-setup-changeset
 produces:: a sealed `proposed` changeset written with `writeProposedChangeset`, plus its dry-apply result
 scope:: internal
 Summarise every decision before proposing. The changeset carries `add_model` for
@@ -169,7 +170,7 @@ created later by a recorded change (see Choose the domaiNN defaults). One `produ
 record holds the sha256 of every file the wizard created. Dry-apply it against the workspace.
 It must pass before a person is asked to approve. It is never applied inside this step.
 
-### NN Work: Approve the setup proposal
+### NN Step: Approve the setup proposal
 slug:: approve-the-setup-proposal
 step_type:: decision
 executor:: human

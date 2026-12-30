@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-1-0"
 slots:
@@ -23,7 +23,7 @@ Covers one episode from a sealed scene draft to a delivered episode, through eve
 approval is performed by a person. It starts when `sealed-scene-draft` is validated, or a content
 change re-opened an episode, and the declared gates are open.
 
-### NN Work: Run produce to the script gate
+### NN Step: Run produce to the script gate
 slug:: run-produce-to-the-script-gate
 next:: @review-the-script
 step_type:: task
@@ -49,7 +49,7 @@ the proposal first): it proposes a `repin_blueprint` changeset that moves the pi
 installed version and leaves `parent_spec.name: coNNtent`. Apply it, then run produce again.
 Never patch the frontmatter by hand: a hand edit is not a change and leaves no record.
 
-### NN Work: Review the script
+### NN Step: Review the script
 slug:: review-the-script
 next:: @decide-the-script-verdicts
 step_type:: task
@@ -64,9 +64,9 @@ Read every scene in order: its Kind, its narration, the estimate (USD) against `
 verdict control. A reason is a changeset comment on the scene, never a field. When the person
 attaches an exported `domaiNN_console.html`, import it via `nn-mcp.import_console`.
 
-### NN Work: Decide the script verdicts
+### NN Step: Decide the script verdicts
 slug:: decide-the-script-verdicts
-next:: @run-produce-to-the-preview-gate
+next:: [approved → @run-produce-to-the-preview-gate]
 step_type:: decision
 executor:: human
 decision:: `approved` or `needs-change` with a reason for every scene
@@ -82,7 +82,7 @@ record a verdict without the person's explicit confirmation. A verdict signs the
 scene with a pending edit in the same draft therefore offers no verdict. Apply the edit first,
 reopen the console or rerun `--dry-run`, then approve.
 
-### NN Work: Run produce to the preview gate
+### NN Step: Run produce to the preview gate
 slug:: run-produce-to-the-preview-gate
 next:: @review-the-animatic
 step_type:: task
@@ -94,7 +94,7 @@ stops at the `preview` gate. No avatar call is made before it. The animatic is b
 a scene is open and changed since the last animatic: a rerun with nothing changed reuses it and
 stops in seconds, and a preview whose every scene is signed builds none.
 
-### NN Work: Review the animatic
+### NN Step: Review the animatic
 slug:: review-the-animatic
 next:: @approve-the-avatar-spend
 step_type:: task
@@ -108,7 +108,7 @@ scene stills. A scene whose `reviewed_hash` no longer matches is refused with "c
 since you reviewed it; reopen the console". When the person attaches an exported
 `domaiNN_console.html`, import it via `nn-mcp.import_console`.
 
-### NN Work: Approve the avatar spend
+### NN Step: Approve the avatar spend
 slug:: approve-the-avatar-spend
 next:: @run-produce-to-delivered
 step_type:: decision
@@ -120,11 +120,12 @@ asked. With `review_gates:: []` (the default), a `budget` gate still appears whe
 exceeds `budget` (USD). When `chat` is in `review_origins` (the default), either gate can be
 confirmed in the conversation (`origin: chat`, `reviewer: chat:<name>`) or in the console.
 
-### NN Work: Run produce to delivered
+### NN Step: Run produce to delivered
 slug:: run-produce-to-delivered
 next:: @read-the-result
 step_type:: task
 executor:: engine
+output:: @delivered-episode
 command:: node ~/.agents/skills/nn-conntent/scripts/produce.mjs {episode}
 scope:: internal
 `produce` synthesizes the avatars, compiles once, links assets and renders every output format
@@ -133,7 +134,7 @@ check. It writes the thumbnails and the description, delivers under `deliveries/
 sets `status:: delivered`. Delivery is automatic once QA passes and is the final outcome of
 this run, not a step of its own.
 
-### NN Work: Read the result
+### NN Step: Read the result
 slug:: read-the-result
 step_type:: task
 executor:: human

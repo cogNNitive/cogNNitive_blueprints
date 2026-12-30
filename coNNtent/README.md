@@ -24,6 +24,9 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 ## Contents
 
 - `README.md`
+- `assets/console-sheet-scene.js`
+- `assets/console-sheet-series.js`
+- `assets/console-sheet-video.js`
 - `assets/console-view-conntent.css`
 - `assets/console-view-conntent.data.mjs`
 - `assets/console-view-conntent.js`
@@ -31,25 +34,18 @@ Start with the "Using the coNNtent Blueprint" procedure: set up the domaiNN, cre
 - `defaults/video-defaults_coNNtent_NN.md`
 - `library/components/b-roll/COMPONENT.md`
 - `library/components/b-roll/index.html`
-- `library/components/b-roll/preview.mp4`
 - `library/components/caption/COMPONENT.md`
 - `library/components/caption/index.html`
-- `library/components/caption/preview.mp4`
 - `library/components/lower-third/COMPONENT.md`
 - `library/components/lower-third/index.html`
-- `library/components/lower-third/preview.mp4`
 - `library/components/quote/COMPONENT.md`
 - `library/components/quote/index.html`
-- `library/components/quote/preview.mp4`
 - `library/components/split-screen/COMPONENT.md`
 - `library/components/split-screen/index.html`
-- `library/components/split-screen/preview.mp4`
 - `library/components/title/COMPONENT.md`
 - `library/components/title/index.html`
-- `library/components/title/preview.mp4`
 - `library/components/watermark/COMPONENT.md`
 - `library/components/watermark/index.html`
-- `library/components/watermark/preview.mp4`
 - `library/frames/neutral/FRAME.md`
 - `procedures/configure_cascade_procedures_NN.md`
 - `procedures/create_a_series_procedures_NN.md`

@@ -25,6 +25,11 @@
       "version": "V_0-38-0",
       "file": "conntent_V_0-38-0.zip",
       "digest": "sha256:bb59db4aed5ce029f9d0a38102550305c3726b5ca14a17b532e9a5b1c3223805"
+    },
+    {
+      "version": "V_0-38-1",
+      "file": "conntent_V_0-38-1.zip",
+      "digest": "sha256:4e55b7e7d4a384cc7ab1cffbdaba31bf0985ca964630ae6bf8faa010225ee6d3"
     }
   ]
 }

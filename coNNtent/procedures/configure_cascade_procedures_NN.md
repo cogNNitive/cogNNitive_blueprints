@@ -1,7 +1,7 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-14-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
 knowledge_version: "V_0-2-0"
 title: "Configure Cascade Parameters"
@@ -31,7 +31,7 @@ dry run. It does not cover a parameter's own grammar, which its Field Definition
 starts when `domain-setup-changeset` is applied, and for the series or video scope when
 `series-document` is applied.
 
-### NN Work: Choose the parameter and its scope
+### NN Step: Choose the parameter and its scope
 slug:: choose-the-parameter-and-its-scope
 next:: @locate-the-scope-document
 step_type:: decision
@@ -43,7 +43,7 @@ episode belongs to the series; a value repeated in every series belongs to the d
 `daily_budget` is settable only at the domain scope. A Scene Kind contributes only its
 `presets`, never a direct parameter.
 
-### NN Work: Locate the scope document
+### NN Step: Locate the scope document
 slug:: locate-the-scope-document
 next:: @write-the-value-or-the-preset
 step_type:: task
@@ -55,11 +55,12 @@ the package baseline already applies; create a domain override through the conso
 `Domain > Config` recorded edit, never by copying a model document into the domaiNN. Tune the
 domain document, never the package file.
 
-### NN Work: Write the value or the Preset
+### NN Step: Write the value or the Preset
 slug:: write-the-value-or-the-preset
 next:: @approve-the-cascade-change
 step_type:: task
 executor:: agent
+output:: @cascade-change
 produces:: a sealed `proposed` changeset written with `writeProposedChangeset` that sets the field on the target element, or adds a `## NN Preset: <name>` element and appends its bare name to that element's `presets::` list
 scope:: internal
 Use a Preset when one bundle of values applies in more than one place. Set the field directly
@@ -67,7 +68,7 @@ when it is one value at one level. A level's explicit fields beat its own Preset
 Preset of a list wins. Lists are additive across levels. A Preset that omits a parameter does
 not reset it. Dry-apply the changeset, which is never applied inside this step.
 
-### NN Work: Approve the cascade change
+### NN Step: Approve the cascade change
 slug:: approve-the-cascade-change
 next:: @check-the-resolved-values
 step_type:: decision
@@ -77,7 +78,7 @@ scope:: internal
 Only an applied change takes effect. A changed voice, voice model, speed or emotion is part of
 the synthesized-audio cache identity. The next run re-synthesizes the narration it affects.
 
-### NN Work: Check the resolved values
+### NN Step: Check the resolved values
 slug:: check-the-resolved-values
 step_type:: task
 executor:: engine
