@@ -1,98 +1,102 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-15-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
-knowledge_version: "V_0-3-0"
-title: "Using the domaiNN Blueprint"
+knowledge_version: "V_0-4-0"
+title: "Using the Procedures Blueprint"
+slots:
+  - name: procedure
+    kind: value
+    required: false
+    default: ""
+    type: string
+    label: Target procedure
+    description: Optional procedure slug or id to start after inspecting the catalog.
 ---
 
 # NN Procedure
 
-## NN Procedure: Using the domaiNN Blueprint
-slug:: using-the-domain-blueprint
-short_name:: Set up a domaiNN
+## NN Procedure: Using the Procedures Blueprint
+slug:: using-the-procedures-blueprint
+short_name:: Run a procedure
 category:: transformation
-summary:: Getting started with the domaiNN blueprint: declare the root document, register the models and the bluepriNNts each one follows, bring the sources in, and validate the domaiNN.
-inputs_required:: @domain-root
-outputs_expected:: @validated-domain
-tags:: [procedure, domain, setup, models, sources, validation]
+summary:: Discover available procedures across domain and bluepriNNt scopes, optionally author a new SOP, start a run, record steps and human requests, and close the run.
+tags:: [procedure, runs, workflow, execution, guidance]
 
-Covers one domaiNN from an undefined root to a validated domain with its sources imported. It does not cover the blueprint content of the models it registers, and it does not cover upgrading a domaiNN built on older bluepriNNt versions. It starts when a domaiNN has to be set up and maintained.
+Covers selecting and running one procedure under the `procedures` and `runs` bluepriNNts, from catalog discovery to a closed run record under `runs/`. It does not cover the domain-specific work inside each called procedure. A run starts when a person or agent wants to execute a repeatable workflow with auditable state.
 
-### NN Work: Declare the domain root
-slug:: declare-the-domain-root
+### NN Step: Discover Available Procedures
+slug:: discover-available-procedures
 step_type:: task
-next:: @register-models-and-bluepriNNts
-condition:: The domaiNN has no root document yet
-input:: @domain-root
-output:: @domain-root
-tool:: @console
-executor:: human
-scope:: internal
-Name the root document exactly `domaiNN_NN.md` and declare there the domain's title, its directory conventions and the indexes of the models, sources, procedures and artifacts it holds. Current tooling never loads a legacy `workspace*.md` name, so a root under another name is invisible to every command below.
-
-### NN Work: Register models and bluepriNNts
-slug:: register-models-and-bluepriNNts
-step_type:: task
-next:: @import-sources-and-run-procedures
-condition:: The domain root is declared
-input:: @domain-root
-output:: @registered-domain
-tool:: @console
-executor:: human
-scope:: internal
-List each kNNowledge model in the root's Models index and declare the bluepriNNt it follows in its `parent_spec`. A model whose `parent_spec` resolves to nothing validates against no schema, so register the parent before the model that needs it.
-
-### NN Work: Import sources and run procedures
-slug:: import-sources-and-run-procedures
-step_type:: task
-next:: @validate-domain-integrity
-condition:: The models and their bluepriNNts are registered
-input:: @registered-domain
-output:: @processed-sources
-tool:: @ai-agent
+next:: @select-or-author-procedure
+input:: domaiNN_NN.md
+output:: @procedure-selection
+tool:: @nn-mcp
 executor:: agent
-scope:: internal
-Bring the domain's sources into `sources/import/` with their sidecars, running the format procedure each one needs, then run the procedures the domain declares.
 
-### NN Work: Validate domain integrity
-slug:: validate-domain-integrity
-step_type:: task
-condition:: The sources are imported and the procedures ran
-input:: @processed-sources
-output:: @validated-domain
+Call `list_blueprint_procedures` to inspect every selected procedure across model, domain, and bluepriNNt scopes. Confirm the target `{procedure}` (if given) and its required slots, then record the selection in the run outputs.
+
+### NN Step: Select or Author a Procedure
+slug:: select-or-author-procedure
+step_type:: decision
+decision:: Is the needed workflow already in the catalog, or should a new SOP be authored first?
+next:: [run-existing → @execute-and-close-run, author-new → @author-new-procedure]
+input:: @procedure-selection
 tool:: @console
 executor:: human
-scope:: internal
-Check the domaiNN for consistency, concept drift and linkage between its models, against the bluepriNNts they follow. Fix what the validator names before declaring the domain usable.
+
+Review the discovered procedures and their summaries. Record `run-existing` to run a cataloged procedure, or `author-new` to document a new SOP first. This decision is performed by the procedure operator.
+
+### NN Step: Author a New Procedure
+slug:: author-new-procedure
+step_type:: task
+next:: @execute-and-close-run
+call:: procedure-documentation-lifecycle
+input:: @procedure-selection
+output:: @authored-procedure-note
+tool:: @nn-mcp
+executor:: agent
+
+Start a run of `document-sop` to draft and validate the new SOP under `procedures/`. Record the new procedure id and file path in the run outputs.
+
+### NN Step: Execute and Close the Run
+slug:: execute-and-close-run
+step_type:: task
+input:: @procedure-selection
+output:: @completed-run-summary
+tool:: @nn-mcp
+executor:: agent
+
+Start the target procedure with `procedure_start`, supplying every required slot. Use the filename-derived id returned by discovery; the Procedure element slug can differ. Read `procedure_state` before advancing a step. For a human step, hand the person the run's console link and wait for their decision, field entries, or output. Consume filed Step Requests through `procedure_pending` and `procedure_record` or import the person's console with `import_console`. Verify required outputs before completing a step and record the actual outcome. Close the run once terminal; a completed run can be handed to the administrator or agent from the console.
 
 # NN Tools
 
+## NN Tools: nn-mcp
+slug:: nn-mcp
+The cogNNitive MCP server providing `list_blueprint_procedures`, `procedure_start`, `procedure_state`, `procedure_record`, `procedure_pending`, and `validate_procedure`.
+
 ## NN Tools: Console
 slug:: console
-scope:: internal
-The domaiNN console, where a person configures and inspects the domain.
-
-## NN Tools: AI Agent
-slug:: ai-agent
-scope:: internal
-The AI agent that imports sources and runs procedures on the person's behalf.
+The domaiNN console where a person inspects procedure graphs, answers decisions, fills element fields, and submits step requests.
 
 # NN Artifact
 
-## NN Artifact: Domain Root
-slug:: domain-root
-The `domaiNN_NN.md` document at the root of the domaiNN.
+## NN Artifact: Procedure Selection
+slug:: procedure-selection
+kind:: file
+at:: runs/{run}/outputs/procedure-selection/selection.md
+The chosen procedure id, its scope origin, and the slot values required to start it.
 
-## NN Artifact: Registered Domain
-slug:: registered-domain
-The domaiNN with its models listed and each one's bluepriNNt declared.
+## NN Artifact: Authored Procedure Note
+slug:: authored-procedure-note
+kind:: file
+required:: false
+at:: runs/{run}/outputs/authored-procedure-note/note.md
+Path and slug of the newly validated SOP authored before execution.
 
-## NN Artifact: Processed Sources
-slug:: processed-sources
-The imported sources and the results of the procedures run on them.
-
-## NN Artifact: Validated Domain
-slug:: validated-domain
-The domaiNN after its integrity validation passed.
+## NN Artifact: Completed Run Summary
+slug:: completed-run-summary
+kind:: file
+at:: runs/{run}/outputs/completed-run-summary/summary.md
+Run id, terminal status, and produced artifact references of the executed procedure run.

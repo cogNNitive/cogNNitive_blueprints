@@ -1,9 +1,9 @@
 ---
 level: 3
 parent_spec:
-  name: "procedures_V_0-9-0"
+  name: "procedures_V_0-15-0"
   url: "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures/spec_NN.md"
-knowledge_version: "V_0-1-0"
+knowledge_version: "V_0-3-0"
 title: "Using the domaiNN Core Blueprint"
 ---
 
@@ -11,53 +11,47 @@ title: "Using the domaiNN Core Blueprint"
 
 ## NN Procedure: Using the domaiNN Core Blueprint
 slug:: using-the-domain-core-blueprint
-short_name:: Use the domaiNN core
+short_name:: Start or improve a domaiNN
 category:: transformation
-summary:: What the domaiNN core bluepriNNt gives every domaiNN: a root document that indexes its models, and the procedure that turns an owned bluepriNNt into a portable package.
-inputs_required:: @domain-root
-outputs_expected:: @packaging-run
-tags:: [procedure, domain, packaging]
+summary:: Entry point of the domaiNN blueprint: route a new domaiNN to its one-time bootstrap and an existing one to its recurring improvement pass.
+tags:: [procedure, domain, getting-started, routing]
 
-Covers one domaiNN from its root document to a packaging run of one of its owned bluepriNNts. It does not cover the content of the models the domaiNN holds. It starts when a domaiNN has an owned bluepriNNt ready to leave it as a package.
+Covers choosing between setting up a new domaiNN and improving one that already holds knowledge. It does not cover the work itself: the bootstrap and the improvement pass are procedures of their own. A run starts when a person opens a domaiNN and does not know where to begin.
 
-### NN Work: Check the Domain Root
-slug:: check-the-domain-root
+### NN Step: Choose the Path
+slug:: choose-the-path
+step_type:: decision
+decision:: Is this a new domaiNN to set up, or an existing domaiNN to improve?
+next:: [new → @run-bootstrap, existing → @run-improvement]
+tool:: @console
+executor:: human
+
+Record `new` for a domaiNN that holds no kNNowledge model yet. Record `existing` for a domaiNN that already holds models, sources or procedures.
+
+### NN Step: Run the Bootstrap
+slug:: run-bootstrap
 step_type:: task
-next:: @start-the-packaging-procedure
-input:: @domain-root
-output:: @domain-root
+call:: bootstrap-domain
 tool:: @nn-mcp
 executor:: agent
-scope:: internal
-Run `check_domain` on the domaiNN. Its root document `domaiNN_NN.md` indexes the models, and every model resolves the bluepriNNt it follows; fix what the check names before packaging anything from it.
 
-### NN Work: Start the Packaging Procedure
-slug:: start-the-packaging-procedure
+Ask the person for the purpose of the domaiNN, then start a run of `bootstrap-domain` with that purpose and this step as caller.
+
+### NN Step: Run the Improvement Pass
+slug:: run-improvement
 step_type:: task
-input:: @domain-root
-output:: @packaging-run
+call:: improve-domain
 tool:: @nn-mcp
 executor:: agent
-scope:: internal
-Start `procedure_start` with `procedure: package-domain-as-blueprint` and `params: { name: <owned bluepriNNt> }`, then follow its steps. An owned bluepriNNt lives under `specs/bluepriNNts/<name>/` with no `.blueprint-lock.json` entry.
+
+Start a run of `improve-domain` with this step as caller.
 
 # NN Tools
 
+## NN Tools: Console
+slug:: console
+The domaiNN console where a person chooses the path and follows the called run.
+
 ## NN Tools: nn-mcp
 slug:: nn-mcp
-scope:: internal
-The iNNfo MCP server: `check_domain`, `procedure_start` and `procedure_record`.
-
-# NN Artifact
-
-## NN Artifact: Domain Root
-slug:: domain-root
-kind:: file
-at:: domaiNN_NN.md
-summary:: The `domaiNN_NN.md` document at the root of the domaiNN.
-
-## NN Artifact: Packaging Run
-slug:: packaging-run
-kind:: file
-required:: false
-summary:: The run of `package-domain-as-blueprint` recorded under `executions/`.
+The cogNNitive MCP server providing `procedure_start` and `procedure_record`.
