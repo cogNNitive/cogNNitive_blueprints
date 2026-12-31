@@ -1,4 +1,4 @@
-# visual-catalog V_0-3-5
+# visual-catalog V_0-3-6
 
 ## Contents
 
