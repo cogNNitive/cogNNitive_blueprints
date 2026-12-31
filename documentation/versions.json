@@ -9,6 +9,11 @@
       "version": "V_0-4-3",
       "file": "documentation_V_0-4-3.zip",
       "digest": "sha256:5dd15c17900b6a1b943320ac27944943028595f52c417f26fd9468c47e4309ab"
+    },
+    {
+      "version": "V_0-4-4",
+      "file": "documentation_V_0-4-4.zip",
+      "digest": "sha256:b80be48b80db1ed889a31efaf1567d3d4f413dede068507ea4dbc12127813eb4"
     }
   ],
   "name": "documentation"
