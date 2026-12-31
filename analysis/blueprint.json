@@ -1,28 +1,28 @@
 {
   "name": "analysis",
-  "version": "V_0-4-3",
+  "version": "V_0-4-4",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/analysis",
   "contents": [
     {
       "path": "README.md",
-      "sha256": "8aaf63ae8a1f40d217e6ae161880b9aea177dca9a6e7f2887792b8d2cb626ba7"
+      "sha256": "341c7bb0814a4eece88953d1e6d9e80ff5fda788f0680cc097eea31c8154863e"
     },
     {
       "path": "procedures/prioritize_experiments_procedures_NN.md",
-      "sha256": "9318b41d9f369996592da71bfd5f994a32f058b144ad236249480a606b6d99e3"
+      "sha256": "f37af46bd50e74acae4820e1c06c75dd1b05688f9d43c58e43495e4ac0bc9a26"
     },
     {
       "path": "procedures/run_coherence_audit_procedures_NN.md",
-      "sha256": "062734be8902ba589b990a3200c89328c1fce4ff7cdbdb203947c193e4078fc4"
+      "sha256": "b148690394814449afa64ec908b5a1a646d1ad0e83705ff901af9fc812e3cdea"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "80ecc2d305a88bd786cec57a1173df8949b4ec5d4e71276abf8d982dcb184e34"
+      "sha256": "1973be86c0fc9db6d8f5f33b618cecaa0fafd8f28a7e2acb78d4423baf05fd02"
     },
     {
       "path": "spec_NN.md",
-      "sha256": "230f8d6fe49c92da429477d58316e94e4217224c90164a290a0e2aa25c47ce43"
+      "sha256": "34f965de3e2c9ffe48d2a60b2e577164a92acb70ebd01334cb57bad907e2bb11"
     }
   ]
 }
