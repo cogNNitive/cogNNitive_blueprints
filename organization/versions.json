@@ -9,6 +9,11 @@
       "version": "V_0-4-3",
       "file": "organization_V_0-4-3.zip",
       "digest": "sha256:3eb8cad4cb7bebda62ea07f8c298f3820c3ebe6e14715b41d02217e6cbdc3bcf"
+    },
+    {
+      "version": "V_0-4-4",
+      "file": "organization_V_0-4-4.zip",
+      "digest": "sha256:c1a5bf0dba26cde40d5e4f3754f01104d2c4c944444268cbe75262d3ef2d9fb4"
     }
   ],
   "name": "organization"
