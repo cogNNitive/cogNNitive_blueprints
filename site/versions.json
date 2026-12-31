@@ -4,6 +4,12 @@
       "version": "V_0-1-0",
       "file": "site_V_0-1-0.zip",
       "digest": "sha256:901302f0a1b28af338cde4b118190653d038f59ac18adecd4be0ed3e331d7503"
+    },
+    {
+      "version": "V_0-1-1",
+      "file": "site_V_0-1-1.zip",
+      "digest": "sha256:67da3cf19ded37592a35f623d3bd2c2be3c6a98d43ff2f38119c098d7c21acf8"
     }
-  ]
+  ],
+  "name": "site"
 }

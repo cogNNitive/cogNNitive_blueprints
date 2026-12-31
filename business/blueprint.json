@@ -1,6 +1,6 @@
 {
   "name": "business",
-  "version": "V_0-5-4",
+  "version": "V_0-5-5",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
   "dependencies": [
@@ -31,19 +31,19 @@
   "contents": [
     {
       "path": "README.md",
-      "sha256": "f743e0a9a7aea4f3c7f1da00f0618cd047ca9c5886334bf816ba72cf9709c169"
+      "sha256": "443994d9fe04c431c1170ca1c3e935e57e51a22d04529e7f5b4091ccccb95599"
     },
     {
       "path": "procedures/model_a_business_procedures_NN.md",
-      "sha256": "c2c4313f7c08bfa6a5eb8e2a706ed30d1d790198162e336185f821d5b1ebedac"
+      "sha256": "526263cb150069a8250d5378a20e4f27503a50dedae8c9582f843ec41e4116f1"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "cdb1715fcbd607b4d2f786fd414a7cf029510c1ff14ee7ec978ea9a735f53033"
+      "sha256": "9819d9cfa314a4fafac598e183de02d77be293dbb2fad469c930ecefdcdfb5ed"
     },
     {
       "path": "spec_NN.md",
-      "sha256": "02c27f2353b40d3f869f04d3e271506f45a8b869e210dbbaebafda2d1258cec6"
+      "sha256": "db672c7c221746166e51765908646c1992053d98d0fc99ca82d23dbe218aa4df"
     },
     {
       "path": "tests/repo/iNNfo/packages/nn-core/tests/business-decomposition-v2.test.ts",
@@ -51,7 +51,7 @@
     },
     {
       "path": "tests/repo/test/business-procedure-gates.test.mjs",
-      "sha256": "bdb6e050b1b77909886f70f6f52211945d3c6bb73c441dbb29f1093add96e6ca"
+      "sha256": "de9973d0f43ef485d7c597c5b4af422e0f457869bc686da7a7120b42fe023505"
     }
   ]
 }

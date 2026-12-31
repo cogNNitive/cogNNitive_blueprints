@@ -1,16 +1,16 @@
 {
   "name": "site",
-  "version": "V_0-1-0",
+  "version": "V_0-1-1",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/site",
   "contents": [
     {
       "path": "README.md",
-      "sha256": "fdfd1fbed524bf06142c581c2d25d2d2e737b74a1938110bc6bf3451af377404"
+      "sha256": "115bdb8ba1065e5407f5d1cb6b535c04e9e14cc3c56166240396c9bc411b42fd"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "8cf585607f5edfe5956cc587dccfa68aecb158e92a04c90767ae87d4ce728d8e"
+      "sha256": "cfb8727e1a719507ae0ef256d4098afe694b4b7a153607f2231cbd26d6c41958"
     },
     {
       "path": "skills/nn-site-generator/SKILL.md",
@@ -66,7 +66,7 @@
     },
     {
       "path": "spec_NN.md",
-      "sha256": "bae3a0e0e7c5543e54b36580d75ce199a60bb683f9f982b3fb3dfcbfaa65fecf"
+      "sha256": "407e844d21b4828bafa36f45010c78c4c07387ad2e48b49327c85867d30fab32"
     }
   ]
 }
