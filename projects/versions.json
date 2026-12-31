@@ -9,6 +9,11 @@
       "version": "V_0-4-4",
       "file": "projects_V_0-4-4.zip",
       "digest": "sha256:49f708e2022c80e997a824cf4bdf9e7217a69fe078e57d40a5fb517e4060ad41"
+    },
+    {
+      "version": "V_0-4-5",
+      "file": "projects_V_0-4-5.zip",
+      "digest": "sha256:85288a249eb1bce8c8249adc02a47d0c33debe614acf96681b93f1dc315da46b"
     }
   ],
   "name": "projects"
