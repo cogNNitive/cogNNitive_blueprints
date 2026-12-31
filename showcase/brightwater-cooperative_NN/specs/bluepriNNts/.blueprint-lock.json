@@ -2,87 +2,105 @@
   "format_version": 1,
   "blueprints": {
     "domaiNN": {
-      "version": "V_0-4-2",
+      "version": "V_0-5-3",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/domaiNN",
       "digests": {
-        "blueprint.json": "f1c344d7810bdf9dccf1762adfbbd352946ebf22183edb371262e1b8816344f8",
-        "procedures/package_domain_as_blueprint_procedures_NN.md": "f39f7c58050edea8bc6222e3c6b8e8091f8b393060f2b2800ce6162d8ad47cca",
-        "procedures/usage_procedures_NN.md": "691739b8407a1796c06594da93da8e83c1dc4c0792129766154fe7a6e1cae1d7",
-        "spec_NN.md": "73db08e40bdddd57ea377c4b6124c68da52d42b2846e4327bfe135b733bb574c"
+        "blueprint.json": "130f66ff5994325b820132a896655a211265ae1e9bfce411921ca4000cd57aca",
+        "procedures/bootstrap_domain_procedures_NN.md": "2f25e46c72ebf48127486bf38ed63de2f59a166e1a29d1ffb256978afc344e54",
+        "procedures/create_knowledge_model_procedures_NN.md": "4d2a951bd7926998436ca3bdabb45ee0ac8ca5576d0ef4e1b9666db795579f4d",
+        "procedures/design_console_views_procedures_NN.md": "809bc32ab90d666b705abfeb827439411b27d0954a5e0fff1f94d169e5dfda9a",
+        "procedures/design_domain_structure_procedures_NN.md": "7e9d2a628473aeca01b29108cd2338438a7987ab2372f993ca4d88bbab5ee4e8",
+        "procedures/improve_domain_procedures_NN.md": "c871d6e7d74ebd4e13ab753b95e3b4290da1ff1224f05c6d0ab5ba6b2dd2a4ad",
+        "procedures/package_domain_as_blueprint_procedures_NN.md": "48b45eba019d8ef1c26c2852f4655e921e3b9aaf41581fe0b07dbe0a6ade7bcc",
+        "procedures/publish_blueprint_package_procedures_NN.md": "af8bf905acea2ac5f3f551209be3cd6027d7b5f03087b7d9457c2b83da916e13",
+        "procedures/upgrade_and_migrate_legacy_workspace_procedures_NN.md": "18b0f58f8ded8c95e00065af8ecd794c1a767d6fdfc54be85fc084a986c0da53",
+        "procedures/usage_procedures_NN.md": "3dc0d12016d03a21ba3b5dca8e4793f724559a769a2bcfa53d446f50d6ec1283",
+        "spec_NN.md": "2f4dcc32a284326e1b52a25eaf54219e85673bb45b9ff84658daa7b197b9bf67"
       }
     },
     "changes": {
-      "version": "V_0-17-0",
+      "version": "V_0-20-0",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/changes",
       "digests": {
-        "blueprint.json": "1368ed37caacc656ad98bf416b560ba3f38013029e767bddcd1d11d580ec2d20",
-        "spec_NN.md": "978372b39406144446aaf548a4b9b387cfc89a6b34ca7081d923b8264a110427"
+        "blueprint.json": "bc57d13c0d1501c87a2c0dc972419d301c2531854e2c91b0a48f8d1068fd0a88",
+        "procedures/review_and_apply_changeset_procedures_NN.md": "fb1cb77a4303522bc19864536a91a806e6b4bdd37543c599ac5987ded4644033",
+        "procedures/usage_procedures_NN.md": "f3a3fb4930b3c271f77490f364f3c537f6bc64181a5dbc1b2ebe754ffd204c70",
+        "spec_NN.md": "345317ae6f2de4eb23e560d545b1b4b3a997d95daf8cb46fa8fe426f0358a45f"
       }
     },
     "sources": {
-      "version": "V_0-4-1",
+      "version": "V_0-7-1",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/sources",
       "digests": {
-        "blueprint.json": "d43eb60c2149877dec9789169087684c11408b4c31e8bdd811eeef99c322af65",
-        "spec_NN.md": "e3f7b6ec1bcba2b130437352e64330efc844385c0c9929ee5720207a9f2e50cc"
+        "assets/console-sheet-source.js": "9400799122b578aee872d1781db6ce8dd9015c700d77d0226daa77c4a019e9b7",
+        "blueprint.json": "5cb40a8ad07c275f511dcc946a91609c9df98a2550655ef4f11fa1f442e3eb34",
+        "procedures/audit_source_integrity_procedures_NN.md": "9a4a1888dd9e0dd203768309e69b50c1c364b39ea18e8c33eca21ac3ec6a4b28",
+        "procedures/import_and_analyze_visual_source_procedures_NN.md": "b2dc973762d57e21cff91e7d08324b2b027d0bdb741c65ed188348b3cc15017e",
+        "procedures/import_and_process_multimodal_video_procedures_NN.md": "583d3ba90de990f3a06b73c53cf27f17892f890080d9eed49a17a555463b9395",
+        "procedures/import_and_structure_tabular_data_procedures_NN.md": "96360c84b360d788f14464032a91643b9f301a6208996eca429beeada54fd631",
+        "procedures/import_and_transcribe_audio_procedures_NN.md": "f2cf80971489fc695caf02dd5e2189471daa44c3f6621992f72d5fdb9bc247cf",
+        "procedures/import_media_and_tabular_sources_procedures_NN.md": "630a61bc13eac0278d9fb48d045c717b9143eb464e635c22836098d12e17e7ab",
+        "procedures/ingest_document_sources_procedures_NN.md": "8825320e2b4fc59c16ece4b005eafa853a7086a0ddb5929b0381acac99bd3f42",
+        "procedures/usage_procedures_NN.md": "cf2e551292820161d93f21105c6b5864be7c92b860ee905eb162ee66ff015606",
+        "spec_NN.md": "dc7263c598b4152e91a635343824b8107362da43566c7c15dd870cad60fafb0b"
       }
     },
     "sidecar": {
-      "version": "V_0-2-2",
+      "version": "V_0-3-1",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/sidecar",
       "digests": {
-        "blueprint.json": "ef82996f049fd249bc368dc34e49e52d099c605797fde6a8d446b0b2693504cf",
-        "spec_NN.md": "4044eaee5315ad5beb077662b4959fbd0f9d059ded4a8e941c38134f45f9e049"
+        "blueprint.json": "5dd4a35aeb164e16185847b23c4276beebe2048ab0c954694d607245df17c8db",
+        "spec_NN.md": "86306088946c948bd79d67485c9f99eb4395146c47df5da34822a77d73ead7ab"
       }
     },
     "artifacts": {
-      "version": "V_0-5-3",
+      "version": "V_0-9-0",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/artifacts",
       "digests": {
-        "blueprint.json": "ad0f2c2e079e9a32905e615f2cf46408cbaa421a2fdeab83ce2fd0f2b0afb9a6",
-        "spec_NN.md": "9a1c264bf70774bf7b480c7401b8b850afd970828f9da3c3e4ab790393776639"
+        "blueprint.json": "041b0d967cab43d7954a89290f802eb1e6ca98888a5f010dce255ae9683adbcb",
+        "procedures/design_an_artifact_template_procedures_NN.md": "da341116e13a1db0ca0fb1e4e30be2370b27849000d6d338fd78db91edfb07e4",
+        "procedures/generate_document_from_template_procedures_NN.md": "4f0aa41bb45a4c5d3d5d3f8da3f2d5fb67198bdbb652f467de6d51e7f98aea49",
+        "procedures/reconcile_artifact_feedback_procedures_NN.md": "0363a890f695f719232158c1805538c7662c84cf16e0e4102e1ce720e8ae8780",
+        "procedures/usage_procedures_NN.md": "07f59f1c80a5f66b254bf685cb394735edfda89b66fbf72194b38031da495df3",
+        "spec_NN.md": "723770742a577f6ca4b1fb7f63b85504cf21a7c7ebe31775d761f84c1606faaa"
       }
     },
     "procedures": {
-      "version": "V_0-9-0",
+      "version": "V_0-15-0",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/procedures",
       "digests": {
-        "assets/console-view-procedure.js": "811ee7acca3a40b116acd59336d6dcfbfa66c5154fdfa3dff75aab164d53068f",
-        "blueprint.json": "3b3e03c5aae7362f8672fac08c54d32edab30897f019914df1d84301d25288aa",
-        "procedures/document_sop_procedures_NN.md": "0d46c25569b3b06b801c80ea77c5e4af170ac46c03e9324e69b57692594b56fe",
-        "procedures/import_and_analyze_visual_source_procedures_NN.md": "0de25811c207ffbe291898c72f82c9d06744dbb1d4e957c013b88abc1951e350",
-        "procedures/import_and_process_multimodal_video_procedures_NN.md": "11f591f8472c64343d2f1303e57c4001925d8dc8c87c6b3f72ef18dce021e982",
-        "procedures/import_and_structure_tabular_data_procedures_NN.md": "99cc27ab653c94138b16491c84b2401f82b72f2a77ff0ec6de17c37c8ca3a85d",
-        "procedures/import_and_transcribe_audio_procedures_NN.md": "498210c6e01958559757c0282f196015cc87f441232574f141f08cff046ab347",
-        "procedures/import_media_and_tabular_sources_procedures_NN.md": "ea048f77ca12bc87a35323720520195e272424ded9f0d292025fc5d29e204a74",
-        "procedures/tests/reconcile_artifact_feedback_procedures_NN.md": "2e1288491b6fa485d7f1a9ae1f7c0b73f4eaa468d93f4841c5c72209441c53ad",
-        "procedures/tests/upgrade_and_migrate_legacy_workspace_procedures_NN.md": "586702822f8dec2f8449db5584bdf51dc0e03dcf47cfc5dffa7ea97105d4c161",
-        "procedures/usage_procedures_NN.md": "06544c42e81b83c8603cd19560bffeb8c603663b7ae1955eefc348245800ae2b",
-        "samples/Ghostbusters_V_0-8-0_procedures_NN.md": "46ab88aa92e13cbbe5565164ec360ef0430cdd1faef853f8d04dc0d5377d5961",
-        "samples/Ghostbusters_V_0-9-0_procedures_NN.md": "4869938b988c7d4d35e249ade22198d39fa1ba5856378b56ca56a3508a24431a",
-        "spec_NN.md": "0f7f094a7446542eced2b90d7eab30cb0de094a092c9c7a29c999c07c1ca3093"
+        "assets/console-sheet-procedure-card.js": "c2d1544b9c9204ed5aa4bbdb076a6835cb24b5bb82f0249114ec18ad4c44e79a",
+        "assets/console-sheet-step.js": "0acc61db4dbea8a6923642a6f96be723f263829c01eff8de0fa705e37b07a65e",
+        "assets/console-view-procedure.css": "d2896a9eb2c81975876aa9a9fa3af15ec5bad920ab2b9c471d5fa0cb3ab037a3",
+        "assets/console-view-procedure.js": "419553e04423f778890a43fd040e7a1ca266e602cbf959b46f2d68e80bba5592",
+        "blueprint.json": "6e24292b59c4391909425d89f2f1978a156cf4aea33e51e3b5c4b225dc4b2c04",
+        "procedures/design_a_procedure_procedures_NN.md": "7423aa1f9a99e8c924b8724b1efc72f884427bdc8248bfb495197ba415d687a9",
+        "procedures/document_sop_procedures_NN.md": "abd1618710cf8fd05ed499109b30c69e29bb9336f1869c06ba275acb5ff088e9",
+        "procedures/improve_procedure_from_runs_procedures_NN.md": "05b4d94c87e8a449a05d222a32063ffc40d937d3bb2741b3ea687eae5231739c",
+        "procedures/usage_procedures_NN.md": "c7e0df847d72f45b021c40f0d9bd1f3d712872c0b143a362debf533fdd0c2743",
+        "spec_NN.md": "50ad5a3de6566e5ac8701ecffb7e5e85af1857d3b9afa1008df682d485d1af12"
       }
     },
     "blank": {
-      "version": "V_0-4-3",
+      "version": "V_0-4-4",
       "tag": null,
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/blank",
       "digests": {
-        "blueprint.json": "be6166eb5b2ad0d6e307216996385acc22cb414a496d53f5b55c40a10c0face8",
-        "spec_NN.md": "5ec23af094a0a4b97e7988101fcb12a3833b3da9afc18860fe55f5a712a9115b"
+        "blueprint.json": "ce6032bd000f67488a62318313957a7c6b7b6f28760e3a7450d090a167e2064c",
+        "spec_NN.md": "1b32f5e0adf4d5c9bacb25d0ed507458a3684a768a24884c6a0243fd2a65fbd6"
       }
     },
     "innovation": {
@@ -347,16 +365,15 @@
       "archive_digest": "sha256:0da897671db2a46e67bf39baca8f50cde3e26bf762036c5915871720b5f61a8f"
     },
     "runs": {
-      "version": "V_0-10-1",
-      "tag": "blueprints-v0.176.0",
-      "commit": "7b79284322e4e63a786590adac8aa7aecb376c72",
+      "version": "V_0-12-1",
+      "tag": null,
+      "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive-web/main/iNNfo/specs/bluepriNNts/runs",
       "digests": {
-        "assets/console-sheet-procedure-run.js": "e47cdf47da3b6dfe0742a819f622f09c1b014ad9efb4359396cbade3eb2e9561",
-        "assets/console-sheet-step-run.js": "0029aeb1ecf29fd78510518087bad1c3d88343df6393b4082dc203dd1ef049a1",
-        "blueprint.json": "e82bdfbbf8b01531636b4cd253d32d109a29185812b6c1f05d053f7ff7368fec",
-        "spec_NN.md": "0e7032075362e4a55d652fd2046d0503b3902726804450e23462103d9ab4ca5a",
-        "versions.json": "1ef1f972bf90fc3fe3400d161e17d95a799209c7610d525ddc2265f388bbd326"
+        "assets/console-sheet-procedure-run.js": "36fa503ada7e14e2f5d18f6def110e39cf2a6ee173ed7fc1c8f4eca13bbf80e4",
+        "assets/console-sheet-step-run.js": "686f0444be1673c2d57206af65746e503ac8682eb9a6704967574014b97de16d",
+        "blueprint.json": "67799c7de0f6a13f1ab74751f65e9a937101f2644743fa693109346b8232bb8f",
+        "spec_NN.md": "e2489ee369395d42033c74c75b1089237f760ee1123a75189edeae3031431d0d"
       }
     }
   }
