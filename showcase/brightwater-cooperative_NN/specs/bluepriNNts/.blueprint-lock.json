@@ -301,13 +301,13 @@
       "commit": null,
       "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/business",
       "digests": {
-        "blueprint.json": "97dfdaa3766bfdbfc861260e6e7fb88d2a0ba5cd658f76edbed3f8575a76bb86",
+        "blueprint.json": "60fd5af3d8003d0335a10cae31e44203829fa646d42e520a15233cee76cccd7d",
         "procedures/model_a_business_procedures_NN.md": "526263cb150069a8250d5378a20e4f27503a50dedae8c9582f843ec41e4116f1",
         "procedures/usage_procedures_NN.md": "9819d9cfa314a4fafac598e183de02d77be293dbb2fad469c930ecefdcdfb5ed",
         "README.md": "443994d9fe04c431c1170ca1c3e935e57e51a22d04529e7f5b4091ccccb95599",
         "spec_NN.md": "db672c7c221746166e51765908646c1992053d98d0fc99ca82d23dbe218aa4df",
         "tests/repo/iNNfo/packages/nn-core/tests/business-decomposition-v2.test.ts": "5936fd53ff74e6513c65c96689805f660ee0d5331d1ea22bd55e7147839e3327",
-        "tests/repo/test/business-procedure-gates.test.mjs": "bdb6e050b1b77909886f70f6f52211945d3c6bb73c441dbb29f1093add96e6ca"
+        "tests/repo/test/business-procedure-gates.test.mjs": "de9973d0f43ef485d7c597c5b4af422e0f457869bc686da7a7120b42fe023505"
       },
       "source": "file"
     },
