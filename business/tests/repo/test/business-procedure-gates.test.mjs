@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { openSession } from './helpers/nn-mcp-session.mjs'
 
@@ -12,6 +13,7 @@ test(
   async () => {
     const session = await openSession({ procedures })
     const run = 'business'
+    const model = 'kNNowledge/Probe_business_NN.md'
     const ok = async (name, args) => {
       const result = await session.call(name, args)
       assert.equal(result.ok, true, JSON.stringify(result))
@@ -25,7 +27,7 @@ test(
         field,
         step,
         fact: 'validated',
-        rev: createHash('sha256').update(`${step}:${field}`).digest('hex'),
+        value: 'Probe_business@growers',
       })
     /** Starts a step, records its outputs, completes it and returns the step the run moved to. */
     const walk = async (step, { outcome, outputs = [] } = {}) => {
@@ -35,7 +37,12 @@ test(
       return done.state.currentStep
     }
     try {
-      await ok('procedure_start', { procedure: `procedures/${file}`, run })
+      // The artifacts are elements of the model: each one is recorded by its model@element address.
+      await writeFile(
+        join(session.domain, model),
+        '---\nlevel: 3\ntitle: Probe\n---\n\n# NN Customer segments\n\n## NN Customer segments: Growers\nslug:: growers\n',
+      )
+      await ok('procedure_start', { procedure: `procedures/${file}`, run, params: { model } })
 
       // Close the Exchange: the segments carry the exchange the gate checks.
       assert.equal(
@@ -54,7 +61,7 @@ test(
       assert.equal(forced.code, 'INVALID_TRANSITION', JSON.stringify(forced))
       const open = await record('complete', { step: 'close-the-exchange', outcome: 'open' })
       assert.equal(open.state.currentStep, 'close-the-open-segments')
-      assert.equal(await walk('close-the-open-segments'), 'close-the-exchange')
+      assert.equal(await walk('close-the-open-segments', { outputs: ['balanced-exchange'] }), 'close-the-exchange')
       assert.equal(
         await walk('close-the-exchange', { outcome: 'closed' }),
         'describe-the-capabilities',
@@ -69,7 +76,7 @@ test(
         await walk('test-the-analysis', { outcome: 'unevidenced' }),
         'record-the-missing-validations',
       )
-      assert.equal(await walk('record-the-missing-validations'), 'test-the-analysis')
+      assert.equal(await walk('record-the-missing-validations', { outputs: ['keys-and-resources'] }), 'test-the-analysis')
       assert.equal(await walk('test-the-analysis', { outcome: 'evidenced' }), 'staff-the-model')
 
       assert.equal(
@@ -90,7 +97,7 @@ test(
         await walk('review-the-model', { outcome: 'invalid' }),
         'fix-the-reported-diagnostics',
       )
-      assert.equal(await walk('fix-the-reported-diagnostics'), 'review-the-model')
+      assert.equal(await walk('fix-the-reported-diagnostics', { outputs: ['project-plan'] }), 'review-the-model')
       assert.equal(
         await walk('review-the-model', { outcome: 'valid' }),
         'confirm-the-validated-model',

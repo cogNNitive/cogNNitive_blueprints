@@ -14,6 +14,11 @@
       "version": "V_0-5-4",
       "file": "business_V_0-5-4.zip",
       "digest": "sha256:e2ef87d221adc56777e03ed66b78593216b0b6904b6ec289cd1c49f0d644aef0"
+    },
+    {
+      "version": "V_0-5-5",
+      "file": "business_V_0-5-5.zip",
+      "digest": "sha256:07f94c5b1938c47e8567716c9c5d9388100793b433ba0741752ca13f90581839"
     }
   ],
   "name": "business"
