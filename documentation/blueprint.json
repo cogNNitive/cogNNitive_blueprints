@@ -1,24 +1,24 @@
 {
   "name": "documentation",
-  "version": "V_0-4-3",
+  "version": "V_0-4-4",
   "format_version": "V_0-5-0",
   "distribution_url": "https://raw.githubusercontent.com/cogNNitive/cogNNitive_blueprints/main/documentation",
   "contents": [
     {
       "path": "README.md",
-      "sha256": "97bb27615b671d6cc7c4e5c3caf7f63044f91324b63e4939d88af62edff5135d"
+      "sha256": "4c69e04cb3976671e8f9429fa86f6714a0b88bd4c4c675e7dd554008c6bec6f0"
     },
     {
       "path": "procedures/generate_docsify_suite_procedures_NN.md",
-      "sha256": "6b2500883d3480d49f413407658b5d038aa926006dc039145ed3263691595c48"
+      "sha256": "ad60317fb377bf833ba3f26b27ad6a8374d4f621481c5431491c1ea615d4ec16"
     },
     {
       "path": "procedures/usage_procedures_NN.md",
-      "sha256": "9135044aa34fbae3c03fdecdf8f6b2b991fa3070bb9152fb053fac1fabebba4f"
+      "sha256": "2f61e6f140a7767073238ff348d64727f425673029c74ddf8c69dacfb9b547bb"
     },
     {
       "path": "spec_NN.md",
-      "sha256": "beb6a43667df634f220c6604d494bdd0f49b0134e0ae208d02e1bb305fcfd75e"
+      "sha256": "6a7e8bc77027bb02315722e60c7cad9fe45204c579091c13f60331bc15af2bc1"
     }
   ]
 }
